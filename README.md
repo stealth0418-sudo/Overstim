@@ -1,4 +1,8 @@
 # OverStim
+
+> [!NOTE]
+> This project was forked from [github.com/cryo-es/OverStim](https://github.com/cryo-es/OverStim).
+
 [Click here for download instructions](https://github.com/cryo-es/OverStim/releases)
 
 Controls your vibrator/vibrating toy based on what's happening in Overwatch 2, using computer vision. Won't trigger anticheat, because all it's doing is recording the screen like Discord screenshare and OBS does.
