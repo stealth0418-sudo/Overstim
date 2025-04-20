@@ -9,25 +9,12 @@ import os
 import re
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec
-from pynput import keyboard
-import PySimpleGUI as sg
-import psutil as ps
 
 from owstate import OverwatchStateTracker
 
 
 def resource_path(relative_path):
     return os.path.join(os.path.abspath("."), relative_path)
-
-
-def kill_other_overstim_instances():
-    current_pid = os.getpid()
-    for p in ps.process_iter():
-        is_instance_of_overstim = re.search("OverStim_v\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.exe$", p.name())
-        if is_instance_of_overstim:
-            is_this_instance = (p.pid == current_pid)
-            if not is_this_instance:
-                p.terminate()
 
 
 def clamp_value(value, max_value, min_value=0, value_name="value"):
@@ -53,10 +40,6 @@ def update_device_count(last_device_count):
     if current_device_count != last_device_count:
         window["-DEVICE_COUNT-"].update(current_device_count)
         return current_device_count
-
-
-def for_canonical(f):
-    return lambda k: f(emergency_stop_listener.canonical(k))
 
 
 def emergency_stop():
@@ -603,7 +586,6 @@ async def main():
     print("Ensure you read READ_BEFORE_USING.txt before using this program.\n-")
 
     if not config_fault[0]:
-        emergency_stop_listener.start()
         # Connect to Intiface
         if USING_INTIFACE:
             connector = WebsocketConnector(f"{WEBSOCKET_ADDRESS}:{WEBSOCKET_PORT}", logger=client.logger)
@@ -648,11 +630,6 @@ async def main():
             window["Quit"].update(disabled=True)
             window.close()
 
-    try:
-        emergency_stop_listener.stop()
-    except Exception:
-        pass
-
     # Close program
     await vibe_manager.stop_all_devices()
     if not config_fault[0]:
@@ -667,9 +644,6 @@ async def main():
 
 # Start
 
-# Only allow one instance of OverStim to be running
-kill_other_overstim_instances()
-
 # Import config
 config = configparser.ConfigParser()
 config.read(resource_path('config.ini'))
@@ -682,7 +656,6 @@ try:
     MAX_VIBE_INTENSITY = clamp_value(config["OverStim"].getfloat("MAX_VIBE_INTENSITY"), 1, value_name="MAX_VIBE_INTENSITY")
     SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY = config["OverStim"].getboolean("SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY")
     EXCLUDED_DEVICE_NAMES = json.loads(config["OverStim"].get("EXCLUDED_DEVICE_NAMES"))
-    EMERGENCY_STOP_KEY_COMBO = keyboard.HotKey.parse(config["OverStim"]["EMERGENCY_STOP_KEY_COMBO"])
 except Exception as err:
     config_fault[0] = True
     config_fault[1] = err
@@ -691,10 +664,6 @@ except Exception as err:
 window = sg.Window("OverStim")
 client = Client("OverStim", ProtocolSpec.v3)
 vibe_manager = VibeManager()
-
-if not config_fault[0]:
-    hotkey = keyboard.HotKey(EMERGENCY_STOP_KEY_COMBO, emergency_stop)
-    emergency_stop_listener = keyboard.Listener(on_press=for_canonical(hotkey.press), on_release=for_canonical(hotkey.release))
 
 sg.theme("DarkAmber")
 logging.basicConfig(stream=sys.stdout, level=logging.INFO)
