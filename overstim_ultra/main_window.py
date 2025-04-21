@@ -1,14 +1,14 @@
+import asyncio
 import configparser
 import logging
 import os
-import time
 
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QDialogButtonBox, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
     QButtonGroup, QComboBox, QLabel, QTextEdit)
 
-from state_tracker_thread import OverwatchStateTracker2
+from main_async import Controller
 
 
 class QtHandler(logging.Handler):
@@ -106,9 +106,9 @@ class MainWindow(QMainWindow):
         logger.addHandler(qt_handler)
         logger.addHandler(stream_handler)
 
-        # INITIALIZE PROGRAM STATE #####################################################################################
+        # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
-        self.state_tracker_thread: OverwatchStateTracker2 | None = None
+        self.controller = Controller(self.config)
 
     def closeEvent(
             self,
@@ -131,16 +131,24 @@ class MainWindow(QMainWindow):
     def slot_control_start_button(self) -> None:
         self.control_start_button.setEnabled(False)
         self.control_stop_button.setEnabled(True)
-        self.state_tracker_thread = OverwatchStateTracker2(self.config)
-        self.state_tracker_thread.start()
+        task = asyncio.ensure_future(self.controller.run())
+        task.add_done_callback(self.slot_run_overstim_callback)
+        logging.info("OverStim is started.")
+
+    def slot_run_overstim_callback(
+            self,
+            task: asyncio.Task,
+    ) -> None:
+        try:
+            task.result()
+        except Exception as e:
+            logging.critical(f"OverStim stopped with {type(e).__name__}: {e}")
+        else:
+            logging.info("OverStim is stopped.")
+        self.control_start_button.setEnabled(True)
+        self.control_stop_button.setEnabled(False)
 
     def slot_control_stop_button(self) -> None:
-        logging.info("Waiting for STOP ...")
+        logging.info("Waiting for shutdown ...")
         self.control_stop_button.setEnabled(False)
-        if self.state_tracker_thread is not None:
-            self.state_tracker_thread.shutdown_request = True
-            while not self.state_tracker_thread.shutdown_complete:
-                time.sleep(0.1)
-            self.state_tracker_thread.quit()
-            self.state_tracker_thread.wait()
-        logging.info("STOP complete")
+        self.controller.shutdown_request = True
