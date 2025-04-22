@@ -66,6 +66,10 @@ Known Issues:
 - High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can cause temporary gaps in vibration.
 - Only Windows is officially supported (join the Discord if you want Linux support, one guy managed to get it working).
 
+## Contact and Community
+
+You can find the official community space in [Furimanejo's Discord server, in the channel #overstim-ultra](https://discord.gg/9zeMpZAb4Q).
+
 ## Copyright and License
 
     OverStim Ultra - Controls sex toys based on the game Overwatch 2
