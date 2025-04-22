@@ -1,7 +1,7 @@
 # OverStim Ultra
 
 > [!NOTE]
-> This project was forked from [OverStim](https://github.com/cryo-es/OverStim) by
+> OverStim Ultra is a fork of [OverStim](https://github.com/cryo-es/OverStim) by
 > [cryo-es](https://github.com/cryo-es?tab=repositories).
 
 [Click here for download instructions](https://github.com/cryo-es/OverStim/releases)
@@ -65,3 +65,22 @@ Known Issues:
 - Doesn't work at aspect ratios other than 16:9.
 - High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can cause temporary gaps in vibration.
 - Only Windows is officially supported (join the Discord if you want Linux support, one guy managed to get it working).
+
+## Copyright and License
+
+    OverStim Ultra - Controls sex toys based on the game Overwatch 2
+    Copyright (C) 2023-2025 cryo-es (also known as Xylopolis)
+    Copyright (C) 2024-2025 Pharmercy (also known as Pharmercy69)
+    
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as
+    published by the Free Software Foundation, either version 3 of the
+    License, or (at your option) any later version.
+    
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+    
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
