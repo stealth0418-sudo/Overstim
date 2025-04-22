@@ -194,12 +194,3 @@ class Zenyatta(Hero):
     
     def detect_all(self, owcv):
         self.detect_orbs(owcv)
-
-
-# HEROES = [
-#         "DVa", "Doomfist", "JunkerQueen", "Orisa", "Rammatra", "Reinhardt", "Roadhog", "Sigma", "Winston", "WreckingBall", "Zarya",
-#         "Ashe", "Bastion", "Cassidy", "Echo", "Genji", "Hanzo", "Junkrat", "Mei", "Pharah", "Reaper", "Sojourn", "Soldier76", "Sombra", "Symmetra", "Torbjorn", "Tracer", "Widowmaker",
-#         "Ana", "Baptiste", "Brigitte", "Kiriko", "Lucio", "Mercy", "Moira", "Zenyatta"
-#     ]
-# for hero in HEROES:
-#     print(f"\nclass {hero}(Hero):\n    def __init__(self):\n        super().__init__(name=\"{hero}\")\n")

@@ -1,13 +1,9 @@
 import configparser
-import threading
-import winsound
 import logging
 import asyncio
 import json
 import time
-import sys
 import os
-import re
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec
 
@@ -42,53 +38,21 @@ def update_device_count(last_device_count):
 
 class Controller:
     def __init__(self) -> None:
-        self.start_event = threading.Event()
         self.stop_request = False
-        self.shutdown_request = False
-        self.shutdown_complete = False
 
-    def start(self) -> None:
-        self.start_event.set()
-
-    def stop(self) -> None:
-        logging.info("Waiting for stop ...")
-        self.stop_request = True
-
-    def shutdown(self) -> None:
-        self.shutdown_request = True
-        self.stop()
-        self.start()  # Make sure the program is not stuck waiting for the start event
-
-    def run(self) -> None:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-        try:
-            loop.run_until_complete(self.loop_1())
-        except Exception as e:
-            logging.critical(f'{type(e).__name__}: {e}')
-        finally:
-            loop.close()
-        self.shutdown_complete = True
-        logging.info("OverStim is stopped permanently.")
-
-    async def loop_1(self) -> None:
-        while not self.shutdown_request:
-            logging.info("Waiting for start ...")
-            self.start_event.wait()
-            self.start_event.clear()
-            logging.info("OverStim is started.")
-            await self.loop_2()
-            logging.info("OverStim is stopped.")
-
-    async def loop_2(self) -> None:
-        client = Client("OverStim Ultra", ProtocolSpec.v3)
-        vibe_manager = VibeManager()
-        player = OverwatchStateTracker()
-
-        # Read config file
+        # Prepare resources
+        self.client = Client("OverStim Ultra", ProtocolSpec.v3)
+        self.vibe_manager = VibeManager()
+        self.player = OverwatchStateTracker()
         config_parser = configparser.ConfigParser()
         config_parser.read(os.path.join(os.path.dirname(os.path.dirname(__file__)), "config.ini"))
-        config = config_parser["OverStim"]
+        self.config = config_parser["OverStim"]
+
+    async def run(self) -> None:
+        client = self.client
+        vibe_manager = self.vibe_manager
+        player = self.player
+        config = self.config
 
         # Define global constants
         BEEP_ENABLED = config.getboolean("BEEP_ENABLED")

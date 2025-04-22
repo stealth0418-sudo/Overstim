@@ -1,4 +1,4 @@
-# OverStim
+# OverStim Ultra
 
 > [!NOTE]
 > This project was forked from [OverStim](https://github.com/cryo-es/OverStim) by

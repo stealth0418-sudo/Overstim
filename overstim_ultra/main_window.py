@@ -1,6 +1,8 @@
+import asyncio
 import logging
-import time
+import queue
 
+from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QDialogButtonBox, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
@@ -9,24 +11,9 @@ from PySide6.QtWidgets import (
 from controller import Controller
 
 
-class QtHandler(logging.Handler):
-    def __init__(self, text_edit: QTextEdit):
-        super().__init__()
-        self.text_edit = text_edit
-
-    def emit(self, record) -> None:
-        log_entry = self.format(record)
-        self.text_edit.append(log_entry)
-        self.text_edit.ensureCursorVisible()
-
-
 class MainWindow(QMainWindow):
-    def __init__(
-            self,
-            controller: Controller
-    ) -> None:
+    def __init__(self, log_queue: queue.Queue[logging.LogRecord | None]) -> None:
         super().__init__()
-        self.controller = controller
 
         # INITIALIZE USER INTERFACE ####################################################################################
 
@@ -90,45 +77,100 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim Ultra")
 
-        # SET UP LOGGING ###############################################################################################
+        # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
-        formatter = logging.Formatter(
-            '%(asctime)s,%(msecs)d - %(levelname)s - %(module)s.%(funcName)s:%(lineno)d - %(message)s',
-            datefmt='%H:%M:%S')
-        qt_handler = QtHandler(self.log_text)
-        qt_handler.setFormatter(formatter)
-        stream_handler = logging.StreamHandler()
-        stream_handler.setFormatter(formatter)
-        logger = logging.getLogger()
-        logger.setLevel(logging.DEBUG)
-        logger.addHandler(qt_handler)
-        logger.addHandler(stream_handler)
+        # Controller thread to perform main program functions
+        self.controller_thread: ControllerThread | None = None
 
-    def closeEvent(
-            self,
-            event: QCloseEvent,
-    ) -> None:
-        self.controller.shutdown()
-        while not self.controller.shutdown_complete:
-            time.sleep(0.1)
-        super().closeEvent(event)
+        # Log thread to monitor the log queue and update the log text field
+        self.log_thread = LogThread(log_queue)
+        self.log_thread.signal_new_entry.connect(self.slot_new_log_entry)
+        self.log_thread.start()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if self.controller_thread is not None:
+            self.slot_control_stop_button()
+            event.ignore()
+            return
+        self.log_thread.stop()
+        self.log_thread.quit()
+        self.log_thread.wait()
+        event.accept()
 
     def slot_hero_button_group(self, id_: int) -> None:
-        if self.state_tracker_thread is not None:
+        if self.controller_thread is not None:
             if id_ == 1:
-                self.state_tracker_thread.ost.hero_auto_detect = True
+                self.controller_thread.controller.player.hero_auto_detect = True
             elif id_ == 2:
-                self.state_tracker_thread.ost.hero_auto_detect = False
+                self.controller_thread.controller.player.hero_auto_detect = False
 
     def slot_hero_select_combo(self, hero_name: str) -> None:
-        if self.state_tracker_thread is not None:
-            self.state_tracker_thread.ost.switch_hero(hero_name)
+        if self.controller_thread is not None:
+            self.controller_thread.controller.player.switch_hero(hero_name)
 
     def slot_control_start_button(self) -> None:
-        self.control_start_button.setEnabled(False)
-        self.control_stop_button.setEnabled(True)
-        self.controller.start()
+        if self.controller_thread is None:
+            self.control_start_button.setEnabled(False)
+            self.control_stop_button.setEnabled(True)
+            self.controller_thread = ControllerThread()
+            self.controller_thread.finished.connect(self.slot_controller_finished)
+            self.controller_thread.start()
+
+    def slot_controller_finished(self) -> None:
+        if self.controller_thread is not None:
+            self.control_start_button.setEnabled(True)
+            self.control_stop_button.setEnabled(False)
+            self.controller_thread.quit()
+            self.controller_thread.wait()
+            self.controller_thread = None
 
     def slot_control_stop_button(self) -> None:
-        self.control_stop_button.setEnabled(False)
-        self.controller.stop()
+        if self.controller_thread is not None:
+            self.control_stop_button.setEnabled(False)
+            self.controller_thread.stop()
+
+    def slot_new_log_entry(self, log_record: logging.LogRecord) -> None:
+        log_entry = log_record.getMessage()
+        self.log_text.append(log_entry)
+        self.log_text.ensureCursorVisible()
+
+
+class ControllerThread(QThread):
+    def __init__(self) -> None:
+        super().__init__()
+        self.controller = Controller()
+
+    def stop(self) -> None:
+        logging.info("Waiting for OverStim Ultra to stop ...")
+        self.controller.stop_request = True
+
+    def run(self) -> None:
+        logging.info("OverStim Ultra is started.")
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        try:
+            loop.run_until_complete(self.controller.run())
+        except Exception as e:
+            logging.critical(f'{type(e).__name__}: {e}')
+        finally:
+            loop.close()
+        logging.info("OverStim Ultra is stopped.")
+
+
+class LogThread(QThread):
+    signal_new_entry = Signal(logging.LogRecord)
+
+    def __init__(self, log_queue: queue.Queue[logging.LogRecord | None]) -> None:
+        super().__init__()
+        self.log_queue = log_queue
+
+    def stop(self) -> None:
+        self.log_queue.put(None)
+
+    def run(self) -> None:
+        while True:
+            item = self.log_queue.get()
+            if item is None:
+                break
+            self.signal_new_entry.emit(item)
+            self.log_queue.task_done()
