@@ -167,8 +167,8 @@ class ControllerThread(QThread):
         asyncio.set_event_loop(loop)
         try:
             loop.run_until_complete(self.controller.run())
-        except Exception as e:
-            logging.critical(f'{type(e).__name__}: {e}')
+        except Exception:
+            logging.exception("OverStim Ultra has crashed.")
         finally:
             loop.close()
         logging.info("OverStim Ultra is stopped.")
