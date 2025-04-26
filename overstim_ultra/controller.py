@@ -25,6 +25,7 @@ import time
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from owstate import OverwatchStateTracker
+from utils import clamp_value
 from vibe import VibeManager
 
 
@@ -43,7 +44,7 @@ class Controller:
     async def run(self) -> None:
         # Define global constants
         USING_INTIFACE = self.config.getboolean("USING_INTIFACE")
-        MAX_VIBE_INTENSITY = self.clamp_value(
+        MAX_VIBE_INTENSITY = clamp_value(
             self.config.getfloat("MAX_VIBE_INTENSITY"), 1, value_name="MAX_VIBE_INTENSITY")
         SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY = self.config.getboolean("SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY")
         EXCLUDED_DEVICE_NAMES = json.loads(self.config.get("EXCLUDED_DEVICE_NAMES"))
@@ -350,21 +351,6 @@ class Controller:
                 window["-PROGRAM_STATUS-"].update("READY")
                 window["Quit"].update(disabled=False)
                 window["Start"].update(disabled=False)
-
-    @staticmethod
-    def clamp_value(value: float, max_value: float, min_value: float = 0, value_name: str = "value") -> float:
-        if value > max_value:
-            value = max_value
-        elif value < min_value:
-            logging.info(
-                f"Tried to set {value_name} to {value} but it cannot be lower than {min_value}. Setting it to {min_value}.")
-            value = min_value
-        return value
-
-    @staticmethod
-    def round_value_to_nearest_step(value: float, step: float) -> float:
-        digits_to_round_to = len(str(float(step)).split(".")[1])
-        return round(step * round(value / step, 0), digits_to_round_to)
 
     def get_devices(self) -> list[Device]:
         return [device for device in self.client.devices.values() if device.name not in EXCLUDED_DEVICE_NAMES]
