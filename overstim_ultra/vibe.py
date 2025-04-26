@@ -16,12 +16,31 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import re
+from collections import defaultdict
+from collections.abc import Iterable, Sequence
+from typing import NamedTuple
+
+import buttplug
+
+
+class Vibration(NamedTuple):
+    intensity: float
+    duration: float
+
+
+class BuiltVibration(NamedTuple):
+    intensity: float
+    expiry: float
+
+
+type Pattern = Sequence[Vibration]
 
 
 class Vibe:
-    def __init__(self, pattern, trigger, current_time, loop_count=None, total_duration=None):
-        self.pattern_template = [{"Intensity": pair[0], "Expiry": pair[1]} for pair in pattern]
-        self.pattern = self._build_pattern(current_time)
+    def __init__(self, pattern: Pattern, trigger: str, current_time: float, loop_count: int | None = None,
+                 total_duration: float | None = None) -> None:
+        self.pattern = pattern
+        self.built_pattern = self._build_pattern(current_time)
         self.trigger = trigger
         self.current_index = 0
         self.creation_time = current_time
@@ -29,114 +48,115 @@ class Vibe:
         if total_duration:
             self.expiry = current_time + total_duration
         elif loop_count:
-            self.expiry = current_time + ((self.pattern[-1]["Expiry"] - current_time) * loop_count)
+            self.expiry = current_time + ((self.built_pattern[-1].expiry - current_time) * loop_count)
         else:
             # Hopefully nobody has a session this long
             self.expiry = current_time * 2
 
-    def _build_pattern(self, current_time):
-        pattern = []
+    def _build_pattern(self, current_time: float) -> list[BuiltVibration]:
+        built_pattern = []
         expiry = current_time
-        for pair in self.pattern_template:
-            expiry += pair["Expiry"]
-            pattern.append({"Intensity": pair["Intensity"], "Expiry": expiry})
-        return pattern
+        for vibration in self.pattern:
+            expiry += vibration.duration
+            built_pattern.append(BuiltVibration(intensity=vibration.intensity, expiry=expiry))
+        return built_pattern
 
-    def get_intensity(self, current_time):
+    def get_intensity(self, current_time: float) -> float:
         if current_time >= self.expiry:
             return -1
-        while current_time >= self.pattern[self.current_index]["Expiry"]:
+        while current_time >= self.built_pattern[self.current_index].expiry:
             self.current_index += 1
-            if self.current_index > len(self.pattern) - 1:
+            if self.current_index > len(self.built_pattern) - 1:
                 self.current_index = 0
-                self.pattern = self._build_pattern(current_time)
-        return self.pattern[self.current_index]["Intensity"]
+                # TODO: avoid rebuilding the pattern so often, it's inefficient
+                self.built_pattern = self._build_pattern(current_time)
+        return self.built_pattern[self.current_index].intensity
 
 
 class PermanentVibe(Vibe):
-    def __init__(self, pattern, trigger, current_time):
+    def __init__(self, pattern: Pattern, trigger: str, current_time: float) -> None:
         super().__init__(pattern=pattern, trigger=trigger, current_time=current_time)
 
 
 class TimedVibe(Vibe):
-    def __init__(self, pattern, trigger, total_duration, current_time):
+    def __init__(self, pattern: Pattern, trigger: str, total_duration: float, current_time: float) -> None:
         super().__init__(pattern=pattern, trigger=trigger, current_time=current_time, total_duration=total_duration)
 
 
 class LoopedVibe(Vibe):
-    def __init__(self, pattern, trigger, loop_count, current_time):
+    def __init__(self, pattern: Pattern, trigger: str, loop_count: int, current_time: float) -> None:
         super().__init__(pattern=pattern, trigger=trigger, current_time=current_time, loop_count=loop_count)
 
 
 class VibeManager:
-    def __init__(self):
+    def __init__(self) -> None:
         self.stopped = True
-        self.current_time = 0
-        self.vibes = {}
-        self.current_intensity = 0
-        self.real_intensity = 0
+        self.current_time = 0.0
+        self.vibes: dict[str, list[Vibe]] = defaultdict(list)
+        self.current_intensity = 0.0
+        self.real_intensity = 0.0
 
-    def _add_vibe(self, vibe):
+    def _add_vibe(self, vibe: Vibe) -> None:
         if not self.stopped:
-            self.vibes.setdefault(vibe.trigger, []).append(vibe)
+            self.vibes[vibe.trigger].append(vibe)
 
-    def add_permanent_vibe(self, amount, trigger):
+    def add_permanent_vibe(self, amount: float, trigger: str) -> None:
         # The 60 here is arbitrary, as the pattern only has one intensity
-        self._add_vibe(PermanentVibe([[amount, 60]], trigger, self.current_time))
+        self._add_vibe(PermanentVibe([Vibration(amount, 60)], trigger, self.current_time))
 
-    def add_timed_vibe(self, amount, trigger, duration):
-        self._add_vibe(TimedVibe([[amount, duration]], trigger, duration, self.current_time))
+    def add_timed_vibe(self, amount: float, trigger: str, duration: float) -> None:
+        self._add_vibe(TimedVibe([Vibration(amount, duration)], trigger, duration, self.current_time))
 
-    def add_permanent_pattern(self, pattern, trigger):
+    def add_permanent_pattern(self, pattern: Pattern, trigger: str) -> None:
         self._add_vibe(PermanentVibe(pattern, trigger, self.current_time))
 
-    def add_timed_pattern(self, pattern, trigger, duration):
+    def add_timed_pattern(self, pattern: Pattern, trigger: str, duration: float) -> None:
         self._add_vibe(TimedVibe(pattern, trigger, duration, self.current_time))
 
-    def add_looped_pattern(self, pattern, trigger, loop_count):
+    def add_looped_pattern(self, pattern: Pattern, trigger: str, loop_count: int) -> None:
         self._add_vibe(LoopedVibe(pattern, trigger, loop_count, self.current_time))
 
-    def _remove_vibe(self, vibe):
+    def _remove_vibe(self, vibe: Vibe) -> None:
         self.vibes[vibe.trigger].remove(vibe)
         if not self.vibes[vibe.trigger]:
             del self.vibes[vibe.trigger]
 
-    def remove_vibe_by_trigger(self, trigger, index=0):
+    def remove_vibe_by_trigger(self, trigger: str, index: int = 0) -> None:
         # Index of 0 removes the oldest vibe, index of -1 removes the newest vibe.
         if self.vibe_exists_for_trigger(trigger):
             vibe = self._get_vibes([trigger])[index]
             self._remove_vibe(vibe)
 
-    def remove_pattern_by_trigger(self, trigger, index=0):
+    def remove_pattern_by_trigger(self, trigger: str, index: int = 0) -> None:
         self.remove_vibe_by_trigger(trigger=trigger, index=index)
 
-    def toggle_vibe_to_condition(self, trigger, intensity, condition):
+    def toggle_vibe_to_condition(self, trigger: str, intensity: float, condition: bool) -> None:
         vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger)
         if condition and not vibe_exists_for_trigger:
             self.add_permanent_vibe(intensity, trigger)
         elif not condition and vibe_exists_for_trigger:
             self.remove_vibe_by_trigger(trigger)
 
-    def toggle_pattern_to_condition(self, trigger, pattern, condition):
+    def toggle_pattern_to_condition(self, trigger: str, pattern: Pattern, condition: bool) -> None:
         vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger)
         if condition and not vibe_exists_for_trigger:
             self.add_permanent_pattern(pattern, trigger)
         elif not condition and vibe_exists_for_trigger:
             self.remove_vibe_by_trigger(trigger)
 
-    def clear_vibes(self, triggers=None):
+    def clear_vibes(self, triggers: Iterable[str] | None = None) -> None:
         if triggers is None:
             self.vibes.clear()
         else:
             for trigger in triggers:
                 del self.vibes[trigger]
 
-    def clear_vibes_matching_regex(self, regex_pattern):
+    def clear_vibes_matching_regex(self, regex_pattern: str) -> None:
         regex = re.compile(regex_pattern)
         triggers = [trigger for trigger in self.vibes.keys() if regex.match(trigger)]
         self.clear_vibes(triggers)
 
-    async def stop_all_devices(self):
+    async def stop_all_devices(self) -> None:
         self.stopped = True
         self.clear_vibes()
         for device in get_devices():
@@ -146,7 +166,7 @@ class VibeManager:
         print("Stopped all devices.")
         window["-CURRENT_INTENSITY-"].update("0%")
 
-    def _get_vibes(self, triggers=None):
+    def _get_vibes(self, triggers: Iterable[str] | None = None) -> list[Vibe]:
         if triggers is None:
             triggers = self.vibes.keys()
         list_of_vibes = []
@@ -154,28 +174,28 @@ class VibeManager:
             list_of_vibes.extend(self.vibes.get(trigger, []))
         return list_of_vibes
 
-    def vibe_exists_for_trigger(self, trigger):
+    def vibe_exists_for_trigger(self, trigger: str) -> bool:
         if self._get_vibes([trigger]):
             return True
         return False
 
-    def pattern_exists_for_trigger(self, trigger):
+    def pattern_exists_for_trigger(self, trigger: str) -> bool:
         return self.vibe_exists_for_trigger(trigger)
 
-    def vibe_for_trigger_created_within_seconds(self, trigger, seconds):
+    def vibe_for_trigger_created_within_seconds(self, trigger: str, seconds: float) -> bool:
         return len([vibe.creation_time > self.current_time - seconds for vibe in self._get_vibes([trigger])]) > 0
 
-    def pattern_for_trigger_created_within_seconds(self, trigger, seconds):
+    def pattern_for_trigger_created_within_seconds(self, trigger: str, seconds: float) -> bool:
         return self.vibe_for_trigger_created_within_seconds(trigger, seconds)
 
-    def count_vibes_for_trigger(self, trigger):
+    def count_vibes_for_trigger(self, trigger: str) -> int:
         return len(self._get_vibes([trigger]))
 
-    def count_patterns_for_trigger(self, trigger):
+    def count_patterns_for_trigger(self, trigger: str) -> int:
         return self.count_vibes_for_trigger(trigger)
 
-    def _get_total_intensity(self, triggers=None):
-        total_intensity = 0
+    def _get_total_intensity(self, triggers: Iterable[str] | None = None) -> float:
+        total_intensity = 0.0
         for vibe in self._get_vibes(triggers):
             intensity = vibe.get_intensity(self.current_time)
             if intensity == -1:
@@ -184,7 +204,7 @@ class VibeManager:
                 total_intensity += intensity
         return total_intensity
 
-    async def _update_intensity_for_devices(self, devices):
+    async def _update_intensity_for_devices(self, devices: Iterable[buttplug.Device]) -> None:
         for device in devices:
             try:
                 # Send new intensity to every actuator within the device
@@ -215,7 +235,7 @@ class VibeManager:
                 print(device_intensity_update_error)
                 await device.stop()
 
-    def print_active_triggers(self):
+    def print_active_triggers(self) -> None:
         active_triggers = []
         for trigger, vibes in self.vibes.items():
             trigger_quantity = len(vibes)
@@ -225,7 +245,7 @@ class VibeManager:
             # TODO: Break into two indented lines if line length > width of debug window
             print(f"  {', '.join(active_triggers)}")
 
-    async def update(self, current_time):
+    async def update(self, current_time: float) -> None:
         if self.stopped:
             if self.current_intensity != 0:
                 await self.stop_all_devices()

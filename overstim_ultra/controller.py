@@ -15,12 +15,12 @@
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-import configparser
-import logging
 import asyncio
+import configparser
 import json
-import time
+import logging
 import os
+import time
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
@@ -43,7 +43,8 @@ class Controller:
     async def run(self) -> None:
         # Define global constants
         USING_INTIFACE = self.config.getboolean("USING_INTIFACE")
-        MAX_VIBE_INTENSITY = self.clamp_value(self.config.getfloat("MAX_VIBE_INTENSITY"), 1, value_name="MAX_VIBE_INTENSITY")
+        MAX_VIBE_INTENSITY = self.clamp_value(
+            self.config.getfloat("MAX_VIBE_INTENSITY"), 1, value_name="MAX_VIBE_INTENSITY")
         SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY = self.config.getboolean("SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY")
         EXCLUDED_DEVICE_NAMES = json.loads(self.config.get("EXCLUDED_DEVICE_NAMES"))
 
@@ -152,7 +153,8 @@ class Controller:
                 if window["-PROGRAM_STATUS-"].get() != "INTIFACE ERROR":
                     window["Start"].update(disabled=True)
                     window["-PROGRAM_STATUS-"].update("INTIFACE ERROR")
-                    logging.info("Lost connection to Intiface. Make sure Intiface Central is started and then restart OverStim.")
+                    logging.info("Lost connection to Intiface. "
+                                 "Make sure Intiface Central is started and then restart OverStim.")
                 event, values = window.read()
                 if event == sg.WIN_CLOSED or event == "Quit":
                     window.close()
@@ -246,28 +248,29 @@ class Controller:
                             if VIBE_FOR_ELIM:
                                 new_elims = self.player.new_notifs.get("elimination", 0)
                                 if new_elims > 0:
-                                    self.vibe_manager.add_timed_vibe(new_elims * ELIM_VIBE_INTENSITY, "elimination",
-                                                                ELIM_VIBE_DURATION)
+                                    self.vibe_manager.add_timed_vibe(
+                                        new_elims * ELIM_VIBE_INTENSITY, "elimination", ELIM_VIBE_DURATION)
 
                             if VIBE_FOR_ASSIST:
                                 new_assists = self.player.new_notifs.get("assist", 0)
                                 if new_assists > 0:
-                                    self.vibe_manager.add_timed_vibe(new_assists * ASSIST_VIBE_INTENSITY, "assist",
-                                                                ASSIST_VIBE_DURATION)
+                                    self.vibe_manager.add_timed_vibe(
+                                        new_assists * ASSIST_VIBE_INTENSITY, "assist", ASSIST_VIBE_DURATION)
 
                             if VIBE_FOR_SAVE:
                                 new_saves = self.player.new_notifs.get("save", 0)
                                 if new_saves > 0 and (self.player.hero.name != "Mercy" or (
                                         self.player.hero.name == "Mercy" and not self.player.hero.resurrecting)):
-                                    self.vibe_manager.add_timed_vibe(new_saves * SAVE_VIBE_INTENSITY, "save", SAVE_VIBE_DURATION)
+                                    self.vibe_manager.add_timed_vibe(
+                                        new_saves * SAVE_VIBE_INTENSITY, "save", SAVE_VIBE_DURATION)
 
                             if VIBE_FOR_BEING_BEAMED:
-                                self.vibe_manager.toggle_vibe_to_condition("being beamed", BEING_BEAMED_VIBE_INTENSITY,
-                                                                      self.player.being_beamed)
+                                self.vibe_manager.toggle_vibe_to_condition(
+                                    "being beamed", BEING_BEAMED_VIBE_INTENSITY, self.player.being_beamed)
 
                             if VIBE_FOR_BEING_ORBED:
-                                self.vibe_manager.toggle_vibe_to_condition("being orbed", BEING_ORBED_VIBE_INTENSITY,
-                                                                      self.player.being_orbed)
+                                self.vibe_manager.toggle_vibe_to_condition(
+                                    "being orbed", BEING_ORBED_VIBE_INTENSITY, self.player.being_orbed)
 
                             if self.player.hero.name == "Other":
                                 pass
@@ -275,56 +278,57 @@ class Controller:
                             elif self.player.hero.name == "Juno":
 
                                 if JUNO_VIBE_FOR_GLIDE_BOOST:
-                                    self.vibe_manager.toggle_pattern_to_condition("juno glide boost", JUNO_GLIDE_BOOST_PATTERN,
-                                                                             self.player.hero.glide_boost)
+                                    self.vibe_manager.toggle_pattern_to_condition(
+                                        "juno glide boost", JUNO_GLIDE_BOOST_PATTERN, self.player.hero.glide_boost)
 
                                 if JUNO_VIBE_FOR_PULSAR_TORPEDOES:
-                                    self.vibe_manager.toggle_pattern_to_condition("juno pulsar torpedoes",
-                                                                             JUNO_PULSAR_TORPEDOES_PATTERN,
-                                                                             self.player.hero.pulsar_torpedoes and not self.player.hero.pulsar_torpedoes_firing)
-                                    self.vibe_manager.toggle_vibe_to_condition("juno pulsar torpedoes firing",
-                                                                          JUNO_PULSAR_TORPEDOES_FIRING_INTENSITY,
-                                                                          self.player.hero.pulsar_torpedoes_firing)
+                                    self.vibe_manager.toggle_pattern_to_condition(
+                                        "juno pulsar torpedoes", JUNO_PULSAR_TORPEDOES_PATTERN,
+                                        self.player.hero.pulsar_torpedoes and
+                                        not self.player.hero.pulsar_torpedoes_firing)
+                                    self.vibe_manager.toggle_vibe_to_condition(
+                                        "juno pulsar torpedoes firing", JUNO_PULSAR_TORPEDOES_FIRING_INTENSITY,
+                                        self.player.hero.pulsar_torpedoes_firing)
 
                             elif self.player.hero.name == "Lucio":
 
                                 if LUCIO_VIBE_FOR_HEALING_SONG:
-                                    self.vibe_manager.toggle_pattern_to_condition("lucio healing song",
-                                                                             LUCIO_HEALING_SONG_PATTERN,
-                                                                             self.player.hero.healing_song)
+                                    self.vibe_manager.toggle_pattern_to_condition(
+                                        "lucio healing song", LUCIO_HEALING_SONG_PATTERN, self.player.hero.healing_song)
 
                                 if LUCIO_VIBE_FOR_SPEED_SONG:
-                                    self.vibe_manager.toggle_pattern_to_condition("lucio speed song", LUCIO_SPEED_SONG_PATTERN,
-                                                                             self.player.hero.speed_song)
+                                    self.vibe_manager.toggle_pattern_to_condition(
+                                        "lucio speed song", LUCIO_SPEED_SONG_PATTERN, self.player.hero.speed_song)
 
                             elif self.player.hero.name == "Mercy":
 
                                 if MERCY_VIBE_FOR_RESURRECT:
                                     if self.player.hero.resurrecting and not self.vibe_manager.vibe_for_trigger_created_within_seconds(
                                             "mercy resurrect", 3):
-                                        self.vibe_manager.add_timed_vibe(MERCY_RESURRECT_VIBE_INTENSITY, "mercy resurrect",
-                                                                    MERCY_RESURRECT_VIBE_DURATION)
+                                        self.vibe_manager.add_timed_vibe(
+                                            MERCY_RESURRECT_VIBE_INTENSITY, "mercy resurrect",
+                                            MERCY_RESURRECT_VIBE_DURATION)
 
                                 if MERCY_VIBE_FOR_HEAL_BEAM:
-                                    self.vibe_manager.toggle_vibe_to_condition("mercy heal beam", MERCY_HEAL_BEAM_VIBE_INTENSITY,
-                                                                          self.player.hero.heal_beam)
+                                    self.vibe_manager.toggle_vibe_to_condition(
+                                        "mercy heal beam", MERCY_HEAL_BEAM_VIBE_INTENSITY, self.player.hero.heal_beam)
 
                                 if MERCY_VIBE_FOR_DAMAGE_BEAM:
-                                    self.vibe_manager.toggle_vibe_to_condition("mercy damage beam",
-                                                                          MERCY_DAMAGE_BEAM_VIBE_INTENSITY,
-                                                                          self.player.hero.damage_beam)
+                                    self.vibe_manager.toggle_vibe_to_condition(
+                                        "mercy damage beam", MERCY_DAMAGE_BEAM_VIBE_INTENSITY,
+                                        self.player.hero.damage_beam)
 
                             elif self.player.hero.name == "Zenyatta":
 
                                 if ZEN_VIBE_FOR_HARMONY_ORB:
-                                    self.vibe_manager.toggle_vibe_to_condition("zenyatta harmony orb",
-                                                                          ZEN_HARMONY_ORB_VIBE_INTENSITY,
-                                                                          self.player.hero.harmony_orb)
+                                    self.vibe_manager.toggle_vibe_to_condition(
+                                        "zenyatta harmony orb", ZEN_HARMONY_ORB_VIBE_INTENSITY,
+                                        self.player.hero.harmony_orb)
 
                                 if ZEN_VIBE_FOR_DISCORD_ORB:
-                                    self.vibe_manager.toggle_vibe_to_condition("zenyatta discord orb",
-                                                                          ZEN_DISCORD_ORB_VIBE_INTENSITY,
-                                                                          self.player.hero.discord_orb)
+                                    self.vibe_manager.toggle_vibe_to_condition(
+                                        "zenyatta discord orb", ZEN_DISCORD_ORB_VIBE_INTENSITY,
+                                        self.player.hero.discord_orb)
 
                         if self.player.hero_auto_detect and self.player.detected_hero != self.player.hero.name:
                             logging.info(f"Hero switch detected: {self.player.detected_hero}")

@@ -16,13 +16,19 @@
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import time
+from typing import NamedTuple
 
-from owcv import ComputerVision
 import heroes
+from owcv import ComputerVision
+
+
+class Notif(NamedTuple):
+    notif_type: str
+    expiry_time: float
 
 
 class OverwatchStateTracker:
-    def __init__(self):
+    def __init__(self) -> None:
         coords = {
             "elimination": [751, 779, 833, 975],
             "assist": [751, 779, 833, 975],
@@ -30,7 +36,7 @@ class OverwatchStateTracker:
             "killcam": [89, 107, 41, 69],
             "death_spec": [66, 86, 1416, 1574],
             "being_beamed": [763, 807, 461, 508],
-            "being_orbed": [760, 800, 465, 619], # Can be pushed right by Mercy beam icon
+            "being_orbed": [760, 800, 465, 619],  # Can be pushed right by Mercy beam icon
             "hacked": [858, 882, 172, 197],
             "overtime": [37, 57, 903, 1016],
             "baptiste_weapon": [963, 974, 1722, 1747],
@@ -41,7 +47,7 @@ class OverwatchStateTracker:
             "lucio_speed": [668, 698, 1093, 1126],
             "mercy_staff": [958, 974, 1768, 1789],
             "mercy_pistol": [946, 958, 1669, 1709],
-            "mercy_pistol_ult": [945, 960, 1669, 1697], # Pistol icon changes during ult
+            "mercy_pistol_ult": [945, 960, 1669, 1697],  # Pistol icon changes during ult
             "mercy_heal_beam": [672, 706, 807, 841],
             "mercy_damage_beam": [673, 705, 1080, 1112],
             "mercy_resurrect_cd": [920, 1000, 1570, 1655],
@@ -74,13 +80,13 @@ class OverwatchStateTracker:
         self.in_killcam = False
         self.death_spectating = False
         self.is_dead = False
-        self.notifs = []
-        self.new_notifs = {}
+        self.notifs: list[Notif] = []
+        self.new_notifs: dict[str, int] = {}
         self.being_beamed = False
         self.being_orbed = False
         self.hacked = False
 
-    def refresh(self, capture_frame_only=False):
+    def refresh(self, capture_frame_only: bool = False) -> None:
         self.owcv.capture_frame()
         if capture_frame_only:
             return
@@ -112,7 +118,8 @@ class OverwatchStateTracker:
                 pass
             elif self.hero.name == "Mercy":
                 self.hero.detect_beams(self.owcv)
-                if self.count_notifs_of_type("save") > 0: # Could we use self.new_notifs here or is rez icon too delayed?
+                if self.count_notifs_of_type("save") > 0:
+                    # Could we use self.new_notifs here or is rez icon too delayed?
                     self.hero.detect_resurrect(self.owcv)
             else:
                 self.hero.detect_all(self.owcv)
@@ -126,12 +133,12 @@ class OverwatchStateTracker:
                 if time_since_attempted_hero_detection >= 1:
                     if self.hero.name == "Other":
                         if time_since_attempted_hero_detection >= 2:
-                            self.detect_hero() # Detect all heroes
+                            self.detect_hero()  # Detect all heroes
                     else:
                         if time_since_successful_hero_detection >= 4:
-                            self.detect_hero(prioritize_current_role=True) # Detect all heroes, starting with same role
+                            self.detect_hero(prioritize_current_role=True)  # Detect all heroes, starting with same role
                         else:
-                            self.detect_hero(current_hero_only=True) # Detect just self.hero
+                            self.detect_hero(current_hero_only=True)  # Detect just self.hero
 
         # If player is dead:
         else:
@@ -142,7 +149,7 @@ class OverwatchStateTracker:
                 self.hacked = False
                 self.hero.reset_attributes()
 
-    def detect_hero(self, current_hero_only=False, prioritize_current_role=False):
+    def detect_hero(self, current_hero_only: bool = False, prioritize_current_role: bool = False) -> None:
         hero_detected = False
         if current_hero_only:
             if self.hero.detect_hero(self.owcv):
@@ -165,14 +172,14 @@ class OverwatchStateTracker:
             self.detected_hero = "Other"
         self.last_hero_detection_attempt_time = self.current_time
 
-    def switch_hero(self, hero_name):
+    def switch_hero(self, hero_name: str) -> None:
         self.hero.reset_attributes()
         if hero_name == "Other":
             self.hero = heroes.Other()
         else:
             self.hero = self.supported_heroes[hero_name]
 
-    def detect_new_notifs(self):
+    def detect_new_notifs(self) -> None:
         # Coords are for the first row
         all_notif_coords = {
             "elimination": [751, 779, 833, 975],
@@ -182,7 +189,7 @@ class OverwatchStateTracker:
 
         notifs = {}
         for row in range(0, 2):
-            pixel_offset = row * 35 # Pixels between rows @ 1080p
+            pixel_offset = row * 35  # Pixels between rows @ 1080p
             no_notif_detected = True
             for notif_type, notif_coords in all_notif_coords.items():
                 notif_coords[0] += pixel_offset
@@ -195,43 +202,44 @@ class OverwatchStateTracker:
             # If no notif was detected on this row, no need to check the next row
             if no_notif_detected:
                 break
-        
+
         for notif_type, notifs_detected in notifs.items():
             existing_notifs = self.count_notifs_of_type(notif_type)
             new_notifs = max(0, notifs_detected - existing_notifs)
             for _ in range(new_notifs):
                 self.add_notif(notif_type)
             self.new_notifs[notif_type] = new_notifs
-    
-    def count_notifs_of_type(self, notif_type):
+
+    def count_notifs_of_type(self, notif_type: str) -> int:
         return sum(notif[0] == notif_type for notif in self.notifs)
 
-    def get_expired_items(self, array, expiry_index):
+    def get_expired_items(self) -> list[Notif]:
         expired_items = []
-        for item in array:
-            if item[expiry_index] <= self.current_time:
-                expired_items.append(item)
+        for notif in self.notifs:
+            if notif.expiry_time <= self.current_time:
+                expired_items.append(notif)
             else:
                 break
         return expired_items
 
-    def expire_notifs(self):
-        for expired_notif in self.get_expired_items(self.notifs, 1):
+    def expire_notifs(self) -> None:
+        for expired_notif in self.get_expired_items():
             self.notifs.remove(expired_notif)
 
-    def add_notif(self, notif_type):
+    def add_notif(self, notif_type: str) -> None:
         if len(self.notifs) == 3:
             del self.notifs[0]
-        self.notifs.append([notif_type, self.current_time + 2.705])
+        self.notifs.append(Notif(notif_type=notif_type, expiry_time=self.current_time + 2.705))
 
-    def start_tracking(self, refresh_rate):
+    def start_tracking(self, refresh_rate: int) -> None:
         self.owcv.start_capturing(refresh_rate)
 
-    def stop_tracking(self):
+    def stop_tracking(self) -> None:
         self.owcv.stop_capturing()
 
-    def get_supported_heroes_prioritizing_current_role(self):
-        current_role_heroes = {name: hero for name, hero in self.supported_heroes.items() if hero.role == self.hero.role}
+    def get_supported_heroes_prioritizing_current_role(self) -> dict[str, heroes.Hero]:
+        current_role_heroes = {name: hero for name, hero in self.supported_heroes.items() if
+                               hero.role == self.hero.role}
         other_heroes = {name: hero for name, hero in self.supported_heroes.items() if hero.role != self.hero.role}
         sorted_heroes = {**current_role_heroes, **other_heroes}
 

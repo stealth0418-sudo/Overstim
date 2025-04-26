@@ -62,9 +62,15 @@ I'm currently trying to collect as many ideas as possible, so don't be shy! Our 
 
 Known Issues:
 - Some features don't work with colourblind settings enabled.
-- Doesn't work at aspect ratios other than 16:9.
+- Doesn't work at aspect ratios other than 16:9. The monitor needs to be in aspect ratio 16:9 as well.
+- Only works when Overwatch is running on the first monitor.
 - High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can cause temporary gaps in vibration.
 - Only Windows is officially supported (join the Discord if you want Linux support, one guy managed to get it working).
+
+## How to report a problem
+
+- Include a screenshot of your Overwatch video settings
+- Include a copy of the log text displayed in the OverStim app
 
 ## Contact and Community
 
