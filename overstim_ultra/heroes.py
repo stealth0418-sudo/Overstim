@@ -18,7 +18,7 @@
 import abc
 import time
 
-from owcv import ComputerVision
+from computer_vision import ComputerVision
 
 
 class Hero(abc.ABC):

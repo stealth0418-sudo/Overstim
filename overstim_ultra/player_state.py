@@ -19,7 +19,7 @@ import time
 from typing import NamedTuple
 
 import heroes
-from owcv import ComputerVision
+from computer_vision import ComputerVision
 
 
 class Notif(NamedTuple):
@@ -27,7 +27,7 @@ class Notif(NamedTuple):
     expiry_time: float
 
 
-class OverwatchStateTracker:
+class PlayerState:
     def __init__(self) -> None:
         coords = {
             "elimination": [751, 779, 833, 975],
@@ -61,7 +61,7 @@ class OverwatchStateTracker:
         }
         to_mask = [
         ]
-        self.owcv = ComputerVision(coords, to_mask)
+        self.computer_vision = ComputerVision(coords, to_mask)
         self.current_time = 0
         self.supported_heroes = {
             "Baptiste": heroes.Baptiste(),
@@ -87,7 +87,7 @@ class OverwatchStateTracker:
         self.hacked = False
 
     def refresh(self, capture_frame_only: bool = False) -> None:
-        self.owcv.capture_frame()
+        self.computer_vision.capture_frame()
         if capture_frame_only:
             return
 
@@ -97,9 +97,9 @@ class OverwatchStateTracker:
         self.new_notifs = {}
 
         # TODO: Find out if the player is alive (there is a period of time between death and killcam, should handle that with "you were eliminated" message and a timer)
-        self.in_killcam = self.owcv.detect_single("killcam")
+        self.in_killcam = self.computer_vision.detect_single("killcam")
         if not self.in_killcam:
-            self.death_spectating = self.owcv.detect_single("death_spec")
+            self.death_spectating = self.computer_vision.detect_single("death_spec")
         player_is_alive = not (self.in_killcam or self.death_spectating)
 
         if player_is_alive:
@@ -108,21 +108,21 @@ class OverwatchStateTracker:
 
             self.detect_new_notifs()
 
-            self.being_beamed = self.owcv.detect_single("being_beamed")
+            self.being_beamed = self.computer_vision.detect_single("being_beamed")
 
-            self.being_orbed = self.owcv.detect_single("being_orbed")
+            self.being_orbed = self.computer_vision.detect_single("being_orbed")
 
-            self.hacked = self.owcv.detect_single("hacked")
+            self.hacked = self.computer_vision.detect_single("hacked")
 
             if self.hero.name == "Other":
                 pass
             elif self.hero.name == "Mercy":
-                self.hero.detect_beams(self.owcv)
+                self.hero.detect_beams(self.computer_vision)
                 if self.count_notifs_of_type("save") > 0:
                     # Could we use self.new_notifs here or is rez icon too delayed?
-                    self.hero.detect_resurrect(self.owcv)
+                    self.hero.detect_resurrect(self.computer_vision)
             else:
-                self.hero.detect_all(self.owcv)
+                self.hero.detect_all(self.computer_vision)
 
             if self.hero_auto_detect:
                 # Check for current hero once per second.
@@ -152,7 +152,7 @@ class OverwatchStateTracker:
     def detect_hero(self, current_hero_only: bool = False, prioritize_current_role: bool = False) -> None:
         hero_detected = False
         if current_hero_only:
-            if self.hero.detect_hero(self.owcv):
+            if self.hero.detect_hero(self.computer_vision):
                 self.detected_hero_time = self.current_time
                 hero_detected = True
         else:
@@ -161,7 +161,7 @@ class OverwatchStateTracker:
             else:
                 heroes_to_detect = self.supported_heroes
             for hero in heroes_to_detect.values():
-                if hero.detect_hero(self.owcv):
+                if hero.detect_hero(self.computer_vision):
                     self.detected_hero = hero.name
                     self.detected_hero_time = self.current_time
                     hero_detected = True
@@ -194,7 +194,7 @@ class OverwatchStateTracker:
             for notif_type, notif_coords in all_notif_coords.items():
                 notif_coords[0] += pixel_offset
                 notif_coords[1] += pixel_offset
-                if self.owcv.detect_single(notif_type, coords_override=notif_coords):
+                if self.computer_vision.detect_single(notif_type, coords_override=notif_coords):
                     no_notif_detected = False
                     notifs[notif_type] = notifs.get(notif_type, 0) + 1
                     # If a notif was detected on this row, no need to check for other notifs on this row
@@ -232,10 +232,10 @@ class OverwatchStateTracker:
         self.notifs.append(Notif(notif_type=notif_type, expiry_time=self.current_time + 2.705))
 
     def start_tracking(self, refresh_rate: int) -> None:
-        self.owcv.start_capturing(refresh_rate)
+        self.computer_vision.start_capturing(refresh_rate)
 
     def stop_tracking(self) -> None:
-        self.owcv.stop_capturing()
+        self.computer_vision.stop_capturing()
 
     def get_supported_heroes_prioritizing_current_role(self) -> dict[str, heroes.Hero]:
         current_role_heroes = {name: hero for name, hero in self.supported_heroes.items() if

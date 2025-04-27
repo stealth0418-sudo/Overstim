@@ -117,13 +117,13 @@ class MainWindow(QMainWindow):
     def slot_hero_button_group(self, id_: int) -> None:
         if self.controller_thread is not None:
             if id_ == 1:
-                self.controller_thread.controller.player.hero_auto_detect = True
+                self.controller_thread.controller.player_state.hero_auto_detect = True
             elif id_ == 2:
-                self.controller_thread.controller.player.hero_auto_detect = False
+                self.controller_thread.controller.player_state.hero_auto_detect = False
 
     def slot_hero_select_combo(self, hero_name: str) -> None:
         if self.controller_thread is not None:
-            self.controller_thread.controller.player.switch_hero(hero_name)
+            self.controller_thread.controller.player_state.switch_hero(hero_name)
 
     def slot_control_start_button(self) -> None:
         if self.controller_thread is None:
