@@ -1,8 +1,7 @@
 # OverStim Ultra
 
 > [!NOTE]
-> OverStim Ultra is a fork of [OverStim](https://github.com/cryo-es/OverStim) by
-> [cryo-es](https://github.com/cryo-es?tab=repositories).
+> OverStim Ultra is a fork of [OverStim](https://github.com/cryo-es/OverStim) by [cryo-es](https://github.com/cryo-es).
 
 [Click here for download instructions](https://github.com/cryo-es/OverStim/releases)
 
@@ -60,37 +59,39 @@ We have an OverStim channel in this server: https://discord.gg/AVpcVhQQhu (graci
 Feedback, bug reports, feature requests, and ideas are all encouraged and can be submitted via Discord or GitHub.
 I'm currently trying to collect as many ideas as possible, so don't be shy! Our only limit is what can be visually detected. To see my future plans, check the pins in the Discord.
 
-Known Issues:
-- Some features don't work with colourblind settings enabled.
-- Doesn't work at aspect ratios other than 16:9. The monitor needs to be in aspect ratio 16:9 as well.
-- Only works when Overwatch is running on the first monitor.
-- High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can cause temporary gaps in vibration.
-- Only Windows is officially supported (join the Discord if you want Linux support, one guy managed to get it working).
-
-## How to report a problem
-
-- Include a screenshot of your Overwatch video settings
-- Include a copy of the log text displayed in the OverStim app
-
 ## Contact and Community
 
-You can find the official community space in [Furimanejo's Discord server, in the channel #overstim-ultra](https://discord.gg/9zeMpZAb4Q).
+The project homepage is [codeberg.org/pharmercy/overstim_ultra](https://codeberg.org/pharmercy/overstim_ultra).
+
+You can find the official community space in
+[Furimanejo's Discord server, in the channel #overstim-ultra](https://discord.gg/9zeMpZAb4Q).
+
+### How to report a problem
+
+Check if your problem is already listed on the [issues page](https://codeberg.org/pharmercy/overstim_ultra/issues). Feel
+free to reach out anyway, maybe there is an update.
+
+You can report a problem in the community space mentioned above, or by creating a new issue on the page. In any case,
+make sure to include the following information:
+
+- Screenshot of Overwatch video settings
+- Screenshot of Overwatch in-game where you experience the problem
+- OverStim Ultra log file (does not exist yet; instead include a screenshot of your OverStim Ultra window and
+  `config.ini` file)
 
 ## Copyright and License
 
-    OverStim Ultra - Controls sex toys based on the game Overwatch 2
-    Copyright (C) 2023-2025 cryo-es
-    Copyright (C) 2024-2025 Pharmercy69
-    
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Affero General Public License as
-    published by the Free Software Foundation, either version 3 of the
-    License, or (at your option) any later version.
-    
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Affero General Public License for more details.
-    
-    You should have received a copy of the GNU Affero General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+OverStim Ultra - Controls sex toys based on the game Overwatch 2  
+Copyright © 2023-2025 cryo-es  
+Copyright © 2024-2025 Pharmercy69
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public
+License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
+details.
+
+You should have received a copy of the GNU Affero General Public License along with this program. If not, see
+[www.gnu.org/licenses/](https://www.gnu.org/licenses/).
