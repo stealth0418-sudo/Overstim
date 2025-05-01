@@ -1,15 +1,20 @@
 # OverStim Ultra
 
-> [!NOTE]
-> OverStim Ultra is a fork of [OverStim](https://github.com/cryo-es/OverStim) by [cryo-es](https://github.com/cryo-es).
+OverStim controls your vibrator or sex toy based on what's happening in Overwatch 2, using computer vision. It has a
+bunch of configurable options for different heroes. You need [Intiface Central](https://intiface.com/central/) running
+at the same time. To our best knowledge, it won't trigger anticheat, because all it's doing is recording the screen like
+Discord screenshare and OBS do.
 
-[Click here for download instructions](https://github.com/cryo-es/OverStim/releases)
+OverStim Ultra is a fork of [OverStim](https://github.com/cryo-es/OverStim) by [cryo-es](https://github.com/cryo-es)
+with the goal of modernizing the user interface, fixing bugs, and adding new features.
 
-Controls your vibrator/vibrating toy based on what's happening in Overwatch 2, using computer vision. Won't trigger anticheat, because all it's doing is recording the screen like Discord screenshare and OBS does.
+![Screenshot](screenshot.png)
 
-Requires [Intiface Central](https://intiface.com/central/)  if you want to use it with a toy.
+## Features
+### Default settings
 
-Default Settings (all triggers can be disabled or have their intensities/durations changed in the config):
+All triggers can be disabled or have their intensities/durations changed in the config.
+
 - **Elimination:** +30% intensity for 6 seconds
 - **Assist:** +15% intensity for 3 seconds
 - **Lucio:**
@@ -24,60 +29,115 @@ Default Settings (all triggers can be disabled or have their intensities/duratio
   - **Discord orb:** +20% intensity while active
 - **Hacked by Sombra:** Disable all vibration (optionally, let Sombra control the intensity with a preset pattern)
 
-Optional Settings (all disabled by default):
+### Optional settings
+
+These are all disabled by default.
+
 - **Saved someone:** +50% intensity for 4 seconds
 - **Being beamed by Mercy:** +30% intensity while active
 - **Being orbed by Zenyatta:** +30% intensity while active
 
-Known Issues:
-- Doesn't work at aspect ratios other than 16:9.
-- Some features don't work with colourblind settings enabled.
-- Some features don't work with controller keybinds (detection of some abilities, maybe more).
-- High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can cause temporary gaps in vibration.
-- Only Windows is officially supported (I will provide limited assistance if you want to add Linux support or create a Linux version).
+### Known issues
 
-## Read before using
+There are some important known issues with the software. Fixes are currently in development.
 
-Thanks for helping test OverStim!
+- The detection only works if you play in 16:9 aspect ratio on a 16:9 monitor, that monitor is your first/main monitor,
+  and display mode is set to fullscreen or borderless windowed.
+- Detection of some abilities don't work when using a controller instead of mouse/keyboard.
+- Equipping some perks can stop some abilities from being detected (e.g. Mercy's Flash Heal). In this case please equip
+  another perk.
+- High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can
+  cause temporary gaps in vibration.
+- So far, only Windows is officially supported.
 
-Every time you launch OverStim, you must first launch Intiface Central and start the Intiface server by clicking the big blue play button. This must be done before opening OverStim.
+## Getting started
 
-The emergency stop key combo is CTRL-SHIFT-WINDOWS. For most people, these are the three bottom left keys on their keyboard. If you panic, just smack that corner of your keyboard.
-PLEASE TEST THE EMERGENCY STOP TO MAKE SURE IT WORKS ON YOUR COMPUTER BEFORE RELYING ON IT.
+1. Download and install [Intiface Central](https://intiface.com/central/).
+2. Download [OverStim.zip](https://github.com/cryo-es/OverStim/releases).
+3. Unzip OverStim.zip.
+4. Read the notes below before starting anything.
+5. Open Intiface Central.
+6. Click the big play button in the top left (Start Server).
+7. Run OverStim.exe (Windows gives a security pop-up for all executables the first time you run them. Click More Info ->
+   Run Anyway).
+8. Click "Start" in OverStim.
 
-Before running OverStim for the first time, you should open the config file to see what's inside.
-OverStim is highly customizable. Some features come disabled by default, and all features can be tweaked as per your preferences.
-Settings you might want to change:
+### Intiface central
 
-MAX_VIBE_INTENSITY:
-If you have a powerful toy, 100% intensity might be too much.
-You can use this setting to limit the maximum vibration intensity.
-The example below shows how to limit it to 80%. Remember to change it in the config file, not here.
+Every time you use OverStim, you must also launch Intiface Central and start the Intiface server by clicking the big
+blue play button. This must be done before clicking the Start button in OverStim. If you just want to test OverStim
+without controlling any toys, you can set `USING_INTIFACE = False` in the configuration and start without Intiface
+Central.
+
+### Emergency keyboard shortcut
+
+The emergency stop key combo is Ctrl-Shift-Windows. For most people, these are the three bottom-left keys on their
+keyboard. If you panic, just smack that corner of your keyboard. **Please test the emergency stop to make sure it works
+on your computer before relying on it.**
+
+### Configuration file
+
+Before running OverStim for the first time, you should open the config file to see what's inside. OverStim is highly
+customizable. Some features come disabled by default, and all features can be tweaked as per your preferences. Settings
+you might want to change:
+
+`MAX_VIBE_INTENSITY`: If you have a powerful toy, 100% intensity might be too much. You can use this setting to limit
+the maximum vibration intensity. The example below shows how to limit it to 80%. Remember to change it in the config
+file, not here.
+
+```ini
 MAX_VIBE_INTENSITY = 0.8
+```
 
-We have an OverStim channel in this server: https://discord.gg/AVpcVhQQhu (graciously hosted by Furi; the developer of In Heat, Underwatch, and Buttplug of Legends. You can find their projects in there too!)
-Feedback, bug reports, feature requests, and ideas are all encouraged and can be submitted via Discord or GitHub.
-I'm currently trying to collect as many ideas as possible, so don't be shy! Our only limit is what can be visually detected. To see my future plans, check the pins in the Discord.
+### Anticheat
+
+To our best knowledge, OverStim will _not_ be falsely detected as cheat software by Blizzard. It does not hook into
+memory or the game code. It does not modify game files. It does not automatically generate any input to the game. It
+watches the screen (like Discord screenshare and OBS do) and uses image recognition to detect what's happening in the
+game.
+
+### Antivirus
+
+Since OverStim is not used by that many people, it can trigger a warning by Windows Defender SmartScreen. This is
+expected can be skipped by clicking "More Info" and then "Run Anyway".
+
+There are no known cases of OverStim getting flagged as malware. If you experience this, it is recommended to
+double-check with a developer or the community.
+
+The source code is publicly viewable. If you are familiar with Python and want to know exactly what OverStim does, feel
+free to have a look inside and learn [how to run the program from source](#how-to-run-the-program-from-source).
 
 ## Contact and Community
 
-The project homepage is [codeberg.org/pharmercy/overstim_ultra](https://codeberg.org/pharmercy/overstim_ultra).
+The project homepage is [codeberg.org/pharmercy/overstim_ultra](https://codeberg.org/pharmercy/overstim_ultra). Here you
+can also find the [issues page](https://codeberg.org/pharmercy/overstim_ultra/issues) with planned enhancements and
+known bugs.
 
 You can find the official community space in
-[Furimanejo's Discord server, in the channel #overstim-ultra](https://discord.gg/9zeMpZAb4Q).
+[Furimanejo's Discord server, in the channel #overstim-ultra](https://discord.gg/9zeMpZAb4Q). Feedback, bug reports,
+feature requests, and ideas are all encouraged and very welcome. Contributions are welcome after version 1.0 is
+released.
 
 ### How to report a problem
 
-Check if your problem is already listed on the [issues page](https://codeberg.org/pharmercy/overstim_ultra/issues). Feel
-free to reach out anyway, maybe there is an update.
-
-You can report a problem in the community space mentioned above, or by creating a new issue on the page. In any case,
-make sure to include the following information:
+You can report a problem in the community space mentioned above, or by creating a new issue. In any case, make sure to
+include the following information:
 
 - Screenshot of Overwatch video settings
 - Screenshot of Overwatch in-game where you experience the problem
-- OverStim Ultra log file (does not exist yet; instead include a screenshot of your OverStim Ultra window and
-  `config.ini` file)
+- OverStim log file (does not exist yet; instead include a screenshot of your OverStim window and the `config.ini` file)
+
+## Developer notes
+### How to run the program from source
+
+1. Download this repository as an archive or via Git
+2. ...
+
+### How to build the installer
+
+1. Setup PyInstaller
+2. Setup Inno Setup
+3. ...
 
 ## Copyright and License
 
@@ -95,3 +155,15 @@ details.
 
 You should have received a copy of the GNU Affero General Public License along with this program. If not, see
 [www.gnu.org/licenses/](https://www.gnu.org/licenses/).
+
+## Acknowledgements
+
+This project is possible thanks to the following awesome open-source software:
+
+- [Buttplug](https://buttplug.io/) – sex toy control project
+- [Intiface Central](https://intiface.com/central/) – hub for intimate hardware access
+- [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) – client of the Buttplug sex toy control protocol
+- [DXCam-CPP](https://github.com/Fidelxyz/DXCam-CPP) – high performance screen capturing library
+- [OpenCV](https://opencv.org/) – open computer vision library
+- [Qt](https://www.qt.io/qt-for-python) – application framework for graphical user interfaces
+- [numpy](https://numpy.org/) – fundamental package for scientific computing
