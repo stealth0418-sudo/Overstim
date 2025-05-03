@@ -37,11 +37,6 @@ resolutions_21_by_9 = (
 )
 
 
-# This is necessary to access files when it's compiled into an executable
-def resource_path(relative_path: str) -> str:
-    return os.path.join(os.path.abspath(".."), relative_path)
-
-
 def resolution_to_aspect_ratio_string(horizontal_resolution: int, vertical_resolution: int) -> str:
     if (horizontal_resolution, vertical_resolution) in resolutions_21_by_9:
         return "21:9"
@@ -57,7 +52,7 @@ class Coord(NamedTuple):
 
 
 class ComputerVision:
-    def __init__(self, coords: Mapping[str, Coord], mask_names: Sequence[str],
+    def __init__(self, template_path: str, coords: Mapping[str, Coord], mask_names: Sequence[str],
                  print_detected_resolution: bool = True) -> None:
         self.base_resolution = {"width": 1920, "height": 1080}
         self.base_aspect_ratio = self.base_resolution["width"] / self.base_resolution["height"]
@@ -93,10 +88,10 @@ class ComputerVision:
 
         self.screenshot_region = (0, 0, self.final_resolution["width"], self.final_resolution["height"])
         self.coords = coords
-        self.templates = {key: cv.cvtColor(cv.imread(resource_path(f"data\\t_{key}.png")), cv.COLOR_RGB2GRAY)
+        self.templates = {key: cv.cvtColor(cv.imread(os.path.join(template_path, f"t_{key}.png")), cv.COLOR_RGB2GRAY)
                           for key in self.coords}
         self.mask_names = mask_names
-        self.masks = {key: cv.cvtColor(cv.imread(resource_path(f"data\\m_{key}.png")), cv.COLOR_RGB2GRAY)
+        self.masks = {key: cv.cvtColor(cv.imread(os.path.join(template_path, f"m_{key}.png")), cv.COLOR_RGB2GRAY)
                       for key in self.mask_names}
         self.frame: np.ndarray = np.empty(shape=(0, 0), dtype=np.uint8)
 

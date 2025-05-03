@@ -15,6 +15,7 @@
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import os
 import time
 from typing import NamedTuple
 
@@ -28,7 +29,7 @@ class Notif(NamedTuple):
 
 
 class PlayerState:
-    def __init__(self) -> None:
+    def __init__(self, asset_path: str) -> None:
         coords = {
             "elimination": [751, 779, 833, 975],
             "assist": [751, 779, 833, 975],
@@ -61,7 +62,7 @@ class PlayerState:
         }
         to_mask = [
         ]
-        self.computer_vision = ComputerVision(coords, to_mask)
+        self.computer_vision = ComputerVision(os.path.join(asset_path, "templates"), coords, to_mask)
         self.current_time = 0
         self.supported_heroes = {
             "Baptiste": heroes.Baptiste(),

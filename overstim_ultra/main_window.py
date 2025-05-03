@@ -24,7 +24,7 @@ from PySide6.QtCore import QThread, Signal, QTimer, Qt
 from PySide6.QtGui import QCloseEvent, QPixmap
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
-    QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog)
+    QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog, QMessageBox)
 
 from controller import Controller
 
@@ -133,36 +133,45 @@ class MainWindow(QMainWindow):
         event.accept()
 
     def slot_hero_button_group(self, id_: int) -> None:
-        if self.controller_thread is not None:
-            if id_ == 1:
-                self.controller_thread.controller.player_state.hero_auto_detect = True
-            elif id_ == 2:
-                self.controller_thread.controller.player_state.hero_auto_detect = False
+        if self.controller_thread is None:
+            return
+        if id_ == 1:
+            self.controller_thread.controller.player_state.hero_auto_detect = True
+        elif id_ == 2:
+            self.controller_thread.controller.player_state.hero_auto_detect = False
 
     def slot_hero_select_combo(self, hero_name: str) -> None:
         if self.controller_thread is not None:
             self.controller_thread.controller.player_state.switch_hero(hero_name)
 
     def slot_control_start_button(self) -> None:
-        if self.controller_thread is None:
-            self.control_start_button.setEnabled(False)
-            self.control_stop_button.setEnabled(True)
+        if self.controller_thread is not None:
+            return
+        try:
             self.controller_thread = ControllerThread()
-            self.controller_thread.finished.connect(self.slot_controller_finished)
-            self.controller_thread.start()
+        except Exception as e:
+            self.slot_crash_dialog(e)
+            return
+        self.control_start_button.setEnabled(False)
+        self.control_stop_button.setEnabled(True)
+        self.controller_thread.signal_crash.connect(self.slot_crash_dialog)
+        self.controller_thread.finished.connect(self.slot_controller_finished)
+        self.controller_thread.start()
 
     def slot_controller_finished(self) -> None:
-        if self.controller_thread is not None:
-            self.control_start_button.setEnabled(True)
-            self.control_stop_button.setEnabled(False)
-            self.controller_thread.quit()
-            self.controller_thread.wait()
-            self.controller_thread = None
+        if self.controller_thread is None:
+            return
+        self.control_start_button.setEnabled(True)
+        self.control_stop_button.setEnabled(False)
+        self.controller_thread.quit()
+        self.controller_thread.wait()
+        self.controller_thread = None
 
     def slot_control_stop_button(self) -> None:
-        if self.controller_thread is not None:
-            self.control_stop_button.setEnabled(False)
-            self.controller_thread.stop()
+        if self.controller_thread is None:
+            return
+        self.control_stop_button.setEnabled(False)
+        self.controller_thread.stop()
 
     def slot_new_log_entry(self, log_record: logging.LogRecord) -> None:
         log_entry = log_record.getMessage()
@@ -188,11 +197,20 @@ class MainWindow(QMainWindow):
         about_dialog = AboutDialog(self)
         about_dialog.exec()
 
+    def slot_crash_dialog(self, exception: BaseException) -> None:
+        error_dialog = QMessageBox(self)
+        error_dialog.setIcon(QMessageBox.Icon.Critical)
+        error_dialog.setWindowTitle(type(exception).__name__)
+        error_dialog.setText(str(exception))
+        error_dialog.exec()
+
 
 class ControllerThread(QThread):
+    signal_crash = Signal(BaseException)
+
     def __init__(self) -> None:
         super().__init__()
-        self.controller = Controller()
+        self.controller = Controller(ASSET_PATH)
 
     def stop(self) -> None:
         logging.info("Waiting for OverStim Ultra to stop ...")
@@ -204,8 +222,9 @@ class ControllerThread(QThread):
         asyncio.set_event_loop(loop)
         try:
             loop.run_until_complete(self.controller.run())
-        except Exception:
+        except Exception as e:
             logging.exception("OverStim Ultra has crashed.")
+            self.signal_crash.emit(e)
         finally:
             loop.close()
         logging.info("OverStim Ultra is stopped.")

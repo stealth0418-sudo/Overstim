@@ -28,14 +28,14 @@ from vibe import VibeManager
 
 
 class Controller:
-    def __init__(self) -> None:
+    def __init__(self, asset_path: str) -> None:
         self.stop_request = False
 
         # Prepare resources
         self.config = ConfigReader(os.path.join(os.path.dirname(os.path.dirname(__file__)), "config.ini"))
         self.client = Client("OverStim Ultra", ProtocolSpec.v3)
         self.vibe_manager = VibeManager(self.config)
-        self.player_state = PlayerState()
+        self.player_state = PlayerState(asset_path)
 
         # Program state
         self.state_hero_selector = ""
