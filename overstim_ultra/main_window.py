@@ -21,7 +21,7 @@ import os
 import queue
 
 from PySide6.QtCore import QThread, Signal, QTimer, Qt
-from PySide6.QtGui import QCloseEvent, QPixmap
+from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
     QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog, QMessageBox)
@@ -105,6 +105,7 @@ class MainWindow(QMainWindow):
         central_widget.setLayout(central_layout)
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim Ultra")
+        self.setWindowIcon(QIcon(os.path.join(ASSET_PATH, "overstim-ultra-icon.png")))
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
@@ -250,14 +251,16 @@ class LogThread(QThread):
 
 
 class AboutDialog(QDialog):
-    PROGRAM_NAME_AND_VERSION = """
+    PROGRAM_TEXT = """
         <p><b>OverStim Ultra 0.0.0</b><br>
-        Controls sex toys based on the game Overwatch 2<br>
-        Copyright © 2023-2025 cryo-es<br>
-        Copyright © 2024-2025 Pharmercy69<br>
-        <a href="https://codeberg.org/pharmercy/overstim_ultra">https://codeberg.org/pharmercy/overstim_ultra</a></p>
+        Controls sex toys based on the game Overwatch 2</p>
+        
+        <p>Copyright © 2023-2025 cryo-es<br>
+        Copyright © 2024-2025 Pharmercy69</p>
+        
+        <p><a href="https://codeberg.org/pharmercy/overstim_ultra">https://codeberg.org/pharmercy/overstim_ultra</a></p>
         """
-    COPYRIGHT_AND_LICENSE = """
+    LICENSE_TEXT = """
         <p>This program is free software: you can redistribute it and/or modify
         it under the terms of the GNU Affero General Public License as
         published by the Free Software Foundation, either version 3 of the
@@ -285,7 +288,8 @@ class AboutDialog(QDialog):
         icon_label.setPixmap(icon_pixmap)
 
         # Program Name and Version
-        program_label = QLabel(self.PROGRAM_NAME_AND_VERSION)
+        program_label = QLabel(self.PROGRAM_TEXT)
+        program_label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         program_label.setWordWrap(True)
         program_label.setOpenExternalLinks(True)
 
@@ -296,17 +300,18 @@ class AboutDialog(QDialog):
         license_icon_label.setPixmap(license_icon_pixmap)
 
         # Copyright and License
-        copyright_label = QLabel(self.COPYRIGHT_AND_LICENSE)
-        copyright_label.setWordWrap(True)
-        copyright_label.setOpenExternalLinks(True)
+        license_label = QLabel(self.LICENSE_TEXT)
+        license_label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        license_label.setWordWrap(True)
+        license_label.setOpenExternalLinks(True)
 
         # Layout
         layout = QGridLayout()
         layout.addWidget(icon_label, 0, 0)
-        layout.addWidget(program_label, 0, 1)
-        layout.addWidget(license_icon_label, 1, 0)
-        layout.addWidget(copyright_label, 1, 1)
-        layout.setColumnStretch(0, 0)
+        layout.addWidget(program_label, 1, 0)
+        layout.addWidget(license_icon_label, 0, 1)
+        layout.addWidget(license_label, 1, 1)
+        layout.setColumnStretch(0, 1)
         layout.setColumnStretch(1, 1)
         self.setLayout(layout)
 
