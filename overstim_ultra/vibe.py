@@ -159,10 +159,10 @@ class VibeManager:
         triggers = [trigger for trigger in self.vibes.keys() if regex.match(trigger)]
         self.clear_vibes(triggers)
 
-    async def stop_all_devices(self) -> None:
+    async def stop_all_devices(self, devices: Sequence[buttplug.Device]) -> None:
         self.stopped = True
         self.clear_vibes()
-        for device in get_devices():
+        for device in devices:
             await device.stop()
         self.current_intensity = 0
         self.real_intensity = 0
@@ -207,7 +207,7 @@ class VibeManager:
                 total_intensity += intensity
         return total_intensity
 
-    async def _update_intensity_for_devices(self, devices: Iterable[buttplug.Device]) -> None:
+    async def _update_intensity_for_devices(self, devices: Sequence[buttplug.Device]) -> None:
         for device in devices:
             try:
                 # Send new intensity to every actuator within the device
@@ -250,10 +250,10 @@ class VibeManager:
             # TODO: Break into two indented lines if line length > width of debug window
             print(f"  {', '.join(active_triggers)}")
 
-    async def update(self, current_time: float) -> None:
+    async def update(self, devices: Sequence[buttplug.Device], current_time: float) -> None:
         if self.stopped:
             if self.current_intensity != 0:
-                await self.stop_all_devices()
+                await self.stop_all_devices(devices)
             return
         self.current_time = current_time
         latest_intensity = self._get_total_intensity()
@@ -269,7 +269,7 @@ class VibeManager:
             if self.real_intensity != latest_clamped_intensity:
                 self.real_intensity = latest_clamped_intensity
                 self.print_active_triggers()
-                await self._update_intensity_for_devices(get_devices())
+                await self._update_intensity_for_devices(devices)
 
                 window["-CURRENT_INTENSITY-"].update(
                     str(int(self.current_intensity * 100)) +

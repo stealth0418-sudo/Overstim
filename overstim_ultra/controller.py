@@ -62,7 +62,7 @@ class Controller:
         try:
             await self.run_2()
         finally:
-            await self.vibe_manager.stop_all_devices()
+            await self.vibe_manager.stop_all_devices(self.get_devices())
             if self.config.USING_INTIFACE and self.client.connected:
                 if scanning:
                     await self.client.stop_scanning()
@@ -137,7 +137,7 @@ class Controller:
                     counter += 1
                     device_count = self.update_device_count(device_count)
                     current_time = time.time()
-                    await self.vibe_manager.update(current_time)
+                    await self.vibe_manager.update(self.get_devices(), current_time)
 
                     event, values = window.read(timeout=1)
                     if self.vibe_manager.stopped:
@@ -147,7 +147,7 @@ class Controller:
                         window.close()
                         break
                     elif event == "Stop":
-                        await self.vibe_manager.stop_all_devices()
+                        await self.vibe_manager.stop_all_devices(self.get_devices())
                         window["-PROGRAM_STATUS-"].update("STOPPING")
                         window["Stop"].update(disabled=True)
                         window["Quit"].update(disabled=True)
