@@ -19,7 +19,7 @@ import asyncio
 import logging
 import queue
 
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QThread, Signal, QTimer
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QDialogButtonBox, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
@@ -50,7 +50,7 @@ class MainWindow(QMainWindow):
         self.hero_select_combo.addItems(
             ["Baptiste", "Brigitte", "Juno", "Kiriko", "Lucio", "Mercy", "Zenyatta", "Other"])
         self.hero_select_combo.currentTextChanged.connect(self.slot_hero_select_combo)
-        self.hero_auto_label = QLabel("No hero detected yet")
+        self.hero_auto_label = QLabel()
         hero_layout = QGridLayout()
         hero_layout.addWidget(self.hero_auto_button, 0, 0)
         hero_layout.addWidget(self.hero_auto_label, 0, 1)
@@ -60,9 +60,9 @@ class MainWindow(QMainWindow):
         self.hero_box.setLayout(hero_layout)
 
         # Program status
-        self.status_devices_connected = QLabel("0")
-        self.status_current_intensity = QLabel("0%")
-        self.status_program = QLabel("INTIFACE ERROR")
+        self.status_devices_connected = QLabel()
+        self.status_current_intensity = QLabel()
+        self.status_program = QLabel()
         status_layout = QGridLayout()
         status_layout.addWidget(QLabel("Devices connected:"), 0, 0)
         status_layout.addWidget(self.status_devices_connected, 0, 1)
@@ -103,6 +103,12 @@ class MainWindow(QMainWindow):
         self.log_thread = LogThread(log_queue)
         self.log_thread.signal_new_entry.connect(self.slot_new_log_entry)
         self.log_thread.start()
+
+        # Start UI updates
+        self.ui_update_timer = QTimer()
+        self.ui_update_timer.timeout.connect(self.update_ui)
+        self.ui_update_timer.setInterval(500)
+        self.ui_update_timer.start(500)
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.controller_thread is not None:
@@ -150,6 +156,21 @@ class MainWindow(QMainWindow):
         log_entry = log_record.getMessage()
         self.log_text.append(log_entry)
         self.log_text.ensureCursorVisible()
+
+    def update_ui(self) -> None:
+        if self.controller_thread is not None:
+            hero_auto = self.controller_thread.controller.player_state.detected_hero
+            devices_connected = str(self.controller_thread.controller.state_device_count)
+            current_intensity = (
+                f"{self.controller_thread.controller.vibe_manager.current_intensity * 100:.0f}% current, "
+                f"{self.controller_thread.controller.vibe_manager.real_intensity * 100:.0f}% real")
+            program_status = "Started"
+        else:
+            hero_auto = devices_connected = current_intensity = program_status = "Not started"
+        self.hero_auto_label.setText(hero_auto)
+        self.status_devices_connected.setText(devices_connected)
+        self.status_current_intensity.setText(current_intensity)
+        self.status_program.setText(program_status)
 
 
 class ControllerThread(QThread):

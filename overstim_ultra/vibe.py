@@ -15,6 +15,7 @@
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import logging
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
@@ -166,7 +167,7 @@ class VibeManager:
             await device.stop()
         self.current_intensity = 0
         self.real_intensity = 0
-        print("Stopped all devices.")
+        logging.info("Stopped all devices.")
 
     def _get_vibes(self, triggers: Iterable[str] | None = None) -> list[Vibe]:
         if triggers is None:
@@ -231,11 +232,11 @@ class VibeManager:
                 intensity_string = f"[{device.name}] Vibe 1: {actuator_intensities[0]}"
                 for index in range(len(actuator_intensities) - 1):
                     intensity_string = f"{intensity_string}, Vibe {index + 2}: {actuator_intensities[index + 1]}"
-                print(intensity_string)
+                logging.info(intensity_string)
 
             except Exception as device_intensity_update_error:
-                print(f"Stopping {device.name} due to an error while altering its vibration.")
-                print(device_intensity_update_error)
+                logging.warning(f"Stopping {device.name} due to an error while altering its vibration.")
+                logging.error(device_intensity_update_error)
                 await device.stop()
 
     def print_active_triggers(self) -> None:
@@ -246,8 +247,7 @@ class VibeManager:
             # that trigger is also removed.
             active_triggers.append(trigger if trigger_quantity == 1 else f"{trigger} (x{trigger_quantity})")
         if active_triggers:
-            # TODO: Break into two indented lines if line length > width of debug window
-            print(f"  {', '.join(active_triggers)}")
+            logging.info(', '.join(active_triggers))
 
     async def update(self, devices: Sequence[buttplug.Device], current_time: float) -> None:
         if self.stopped:
@@ -263,7 +263,7 @@ class VibeManager:
             self.current_intensity = latest_intensity
             latest_clamped_intensity = clamp_value(self.current_intensity, self.config.MAX_VIBE_INTENSITY,
                                                    value_name="intensity")
-            print(f"Updated intensity: {self.current_intensity}" + (
+            logging.info(f"Updated intensity: {self.current_intensity}" + (
                 "" if self.current_intensity == latest_clamped_intensity else f" ({latest_clamped_intensity})"))
             if self.real_intensity != latest_clamped_intensity:
                 self.real_intensity = latest_clamped_intensity
