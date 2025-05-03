@@ -37,6 +37,12 @@ class Controller:
         self.vibe_manager = VibeManager(self.config)
         self.player_state = PlayerState()
 
+        # Program state
+        self.state_program_status = ""
+        self.state_hero_selector = ""
+        self.state_device_count = ""
+        self.state_current_intensity = ""
+
     async def run(self) -> None:
         # Set up GUI
         logging.info("Ensure you read READ_BEFORE_USING.txt before using this program.")
@@ -63,6 +69,7 @@ class Controller:
             await self.run_2()
         finally:
             await self.vibe_manager.stop_all_devices(self.get_devices())
+            self.state_current_intensity = "0%"
             if self.config.USING_INTIFACE and self.client.connected:
                 if scanning:
                     await self.client.stop_scanning()
@@ -71,7 +78,7 @@ class Controller:
 
     async def run_2(self) -> None:
         # Initialize variables
-        if window["-PROGRAM_STATUS-"].get() != "INTIFACE ERROR":
+        if self.state_program_status != "INTIFACE ERROR":
             self.player_state = PlayerState()  # FIXME: initialized twice
             self.player_state.supported_heroes["Lucio"].crossfade_buffer_size = self.config.LUCIO_CROSSFADE_BUFFER
             self.player_state.supported_heroes["Mercy"].beam_disconnect_buffer_size = \
@@ -86,9 +93,8 @@ class Controller:
             await asyncio.sleep(0)
 
             if self.config.USING_INTIFACE and not self.client.connected:
-                if window["-PROGRAM_STATUS-"].get() != "INTIFACE ERROR":
-                    window["Start"].update(disabled=True)
-                    window["-PROGRAM_STATUS-"].update("INTIFACE ERROR")
+                if self.state_program_status != "INTIFACE ERROR":
+                    self.state_program_status = "INTIFACE ERROR"
                     logging.info("Lost connection to Intiface. "
                                  "Make sure Intiface Central is started and then restart OverStim.")
                 event, values = window.read()
@@ -113,12 +119,10 @@ class Controller:
             elif event == "-HERO_AUTO_DETECT-":
                 checkbox_state = values["-HERO_AUTO_DETECT-"]
                 self.player_state.hero_auto_detect = checkbox_state
-                window["-HERO_SELECTOR-"].update(disabled=checkbox_state)
+                self.state_hero_selector.update(disabled=checkbox_state)
 
             elif event == "Start":
-                window["Stop"].update(disabled=False)
-                window["Start"].update(disabled=True)
-                window["-PROGRAM_STATUS-"].update("RUNNING")
+                self.state_program_status = "RUNNING"
                 logging.info("Running...")
                 self.vibe_manager.stopped = False
 
@@ -138,6 +142,10 @@ class Controller:
                     device_count = self.update_device_count(device_count)
                     current_time = time.time()
                     await self.vibe_manager.update(self.get_devices(), current_time)
+                    self.state_current_intensity = (
+                            str(int(self.vibe_manager.current_intensity * 100)) +
+                            ("%" if self.vibe_manager.current_intensity == self.vibe_manager.real_intensity else
+                             f"% (max {int(self.config.MAX_VIBE_INTENSITY * 100)}%)"))
 
                     event, values = window.read(timeout=1)
                     if self.vibe_manager.stopped:
@@ -148,9 +156,8 @@ class Controller:
                         break
                     elif event == "Stop":
                         await self.vibe_manager.stop_all_devices(self.get_devices())
-                        window["-PROGRAM_STATUS-"].update("STOPPING")
-                        window["Stop"].update(disabled=True)
-                        window["Quit"].update(disabled=True)
+                        self.state_current_intensity = "0%"
+                        self.state_program_status = "STOPPING"
                         logging.info("Stopped.")
                         window.refresh()
                         break
@@ -161,7 +168,7 @@ class Controller:
                     elif event == "-HERO_AUTO_DETECT-":
                         checkbox_state = values["-HERO_AUTO_DETECT-"]
                         self.player_state.hero_auto_detect = checkbox_state
-                        window["-HERO_SELECTOR-"].update(disabled=checkbox_state)
+                        self.state_hero_selector.update(disabled=checkbox_state)
 
                     if not self.player_state.is_dead or (
                             self.player_state.is_dead and
@@ -282,7 +289,7 @@ class Controller:
                         if self.player_state.hero_auto_detect and \
                                 self.player_state.detected_hero != self.player_state.hero.name:
                             logging.info(f"Hero switch detected: {self.player_state.detected_hero}")
-                            window["-HERO_SELECTOR-"].update(self.player_state.detected_hero)
+                            self.state_hero_selector = self.player_state.detected_hero
                             self.vibe_manager.clear_vibes_matching_regex(f"^{self.player_state.hero.name.lower()}")
                             self.player_state.switch_hero(self.player_state.detected_hero)
 
@@ -299,9 +306,7 @@ class Controller:
 
                 self.player_state.stop_tracking()
 
-                window["-PROGRAM_STATUS-"].update("READY")
-                window["Quit"].update(disabled=False)
-                window["Start"].update(disabled=False)
+                self.state_program_status = "READY"
 
     def get_devices(self) -> list[Device]:
         return [device for device in self.client.devices.values()
@@ -310,5 +315,5 @@ class Controller:
     def update_device_count(self, last_device_count: int) -> int:
         current_device_count = len(self.get_devices())
         if current_device_count != last_device_count:
-            window["-DEVICE_COUNT-"].update(current_device_count)
+            self.state_device_count = str(current_device_count)
         return current_device_count

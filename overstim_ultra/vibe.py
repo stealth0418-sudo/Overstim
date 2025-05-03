@@ -167,7 +167,6 @@ class VibeManager:
         self.current_intensity = 0
         self.real_intensity = 0
         print("Stopped all devices.")
-        window["-CURRENT_INTENSITY-"].update("0%")
 
     def _get_vibes(self, triggers: Iterable[str] | None = None) -> list[Vibe]:
         if triggers is None:
@@ -270,8 +269,3 @@ class VibeManager:
                 self.real_intensity = latest_clamped_intensity
                 self.print_active_triggers()
                 await self._update_intensity_for_devices(devices)
-
-                window["-CURRENT_INTENSITY-"].update(
-                    str(int(self.current_intensity * 100)) +
-                    ("%" if self.current_intensity == self.real_intensity else
-                     f"% (max {int(self.config.MAX_VIBE_INTENSITY * 100)}%)"))
