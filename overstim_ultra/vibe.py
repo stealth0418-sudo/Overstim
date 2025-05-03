@@ -22,7 +22,7 @@ from typing import NamedTuple
 
 import buttplug
 
-from utils import clamp_value, round_value_to_nearest_step
+from utils import clamp_value, round_value_to_nearest_step, ConfigReader
 
 
 class Vibration(NamedTuple):
@@ -91,7 +91,8 @@ class LoopedVibe(Vibe):
 
 
 class VibeManager:
-    def __init__(self) -> None:
+    def __init__(self, config: ConfigReader) -> None:
+        self.config = config
         self.stopped = True
         self.current_time = 0.0
         self.vibes: dict[str, list[Vibe]] = defaultdict(list)
@@ -213,11 +214,12 @@ class VibeManager:
                 actuator_intensities = []
                 for actuator in device.actuators:
 
-                    # Set actuator intensity to the closest step supported by that actuator, and limit it to the user-defined max intensity
+                    # Set actuator intensity to the closest step supported by that actuator, and limit it to the
+                    # user-defined max intensity
                     actuator_min_intensity_step = 1 / actuator.step_count
-                    actuator_max_intensity = round_value_to_nearest_step(MAX_VIBE_INTENSITY,
+                    actuator_max_intensity = round_value_to_nearest_step(self.config.MAX_VIBE_INTENSITY,
                                                                          actuator_min_intensity_step)
-                    while actuator_max_intensity > MAX_VIBE_INTENSITY:
+                    while actuator_max_intensity > self.config.MAX_VIBE_INTENSITY:
                         actuator_max_intensity -= actuator_min_intensity_step
                     actuator_intensity = clamp_value(
                         round_value_to_nearest_step(self.real_intensity, actuator_min_intensity_step),
@@ -241,7 +243,8 @@ class VibeManager:
         active_triggers = []
         for trigger, vibes in self.vibes.items():
             trigger_quantity = len(vibes)
-            # Trigger quantity should never be less than 1, because any time the last vibe for a trigger is removed, that trigger is also removed.
+            # Trigger quantity should never be less than 1, because any time the last vibe for a trigger is removed,
+            # that trigger is also removed.
             active_triggers.append(trigger if trigger_quantity == 1 else f"{trigger} (x{trigger_quantity})")
         if active_triggers:
             # TODO: Break into two indented lines if line length > width of debug window
@@ -254,12 +257,13 @@ class VibeManager:
             return
         self.current_time = current_time
         latest_intensity = self._get_total_intensity()
-        if SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY:
-            latest_intensity *= MAX_VIBE_INTENSITY
+        if self.config.SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY:
+            latest_intensity *= self.config.MAX_VIBE_INTENSITY
         latest_intensity = abs(round(latest_intensity, 4))
         if self.current_intensity != latest_intensity:
             self.current_intensity = latest_intensity
-            latest_clamped_intensity = clamp_value(self.current_intensity, MAX_VIBE_INTENSITY, value_name="intensity")
+            latest_clamped_intensity = clamp_value(self.current_intensity, self.config.MAX_VIBE_INTENSITY,
+                                                   value_name="intensity")
             print(f"Updated intensity: {self.current_intensity}" + (
                 "" if self.current_intensity == latest_clamped_intensity else f" ({latest_clamped_intensity})"))
             if self.real_intensity != latest_clamped_intensity:
@@ -267,7 +271,7 @@ class VibeManager:
                 self.print_active_triggers()
                 await self._update_intensity_for_devices(get_devices())
 
-                window["-CURRENT_INTENSITY-"].update(str(int(self.current_intensity * 100)) + (
-                    "%" if self.current_intensity == self.real_intensity else f"% (max {int(MAX_VIBE_INTENSITY * 100)}%)"))
-                if BEEP_ENABLED:
-                    winsound.Beep(int(1000 + (self.real_intensity * 5000)), 20)
+                window["-CURRENT_INTENSITY-"].update(
+                    str(int(self.current_intensity * 100)) +
+                    ("%" if self.current_intensity == self.real_intensity else
+                     f"% (max {int(self.config.MAX_VIBE_INTENSITY * 100)}%)"))
