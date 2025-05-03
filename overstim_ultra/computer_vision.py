@@ -86,7 +86,8 @@ class ComputerVision:
             # Calculate how to crop the screenshots to compensate for the monitor's aspect ratio
             horizontal_padding = abs(round((self.final_resolution["width"] - self.base_resolution["width"]) // 2))
             vertical_padding = abs(round((self.final_resolution["height"] - self.base_resolution["height"]) // 2))
-            # Used in screenshot[self.aspect_ratio_crop] to the effect of screenshot[vertical_padding:-vertical_padding, horizontal_padding:-horizontal_padding]
+            # Used in screenshot[self.aspect_ratio_crop] to the effect of screenshot[vertical_padding:-vertical_padding,
+            # horizontal_padding:-horizontal_padding]
             self.aspect_ratio_crop = np.ix_([vertical_padding, -vertical_padding],
                                             [horizontal_padding, -horizontal_padding])
 

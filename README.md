@@ -1,5 +1,7 @@
 # OverStim Ultra
 
+![Overstim Ultra icon](assets/overstim-ultra-icon.png)
+
 OverStim controls your vibrator or sex toy based on what's happening in Overwatch 2, using computer vision. It has a
 bunch of configurable options for different heroes. You need [Intiface Central](https://intiface.com/central/) running
 at the same time. To our best knowledge, it won't trigger anticheat, because all it's doing is recording the screen like
@@ -8,7 +10,7 @@ Discord screenshare and OBS do.
 OverStim Ultra is a fork of [OverStim](https://github.com/cryo-es/OverStim) by [cryo-es](https://github.com/cryo-es)
 with the goal of modernizing the user interface, fixing bugs, and adding new features.
 
-![Screenshot](screenshot.png)
+![Screenshot](assets/screenshot.png)
 
 ## Features
 ### Default settings
@@ -144,6 +146,8 @@ include the following information:
 OverStim Ultra - Controls sex toys based on the game Overwatch 2  
 Copyright © 2023-2025 cryo-es  
 Copyright © 2024-2025 Pharmercy69
+
+![AGPLv3 with text](assets/agplv3-with-text-162x68.png)
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public
 License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later

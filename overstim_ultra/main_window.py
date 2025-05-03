@@ -17,15 +17,20 @@
 
 import asyncio
 import logging
+import os
 import queue
 
-from PySide6.QtCore import QThread, Signal, QTimer
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtCore import QThread, Signal, QTimer, Qt
+from PySide6.QtGui import QCloseEvent, QPixmap
 from PySide6.QtWidgets import (
-    QMainWindow, QPushButton, QDialogButtonBox, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
-    QButtonGroup, QComboBox, QLabel, QTextEdit)
+    QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
+    QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog)
 
 from controller import Controller
+
+
+PATH = os.path.dirname(os.path.dirname(__file__))
+ASSET_PATH = os.path.join(PATH, 'assets')
 
 
 class MainWindow(QMainWindow):
@@ -74,21 +79,28 @@ class MainWindow(QMainWindow):
         self.status_box.setLayout(status_layout)
 
         # Start and Stop buttons
+        self.control_about_button = QPushButton("About")
+        self.control_about_button.clicked.connect(self.slot_about_dialog)
         self.control_start_button = QPushButton("Start")
         self.control_start_button.clicked.connect(self.slot_control_start_button)
         self.control_stop_button = QPushButton("Stop")
         self.control_stop_button.clicked.connect(self.slot_control_stop_button)
         self.control_stop_button.setEnabled(False)
-        self.control_button_box = QDialogButtonBox()
-        self.control_button_box.addButton(self.control_start_button, QDialogButtonBox.ActionRole)
-        self.control_button_box.addButton(self.control_stop_button, QDialogButtonBox.ActionRole)
+        control_layout = QHBoxLayout()
+        control_layout.setContentsMargins(0, 0, 0, 0)
+        control_layout.addWidget(self.control_about_button)
+        control_layout.addStretch()
+        control_layout.addWidget(self.control_start_button)
+        control_layout.addWidget(self.control_stop_button)
+        self.control_buttons = QWidget()
+        self.control_buttons.setLayout(control_layout)
 
         # Widget layout
         central_layout = QVBoxLayout()
         central_layout.addWidget(self.log_text)
         central_layout.addWidget(self.hero_box)
         central_layout.addWidget(self.status_box)
-        central_layout.addWidget(self.control_button_box)
+        central_layout.addWidget(self.control_buttons)
         central_widget = QWidget()
         central_widget.setLayout(central_layout)
         self.setCentralWidget(central_widget)
@@ -172,6 +184,10 @@ class MainWindow(QMainWindow):
         self.status_current_intensity.setText(current_intensity)
         self.status_program.setText(program_status)
 
+    def slot_about_dialog(self) -> None:
+        about_dialog = AboutDialog(self)
+        about_dialog.exec()
+
 
 class ControllerThread(QThread):
     def __init__(self) -> None:
@@ -212,3 +228,69 @@ class LogThread(QThread):
                 break
             self.signal_new_entry.emit(item)
             self.log_queue.task_done()
+
+
+class AboutDialog(QDialog):
+    PROGRAM_NAME_AND_VERSION = """
+        <p><b>OverStim Ultra 0.0.0</b><br>
+        Controls sex toys based on the game Overwatch 2<br>
+        Copyright © 2023-2025 cryo-es<br>
+        Copyright © 2024-2025 Pharmercy69<br>
+        <a href="https://codeberg.org/pharmercy/overstim_ultra">https://codeberg.org/pharmercy/overstim_ultra</a></p>
+        """
+    COPYRIGHT_AND_LICENSE = """
+        <p>This program is free software: you can redistribute it and/or modify
+        it under the terms of the GNU Affero General Public License as
+        published by the Free Software Foundation, either version 3 of the
+        License, or (at your option) any later version.</p>
+        
+        <p>This program is distributed in the hope that it will be useful,
+        but WITHOUT ANY WARRANTY; without even the implied warranty of
+        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+        GNU Affero General Public License for more details.</p>
+        
+        <p>You should have received a copy of the GNU Affero General Public License
+        along with this program.  If not, see 
+        <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>
+        """
+    ICON_PATH = os.path.join(ASSET_PATH, "overstim-ultra-icon.png")
+    LICENSE_ICON_PATH = os.path.join(ASSET_PATH, "agplv3-with-text-162x68.png")
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+
+        # Icon
+        icon_pixmap = QPixmap(self.ICON_PATH)
+        icon_label = QLabel()
+        icon_label.setAlignment(Qt.AlignCenter)
+        icon_label.setPixmap(icon_pixmap)
+
+        # Program Name and Version
+        program_label = QLabel(self.PROGRAM_NAME_AND_VERSION)
+        program_label.setWordWrap(True)
+        program_label.setOpenExternalLinks(True)
+
+        # License icon
+        license_icon_pixmap = QPixmap(self.LICENSE_ICON_PATH)
+        license_icon_label = QLabel()
+        license_icon_label.setAlignment(Qt.AlignCenter)
+        license_icon_label.setPixmap(license_icon_pixmap)
+
+        # Copyright and License
+        copyright_label = QLabel(self.COPYRIGHT_AND_LICENSE)
+        copyright_label.setWordWrap(True)
+        copyright_label.setOpenExternalLinks(True)
+
+        # Layout
+        layout = QGridLayout()
+        layout.addWidget(icon_label, 0, 0)
+        layout.addWidget(program_label, 0, 1)
+        layout.addWidget(license_icon_label, 1, 0)
+        layout.addWidget(copyright_label, 1, 1)
+        layout.setColumnStretch(0, 0)
+        layout.setColumnStretch(1, 1)
+        self.setLayout(layout)
+
+        # Dialog setup
+        self.setFixedSize(self.sizeHint())
+        self.setWindowTitle("OverStim Ultra")
