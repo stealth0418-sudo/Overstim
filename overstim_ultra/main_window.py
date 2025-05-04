@@ -105,7 +105,7 @@ class MainWindow(QMainWindow):
         central_widget.setLayout(central_layout)
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim Ultra")
-        self.setWindowIcon(QIcon(os.path.join(ASSET_PATH, "overstim-ultra-icon.png")))
+        self.setWindowIcon(QIcon(os.path.join(ASSET_PATH, "icon.png")))
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
@@ -275,7 +275,7 @@ class AboutDialog(QDialog):
         along with this program.  If not, see 
         <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>
         """
-    ICON_PATH = os.path.join(ASSET_PATH, "overstim-ultra-icon.png")
+    ICON_PATH = os.path.join(ASSET_PATH, "icon.png")
     LICENSE_ICON_PATH = os.path.join(ASSET_PATH, "agplv3-with-text-162x68.png")
 
     def __init__(self, parent: QWidget) -> None:

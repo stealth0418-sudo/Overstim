@@ -1,6 +1,6 @@
 # OverStim Ultra
 
-![Overstim Ultra icon](assets/overstim-ultra-icon.png)
+![Overstim Ultra icon](assets/icon.png)
 
 OverStim controls your vibrator or sex toy based on what's happening in Overwatch 2, using computer vision. It has a
 bunch of configurable options for different heroes. You need [Intiface Central](https://intiface.com/central/) running
@@ -133,46 +133,48 @@ include the following information:
 ### How to run the program from source
 
 1. Clone the repository:
-   ```bash
+   ```shell
    git clone https://codeberg.org/pharmercy/overstim_ultra.git
    cd overstim_ultra
    ```
 
 2. Set up a virtual environment:
-   ```bash
+   ```shell
    python -m venv venv
    venv\Scripts\activate
    ```
 
 3. Install dependencies:
-   ```bash
+   ```shell
    pip install -r requirements.txt
    ```
 
 4. Run the program:
-   ```bash
-   python run_overstim_ultra.pyw
+   ```shell
+   python overstim_ultra.pyw
    ```
 
 ### How to create an executable bundle
 
 1. Install PyInstaller:
-   ```bash
+   ```shell
    pip install pyinstaller
    ```
 
 2. Generate the executable:
-   ```bash
-   pyinstaller --add-data=assets:assets --windowed run_overstim_ultra.pyw
+   ```shell
+   pyinstaller --add-data=assets:assets --contents-directory="." --icon="assets\icon.ico" overstim_ultra.pyw
    ```
 
-3. Find the executable:
-   - The executable will be located in the `dist` directory.
-   - The `build` folder will only contain temporary files.
+The executable will be located in the `dist` directory. Temporary files will be located in the `build` directory.
 
 ### How to create an installer
 
-...
+1. Install Inno Setup after downloading it from the [official website](http://www.jrsoftware.org/isinfo.php).
+
+2. Open the [`setup.iss`](setup.iss) script in the Inno Setup Compiler and compile it.
+
+The installer will be located in the `Output` directory.
 
 ## Copyright and License
 
@@ -190,8 +192,8 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
 details.
 
-You should have received a copy of the GNU Affero General Public License along with this program. If not, see
-[www.gnu.org/licenses/](https://www.gnu.org/licenses/).
+You should have received a [copy](LICENSE.md) of the GNU Affero General Public License along with this program. If not,
+see [www.gnu.org/licenses/](https://www.gnu.org/licenses/).
 
 ## Acknowledgements
 
