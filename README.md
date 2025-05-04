@@ -1,6 +1,6 @@
 # OverStim Ultra
 
-![Overstim Ultra icon](assets/icon.png)
+![Overstim Ultra icon](assets/icon.ico)
 
 OverStim controls your vibrator or sex toy based on what's happening in Overwatch 2, using computer vision. It has a
 bunch of configurable options for different heroes. You need [Intiface Central](https://intiface.com/central/) running
@@ -176,11 +176,13 @@ The executable will be located in the `dist` directory. Temporary files will be 
 
 The installer will be located in the `Output` directory.
 
-## Copyright and License
+## Copyright
 
 OverStim Ultra - Controls sex toys based on the game Overwatch 2  
 Copyright © 2023-2025 cryo-es  
 Copyright © 2024-2025 Pharmercy69
+
+## License
 
 ![AGPLv3 with text](assets/agplv3-with-text-162x68.png)
 
