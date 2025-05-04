@@ -21,9 +21,10 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
-from main_window import MainWindow
+from .main_window import MainWindow
 
-if __name__ == "__main__":
+
+def main() -> None:
     # Set up logging messages into a queue, so they can be displayed in the userinterface in a thread-safe way
     log_queue = queue.Queue()
     formatter = logging.Formatter(
@@ -43,3 +44,7 @@ if __name__ == "__main__":
     main_window = MainWindow(log_queue)
     main_window.show()
     sys.exit(app.exec())
+
+
+if __name__ == '__main__':
+    main()

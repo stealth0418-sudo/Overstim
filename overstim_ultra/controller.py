@@ -22,9 +22,9 @@ import time
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
-from player_state import PlayerState
-from utils import ConfigReader
-from vibe import VibeManager
+from .player_state import PlayerState
+from .utils import ConfigReader
+from .vibe import VibeManager
 
 
 class Controller:

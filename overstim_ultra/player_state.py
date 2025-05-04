@@ -19,8 +19,8 @@ import os
 import time
 from typing import NamedTuple
 
-import heroes
-from computer_vision import ComputerVision
+from .heroes import Hero, Other, Baptiste, Brigitte, Juno, Kiriko, Lucio, Mercy, Zenyatta
+from .computer_vision import ComputerVision
 
 
 class Notif(NamedTuple):
@@ -65,15 +65,15 @@ class PlayerState:
         self.computer_vision = ComputerVision(os.path.join(asset_path, "templates"), coords, to_mask)
         self.current_time = 0
         self.supported_heroes = {
-            "Baptiste": heroes.Baptiste(),
-            "Brigitte": heroes.Brigitte(),
-            "Juno": heroes.Juno(),
-            "Kiriko": heroes.Kiriko(),
-            "Lucio": heroes.Lucio(),
-            "Mercy": heroes.Mercy(),
-            "Zenyatta": heroes.Zenyatta()
+            "Baptiste": Baptiste(),
+            "Brigitte": Brigitte(),
+            "Juno": Juno(),
+            "Kiriko": Kiriko(),
+            "Lucio": Lucio(),
+            "Mercy": Mercy(),
+            "Zenyatta": Zenyatta(),
         }
-        self.hero = heroes.Other()
+        self.hero = Other()
         self.detected_hero = "Other"
         self.detected_hero_time = 0
         self.last_hero_detection_attempt_time = 0
@@ -176,7 +176,7 @@ class PlayerState:
     def switch_hero(self, hero_name: str) -> None:
         self.hero.reset_attributes()
         if hero_name == "Other":
-            self.hero = heroes.Other()
+            self.hero = Other()
         else:
             self.hero = self.supported_heroes[hero_name]
 
@@ -238,7 +238,7 @@ class PlayerState:
     def stop_tracking(self) -> None:
         self.computer_vision.stop_capturing()
 
-    def get_supported_heroes_prioritizing_current_role(self) -> dict[str, heroes.Hero]:
+    def get_supported_heroes_prioritizing_current_role(self) -> dict[str, Hero]:
         current_role_heroes = {name: hero for name, hero in self.supported_heroes.items() if
                                hero.role == self.hero.role}
         other_heroes = {name: hero for name, hero in self.supported_heroes.items() if hero.role != self.hero.role}

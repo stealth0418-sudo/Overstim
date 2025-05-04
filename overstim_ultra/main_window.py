@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
     QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog, QMessageBox)
 
-from controller import Controller
+from .controller import Controller
 
 
 PATH = os.path.dirname(os.path.dirname(__file__))

@@ -132,14 +132,47 @@ include the following information:
 ## Developer notes
 ### How to run the program from source
 
-1. Download this repository as an archive or via Git
-2. ...
+1. Clone the repository:
+   ```bash
+   git clone https://codeberg.org/pharmercy/overstim_ultra.git
+   cd overstim_ultra
+   ```
 
-### How to build the installer
+2. Set up a virtual environment:
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate
+   ```
 
-1. Setup PyInstaller
-2. Setup Inno Setup
-3. ...
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Run the program:
+   ```bash
+   python run_overstim_ultra.pyw
+   ```
+
+### How to create an executable bundle
+
+1. Install PyInstaller:
+   ```bash
+   pip install pyinstaller
+   ```
+
+2. Generate the executable:
+   ```bash
+   pyinstaller --add-data=assets:assets --windowed run_overstim_ultra.pyw
+   ```
+
+3. Find the executable:
+   - The executable will be located in the `dist` directory.
+   - The `build` folder will only contain temporary files.
+
+### How to create an installer
+
+...
 
 ## Copyright and License
 

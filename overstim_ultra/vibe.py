@@ -23,7 +23,7 @@ from typing import NamedTuple
 
 import buttplug
 
-from utils import clamp_value, round_value_to_nearest_step, ConfigReader
+from .utils import clamp_value, round_value_to_nearest_step, ConfigReader
 
 
 class Vibration(NamedTuple):
