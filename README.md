@@ -208,3 +208,6 @@ This project is possible thanks to the following awesome open-source software:
 - [OpenCV](https://opencv.org/) – open computer vision library
 - [Qt](https://www.qt.io/qt-for-python) – application framework for graphical user interfaces
 - [numpy](https://numpy.org/) – fundamental package for scientific computing
+- [PyInstaller](https://pyinstaller.org/) – bundles Python applications and dependencies
+- [Inno Setup](https://jrsoftware.org/isinfo.php) – installer for Windows programs
+- [Python](https://www.python.org/) – Python programming language
