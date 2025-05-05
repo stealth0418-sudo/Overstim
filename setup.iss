@@ -1,5 +1,5 @@
 #define MyAppName "OverStim Ultra"
-#define MyAppVersion "0.1.4"
+#define MyAppVersion "0.1.5"
 #define MyAppExeName "overstim_ultra.exe"
 #define MyAppIcon "assets\icon.ico"
 
@@ -22,3 +22,6 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename:"{app}\{#MyAppIcon}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename:"{app}\{#MyAppIcon}"; Tasks: desktopicon
+
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\*"
