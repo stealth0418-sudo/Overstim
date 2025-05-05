@@ -24,7 +24,7 @@ from PySide6.QtCore import QThread, Signal, QTimer, Qt
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
-    QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog, QMessageBox)
+    QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog, QMessageBox, QProgressBar)
 
 from .controller import Controller
 
@@ -78,6 +78,10 @@ class MainWindow(QMainWindow):
         self.status_box = QGroupBox("Status")
         self.status_box.setLayout(status_layout)
 
+        # Vibration progress bar
+        self.vibe_intensity = QProgressBar()
+        self.vibe_intensity.setRange(0, 1000)
+
         # Start and Stop buttons
         self.control_about_button = QPushButton("About")
         self.control_about_button.clicked.connect(self.slot_about_dialog)
@@ -100,6 +104,7 @@ class MainWindow(QMainWindow):
         central_layout.addWidget(self.log_text)
         central_layout.addWidget(self.hero_box)
         central_layout.addWidget(self.status_box)
+        central_layout.addWidget(self.vibe_intensity)
         central_layout.addWidget(self.control_buttons)
         central_widget = QWidget()
         central_widget.setLayout(central_layout)
@@ -187,12 +192,15 @@ class MainWindow(QMainWindow):
                 f"{self.controller_thread.controller.vibe_manager.current_intensity * 100:.0f}% current, "
                 f"{self.controller_thread.controller.vibe_manager.real_intensity * 100:.0f}% real")
             program_status = "Started"
+            vibe_intensity_value = self.controller_thread.controller.vibe_manager.real_intensity
         else:
             hero_auto = devices_connected = current_intensity = program_status = "Not started"
+            vibe_intensity_value = 0.0
         self.hero_auto_label.setText(hero_auto)
         self.status_devices_connected.setText(devices_connected)
         self.status_current_intensity.setText(current_intensity)
         self.status_program.setText(program_status)
+        self.vibe_intensity.setValue(round(vibe_intensity_value * 1000))
 
     def slot_about_dialog(self) -> None:
         about_dialog = AboutDialog(self)
