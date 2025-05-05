@@ -8,7 +8,7 @@ at the same time. To our best knowledge, it won't trigger anticheat, because all
 Discord screenshare and OBS do.
 
 OverStim Ultra is a fork of [OverStim](https://github.com/cryo-es/OverStim) by [cryo-es](https://github.com/cryo-es)
-with the goal of modernizing the user interface, fixing bugs, and adding new features.
+with the goal of creating a new user interface and adding new features.
 
 ![Screenshot](assets/screenshot.png)
 
