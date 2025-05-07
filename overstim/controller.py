@@ -1,6 +1,6 @@
 #  OverStim - Controls sex toys based on the game Overwatch 2
 #  Copyright (C) 2023-2025 cryo-es
-#  Copyright (C) 2024-2025 Pharmercy69
+#  Copyright (C) 2024-2025 Pharmercy69 <pharmercy69@protonmail.ch>
 #
 #  This program is free software: you can redistribute it and/or modify
 #  it under the terms of the GNU Affero General Public License as

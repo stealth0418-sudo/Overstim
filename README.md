@@ -8,8 +8,8 @@ at the same time. To our best knowledge, it won't trigger anticheat, because all
 Discord screenshare and OBS do.
 
 OverStim was originally created and maintained by [cryo-es](https://github.com/cryo-es/OverStim). As of May 2025, the
-development and maintenance have been taken over by [Pharmercy69](https://codeberg.org/pharmercy/OverStim). Check out
-the [changelog](CHANGELOG.md) for a history of the project.
+development and maintenance have been taken over by Pharmercy69. Check out the [changelog](CHANGELOG.md) for a history
+of the project.
 
 ![Screenshot](assets/screenshot.png)
 
@@ -117,7 +117,7 @@ can also find the [issues page](https://codeberg.org/pharmercy/OverStim/issues) 
 known bugs.
 
 You can find the official community space in
-[Furimanejo's Discord server, in the channel #overstim](https://discord.gg/9zeMpZAb4Q). Feedback, bug reports,
+[Furimanejo's Discord server, in the channel #overstim](https://discord.gg/anBr78dG2z). Feedback, bug reports,
 feature requests, and ideas are all encouraged and very welcome. Contributions are welcome after version 1.0 is
 released.
 
@@ -179,9 +179,9 @@ The installer will be located in the `Output` directory.
 
 ## Copyright
 
-OverStim – Controls sex toys based on the game Overwatch 2  
+OverStim - Controls sex toys based on the game Overwatch 2  
 Copyright © 2023-2025 cryo-es  
-Copyright © 2024-2025 Pharmercy69
+Copyright © 2024-2025 Pharmercy69 <pharmercy69@protonmail.ch>
 
 ## License
 
@@ -202,13 +202,13 @@ see [www.gnu.org/licenses/](https://www.gnu.org/licenses/).
 
 This project is possible thanks to the following awesome open-source software:
 
-- [Buttplug](https://buttplug.io/) – sex toy control project
-- [Intiface Central](https://intiface.com/central/) – hub for intimate hardware access
-- [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) – client of the Buttplug sex toy control protocol
-- [DXCam-CPP](https://github.com/Fidelxyz/DXCam-CPP) – high performance screen capturing library
-- [OpenCV](https://opencv.org/) – open computer vision library
-- [Qt](https://www.qt.io/qt-for-python) – application framework for graphical user interfaces
-- [numpy](https://numpy.org/) – fundamental package for scientific computing
-- [PyInstaller](https://pyinstaller.org/) – bundles Python applications and dependencies
-- [Inno Setup](https://jrsoftware.org/isinfo.php) – installer for Windows programs
-- [Python](https://www.python.org/) – Python programming language
+- [Buttplug](https://buttplug.io/) - sex toy control project
+- [Intiface Central](https://intiface.com/central/) - hub for intimate hardware access
+- [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) - client of the Buttplug sex toy control protocol
+- [DXCam-CPP](https://github.com/Fidelxyz/DXCam-CPP) - high performance screen capturing library
+- [OpenCV](https://opencv.org/) - open computer vision library
+- [Qt](https://www.qt.io/qt-for-python) - application framework for graphical user interfaces
+- [numpy](https://numpy.org/) - fundamental package for scientific computing
+- [PyInstaller](https://pyinstaller.org/) - bundles Python applications and dependencies
+- [Inno Setup](https://jrsoftware.org/isinfo.php) - installer for Windows programs
+- [Python](https://www.python.org/) - programming language

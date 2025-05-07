@@ -5,28 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Third Generation
-
-https://codeberg.org/pharmercy/OverStim
+## Third Generation - [pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim)
 
 ### Unreleased
 #### Added
 
-- Added an About dialog
-- Added this changelog
 - Added an installer
+- Added an about dialog
 - Added a logo
 - Added readme sections "Contact and Community", "Developer Notes", "Copyright", "License", and "Acknowledgements"
+- Added this changelog
 
 #### Changed
 
-- Created a new user interface using Qt 6
+- Created a new user interface using Qt
 - Refactored code and introduced new modules `main_window.py`, `controller.py`, and `vibe.py`
-- Updated readme sections "Features" and "Getting started"
 
-## Second Generation
-
-https://github.com/cryo-es/OverStim
+## Second Generation - [cryo-es/OverStim](https://github.com/cryo-es/OverStim)
 
 ### 0.9.1 - 2024-11-23
 
@@ -185,9 +180,7 @@ https://github.com/cryo-es/OverStim
 - Previous versions of this project can be found at the
   [old repository](https://github.com/cryo-es/owcv_integration_demo/releases).
 
-## First Generation
-
-https://github.com/cryo-es/owcv_integration_demo
+## First Generation - [cryo-es/owcv_integration_demo](https://github.com/cryo-es/owcv_integration_demo)
 
 ### 0.6.0 - 2023-01-30
 
