@@ -1,0 +1,259 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## Third Generation
+
+https://codeberg.org/pharmercy/OverStim
+
+### Unreleased
+#### Added
+
+- Added an About dialog
+- Added this changelog
+- Added an installer
+- Added a logo
+- Added readme sections "Contact and Community", "Developer Notes", "Copyright", "License", and "Acknowledgements"
+
+#### Changed
+
+- Created a new user interface using Qt 6
+- Refactored code and introduced new modules `main_window.py`, `controller.py`, and `vibe.py`
+- Updated readme sections "Features" and "Getting started"
+
+## Second Generation
+
+https://github.com/cryo-es/OverStim
+
+### 0.9.1 - 2024-11-23
+
+- Add experimental ultrawide support (thank you pharmercy69 for contributing code for this)
+- Add Juno to hero drop-down box (oops)
+
+### 0.9.0 - 2024-07-20
+
+- Added support for Juno!
+- Slowly increasing vibration while using Glide Boost
+- Slowly increasing vibration while using Pulsar Torpedoes, with a big buzz at the end while you fire them
+- Just like all heroes, has optional vibration for eliminations, assists, saves, receiving Mercy beams, receiving Zen
+  harmony orb
+- Automatic hero detection
+
+### 0.8.1 - 2024-04-23
+
+- Massive performance improvements due to detection optimizations and a new screenshot system, OverStim is now more than
+  2x faster
+- Fixed broken detections caused by undocumented Overwatch UI tweaks
+
+### 0.8.0 - 2024-01-22
+
+- Added support for Lucio: 15% vibe when using healing song, 30% when using speed song. Can be replaced with a custom
+  pattern via config, will likely be replaced with a preset pattern in future.
+- Consistency and performance improvements for automatic hero detection. It used to be unreliable, but now it's in a
+  really good place.
+- A large refactor of how hero-specific features are implemented, making it tidier and easier to add new heroes and
+  features in the future. :)
+- I decided to stop marking the GitHub releases as pre-releases, although I still consider OverStim to be in "beta"
+  until we reach v1.0.0.
+
+### 0.7.2 - 2024-01-20
+
+- Fixed all broken detections (some things had broken over the last 9 months as the OW devs made UI changes)
+- Improved reliability of automatic hero detection
+
+### 0.7.1 - 2023-04-10
+
+- Fixed broken detections caused by an Overwatch update slightly moving many UI elements
+
+### 0.7.0 - 2023-02-23
+
+- Added a configurable emergency stop key combination (CTRL-SHIFT-WINDOWS by default).
+- Added automatic hero detection for Baptiste, Brigitte, Kiriko, and Lucio.
+- Added support for patterns (a major reason that this release took so long. This allows cool stuff in the future).
+- Changed Sombra's hack mode 2 to use a set pattern (for now).
+- Fixed an issue causing OverStim to only control one vibrator per device.
+- Fixed an issue preventing multiple simultaneous resurrect vibes.
+
+### 0.6.0 - 2023-02-10
+
+- Fixed the following issues, which were caused by UI changes in OW2's Season 3 update:
+  - No detection of Mercy's heal beam
+  - No detection of Mercy's damage beam
+  - No automatic hero detection for Zenyatta
+- While fixing the above issues, also improved detection of all three things compared to their previous non-broken
+  state.
+
+### 0.6.0 - 2023-02-07
+
+- Added feature: being hacked by Sombra disables your vibrator (or, optionally, makes it go wild)
+
+### 0.5.4 - 2023-02-05
+
+- Fixed a bug that was preventing detection of Mercy's damage beam
+
+### 0.5.3 - 2023-02-05
+
+- Fixed a bug that would immediately revert manual hero selections
+- Fixed a bug that would cause a crash when you got orbed by a friendly Zenyatta
+- Fixed an issue where there could occasionally be multiple instances of OverStim running
+- Minor optimization of automatic hero detection
+
+### 0.5.2 - 2023-02-04
+
+- Fixed a critical error that would occur when the player died
+- Fixed automatic hero detection causing switches to "Other" when it shouldn't
+- Fixed stuck vibes when hero switches occurred while some hero-specific vibes were active
+- Fixed default MAX_VIBE_INTENSITY
+
+### 0.5.1 - 2023-02-04
+
+- Fixed a critical error that would occur on launch
+
+### 0.5.0 - 2023-02-04
+
+- Added automatic detection of screen resolution
+- Added a checkbox to disable automatic hero detection
+- Added support for automatically switching hero back to "Other" if no supported hero has been detected recently
+- Prevented window from closing if an unknown error occurs
+- Made config more organised and easier to understand
+
+### 0.4.0 - 2023-02-02
+
+- Added optional, disabled by default feature: vibrate while being harmony orbed by Zenyatta (+30% intensity while
+  active)
+- Added automatic detection of switching to heroes that have hero-specific features (does not detect switching from
+  those heroes to an unsupported hero though)
+- Fixed a bug where after stopping and starting OverStim, the minimum intensity would be stuck at whatever your
+  intensity when you pressed stop
+- Changed the "updated intensity" message to include the type of event causing the change
+- Added extra config note for features that are triggered by other players
+
+### 0.3.0 - 2023-02-02
+
+- Added config option to limit maximum vibration intensity
+- Removed MIN_INTENSITY_STEP from config, OverStim now handles this automatically
+- Fixed a bug which could cause stuck vibrations when switching heroes while a hero-specific vibration effect was active
+- Made it clearer which config values can be non-integers
+
+### 0.2.0 - 2023-02-01
+
+- Added hero-specific features for Zenyatta (+15% for harmony orb, +20% for discord)
+- Fixed a bug introduced in v0.1.3 which caused a stuck vibe after resurrect
+- Changed default of MERCY_BEAM_DISCONNECT_BUFFER from 9 to 11 in the config
+
+### 0.1.3 - 2023-02-01
+
+- Fixed an exploit that allowed players to trigger the vibe reward for an event multiple times by spamming tab to
+  repeatedly obscure and reveal its visual trigger.
+
+### 0.1.2 - 2023-01-31
+
+- Fixed a bug that was causing death to prevent all detection and vibration until OverStim was restarted.
+
+### 0.1.1 - 2023-01-31
+
+- Updated READ_BEFORE_USING.txt with some more info.
+- Added a message to the debug window reminding you to read READ_BEFORE_USING.txt.
+- Included the license in the zipped release.
+
+### 0.1.0 - 2023-01-30
+
+- Rebranded to OverStim
+- Moved to a new repository (this one!)
+- Added a hero select dropdown box to the GUI, which enables hero-specific features (Mercy is the only hero with
+  hero-specific features currently)
+- Fixed an issue that could occur during killcam/death spectation where vibration could trigger and then get stuck
+  until respawn
+- Changed default "save" vibration intensity from 1 to 0.5
+- Added support for detecting multiple simultaneous saves
+- Added more explanatory comments in the config
+- Changed USING_INTIFACE to True by default in the config
+- Changed BEEP_ENABLED to False by default in the config
+- Exposed the beam disconnect buffer size in the config, read the config comment above it for more info
+- Exposed the option to disable continuous scanning for new devices in the config
+- Added checks for invalid config settings
+- Slightly improved event detection
+- Made minor optimizations
+- Made minor improvements to the GUI
+- Migrated from the deprecated buttplug 0.3.0 to the community maintained buttplug-py
+
+### 0.0.1 - 2023-01-30
+
+- Previous versions of this project can be found at the
+  [old repository](https://github.com/cryo-es/owcv_integration_demo/releases).
+
+## First Generation
+
+https://github.com/cryo-es/owcv_integration_demo
+
+### 0.6.0 - 2023-01-30
+
+- This project has rebranded to OverStim, and migrated to a
+  [new repository](https://github.com/cryo-es/OverStim/releases). All future updates will be posted there.
+
+### 0.5.1 - 2023-01-29
+
+- Fixed a floating point arithmetic error that could cause vibration to get stuck at a fixed value or become negative.
+- Exposed minimum intensity step in config. If your device can handle steps of 5% intensity, set it to 0.05. If it can
+  only handle steps of 10%, set it to 0.1.
+- Increased default assist vibration intensity from 0.1 to 0.15.
+- Increased default damage beam vibration intensity from 0.2 to 0.3.
+- Improved detection of Mercy's heal and damage beams.
+
+### 0.5.0 - 2023-01-28
+
+- Added program status and device count to GUI
+- Exposed websocket address and port in config
+- Stopped GUI from crashing on launch if Intiface isn't open
+- Added more fail-safes preventing stuck vibration
+- Reordered the config
+- Minor optimizations
+
+### 0.4.0 - 2023-01-28
+
+- Added program status and device count to GUI
+- Exposed websocket address and port in config
+- Stopped GUI from crashing on launch if Intiface isn't open
+- Added more fail-safes preventing stuck vibration
+- Reordered the config
+- Minor optimizations
+
+### 0.3.2 - 2023-01-26
+
+- Lowered default refresh rate to 10 refreshes/second.
+- Fixed crash when handling disconnected devices.
+- Fixed crash when quitting program in no-Intiface mode.
+
+### 0.3.1 - 2023-01-26
+
+- Lowered default refresh rate to 10 refreshes/second.
+- Fixed crash when handling disconnected devices.
+- Fixed crash when quitting program in no-Intiface mode.
+
+### 0.3.0 - 2023-01-26
+
+- Added support for resolutions other than 1920x1080.
+- Added optional feature: vibrate when being beamed by Mercy.
+- Re-enabled constant scanning for newly connected devices.
+
+### 0.2.3 - 2023-01-25
+
+- Improved performance by about 50%.
+- Capped the rate at which it checks your screen (30 times/sec).
+- Slightly improved detection accuracy.
+
+### 0.2.2 - 2023-01-25
+
+- Fixed yet another crash-shortly-after-launch bug
+- Added some minor optimizations
+
+### 0.2.0 - 2023-01-24
+
+- Fixed an issue that was causing a near-immediate crash.
+
+### 0.1.0 - 2023-01-24
+
+- Initial release.

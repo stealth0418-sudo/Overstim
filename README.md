@@ -7,9 +7,9 @@ bunch of configurable options for different heroes. You need [Intiface Central](
 at the same time. To our best knowledge, it won't trigger anticheat, because all it's doing is recording the screen like
 Discord screenshare and OBS do.
 
-OverStim was originally created and maintained by cryo-es at
-[https://github.com/cryo-es/OverStim](https://github.com/cryo-es/OverStim). As of May 2025, the development and
-maintenance have been taken over by Pharmercy69.
+OverStim was originally created and maintained by [cryo-es](https://github.com/cryo-es/OverStim). As of May 2025, the
+development and maintenance have been taken over by [Pharmercy69](https://codeberg.org/pharmercy/OverStim). Check out
+the [changelog](CHANGELOG.md) for a history of the project.
 
 ![Screenshot](assets/screenshot.png)
 
