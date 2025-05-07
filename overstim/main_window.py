@@ -262,7 +262,7 @@ class LogThread(QThread):
 
 class AboutDialog(QDialog):
     PROGRAM_TEXT = """
-        <p><b>OverStim 0.0.0</b><br>
+        <p><b>OverStim 0.100.7</b><br>
         Controls sex toys based on the game Overwatch 2</p>
         
         <p>Copyright © 2023-2025 cryo-es<br>

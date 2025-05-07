@@ -1,5 +1,5 @@
 #define MyAppName "OverStim"
-#define MyAppVersion "0.1.5"
+#define MyAppVersion "0.100.7"
 #define MyAppExeName "OverStim.exe"
 #define MyAppIcon "assets\icon.ico"
 
@@ -7,7 +7,7 @@
 AppName="{#MyAppName}"
 AppVersion="{#MyAppVersion}"
 DefaultDirName="{autopf}\{#MyAppName}"
-OutputDir="Output"
+OutputDir="output"
 OutputBaseFilename="{#MyAppName} {#MyAppVersion}"
 PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
@@ -25,3 +25,6 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\*"
+
+[Run]
+Filename: "{sys}\cmd.exe"; Parameters: "/c start """" ""https://codeberg.org/pharmercy/OverStim"""; Description: "Open the OverStim website with usage instructions, community links, and more"; Flags: nowait postinstall skipifsilent
