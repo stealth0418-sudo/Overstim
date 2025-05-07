@@ -1,6 +1,6 @@
-#define MyAppName "OverStim Ultra"
+#define MyAppName "OverStim"
 #define MyAppVersion "0.1.5"
-#define MyAppExeName "overstim_ultra.exe"
+#define MyAppExeName "OverStim.exe"
 #define MyAppIcon "assets\icon.ico"
 
 [Setup]
@@ -14,7 +14,7 @@ DisableProgramGroupPage=yes
 SetupIconFile="{#MyAppIcon}"
 
 [Files]
-Source: "dist\overstim_ultra\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "dist\OverStim\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"

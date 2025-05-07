@@ -1,14 +1,15 @@
-# OverStim Ultra
+# OverStim
 
-![Overstim Ultra icon](assets/icon.ico)
+![Overstim icon](assets/icon.ico)
 
 OverStim controls your vibrator or sex toy based on what's happening in Overwatch 2, using computer vision. It has a
 bunch of configurable options for different heroes. You need [Intiface Central](https://intiface.com/central/) running
 at the same time. To our best knowledge, it won't trigger anticheat, because all it's doing is recording the screen like
 Discord screenshare and OBS do.
 
-OverStim Ultra is a fork of [OverStim](https://github.com/cryo-es/OverStim) by [cryo-es](https://github.com/cryo-es)
-with the goal of creating a new user interface and adding new features.
+OverStim was originally created and maintained by cryo-es at
+[https://github.com/cryo-es/OverStim](https://github.com/cryo-es/OverStim). As of May 2025, the development and
+maintenance have been taken over by Pharmercy69.
 
 ![Screenshot](assets/screenshot.png)
 
@@ -111,12 +112,12 @@ free to have a look inside and learn [how to run the program from source](#how-t
 
 ## Contact and Community
 
-The project homepage is [codeberg.org/pharmercy/overstim_ultra](https://codeberg.org/pharmercy/overstim_ultra). Here you
-can also find the [issues page](https://codeberg.org/pharmercy/overstim_ultra/issues) with planned enhancements and
+The project homepage is [https://codeberg.org/pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim). Here you
+can also find the [issues page](https://codeberg.org/pharmercy/OverStim/issues) with planned enhancements and
 known bugs.
 
 You can find the official community space in
-[Furimanejo's Discord server, in the channel #overstim-ultra](https://discord.gg/9zeMpZAb4Q). Feedback, bug reports,
+[Furimanejo's Discord server, in the channel #overstim](https://discord.gg/9zeMpZAb4Q). Feedback, bug reports,
 feature requests, and ideas are all encouraged and very welcome. Contributions are welcome after version 1.0 is
 released.
 
@@ -134,8 +135,8 @@ include the following information:
 
 1. Clone the repository:
    ```shell
-   git clone https://codeberg.org/pharmercy/overstim_ultra.git
-   cd overstim_ultra
+   git clone https://codeberg.org/pharmercy/OverStim.git
+   cd OverStim
    ```
 
 2. Set up a virtual environment:
@@ -151,7 +152,7 @@ include the following information:
 
 4. Run the program:
    ```shell
-   python overstim_ultra.pyw
+   python OverStim.pyw
    ```
 
 ### How to create an executable bundle
@@ -163,7 +164,7 @@ include the following information:
 
 2. Generate the executable:
    ```shell
-   pyinstaller --add-data=assets:assets --contents-directory="." --icon="assets\icon.ico" overstim_ultra.pyw
+   pyinstaller --add-data=assets:assets --contents-directory="." --icon="assets\icon.ico" OverStim.pyw
    ```
 
 The executable will be located in the `dist` directory. Temporary files will be located in the `build` directory.
@@ -178,7 +179,7 @@ The installer will be located in the `Output` directory.
 
 ## Copyright
 
-OverStim Ultra - Controls sex toys based on the game Overwatch 2  
+OverStim – Controls sex toys based on the game Overwatch 2  
 Copyright © 2023-2025 cryo-es  
 Copyright © 2024-2025 Pharmercy69
 

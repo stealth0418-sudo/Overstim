@@ -1,4 +1,4 @@
-#  OverStim Ultra - Controls sex toys based on the game Overwatch 2
+#  OverStim - Controls sex toys based on the game Overwatch 2
 #  Copyright (C) 2023-2025 cryo-es
 #  Copyright (C) 2024-2025 Pharmercy69
 #
@@ -14,8 +14,10 @@
 #
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+#  SPDX-License-Identifier: AGPL-3.0-or-later
 
-import overstim_ultra.main
+import overstim.main
 
 if __name__ == '__main__':
-    overstim_ultra.main.main()
+    overstim.main.main()

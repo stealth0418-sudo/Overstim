@@ -1,4 +1,4 @@
-#  OverStim Ultra - Controls sex toys based on the game Overwatch 2
+#  OverStim - Controls sex toys based on the game Overwatch 2
 #  Copyright (C) 2023-2025 cryo-es
 #  Copyright (C) 2024-2025 Pharmercy69
 #
@@ -14,6 +14,8 @@
 #
 #  You should have received a copy of the GNU Affero General Public License
 #  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+#  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
 import logging
@@ -109,7 +111,7 @@ class MainWindow(QMainWindow):
         central_widget = QWidget()
         central_widget.setLayout(central_layout)
         self.setCentralWidget(central_widget)
-        self.setWindowTitle("OverStim Ultra")
+        self.setWindowTitle("OverStim")
         self.setWindowIcon(QIcon(os.path.join(ASSET_PATH, "icon.ico")))
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
@@ -222,21 +224,21 @@ class ControllerThread(QThread):
         self.controller = Controller(ASSET_PATH)
 
     def stop(self) -> None:
-        logging.info("Waiting for OverStim Ultra to stop ...")
+        logging.info("Waiting for OverStim to stop ...")
         self.controller.stop_request = True
 
     def run(self) -> None:
-        logging.info("OverStim Ultra is started.")
+        logging.info("OverStim is started.")
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         try:
             loop.run_until_complete(self.controller.run())
         except Exception as e:
-            logging.exception("OverStim Ultra has crashed.")
+            logging.exception("OverStim has crashed.")
             self.signal_crash.emit(e)
         finally:
             loop.close()
-        logging.info("OverStim Ultra is stopped.")
+        logging.info("OverStim is stopped.")
 
 
 class LogThread(QThread):
@@ -260,14 +262,14 @@ class LogThread(QThread):
 
 class AboutDialog(QDialog):
     PROGRAM_TEXT = """
-        <p><b>OverStim Ultra 0.0.0</b><br>
+        <p><b>OverStim 0.0.0</b><br>
         Controls sex toys based on the game Overwatch 2</p>
         
         <p>Copyright © 2023-2025 cryo-es<br>
         Copyright © 2024-2025 Pharmercy69</p>
         
         <p>To find usage instructions, contact info, a Discord invite, and the source code, visit the homepage at
-        <a href="https://codeberg.org/pharmercy/overstim_ultra">https://codeberg.org/pharmercy/overstim_ultra</a>.</p>
+        <a href="https://codeberg.org/pharmercy/OverStim">https://codeberg.org/pharmercy/OverStim</a>.</p>
         
         <p>Have fun &hearts;</p>
         """
@@ -328,4 +330,4 @@ class AboutDialog(QDialog):
 
         # Dialog setup
         self.setFixedSize(self.sizeHint())
-        self.setWindowTitle("OverStim Ultra")
+        self.setWindowTitle("About OverStim")
