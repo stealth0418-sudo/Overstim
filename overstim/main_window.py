@@ -135,8 +135,12 @@ class MainWindow(QMainWindow):
         self.ui_update_timer.setInterval(500)
         self.ui_update_timer.start(500)
 
+        # Close the application after the controller thread is stopped
+        self.stop_request = False
+
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.controller_thread is not None:
+            self.stop_request = True
             self.slot_control_stop_button()
             event.ignore()
             return
@@ -179,6 +183,8 @@ class MainWindow(QMainWindow):
         self.controller_thread.quit()
         self.controller_thread.wait()
         self.controller_thread = None
+        if self.stop_request:
+            self.close()
 
     def slot_control_stop_button(self) -> None:
         if self.controller_thread is None:

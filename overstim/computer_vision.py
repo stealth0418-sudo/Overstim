@@ -75,7 +75,11 @@ class ComputerVision:
         "mercy_pistol_ult": Coord(945, 1669),  # Pistol icon changes during ult
         "mercy_heal_beam": Coord(672, 807),
         "mercy_damage_beam": Coord(673, 1080),
-        "mercy_resurrect_cd": Coord(920, 1570, 21, 21),
+        "mercy_resurrect_cd": Coord(931, 1581, offsets=[
+            (-1, -18),  # With controller
+            (-3, -78),  # With Flash Heal perk
+            (-4, -96),  # With Flash Heal perk and controller
+        ]),
         "zenyatta_weapon": Coord(966, 1717),
         "zenyatta_harmony": Coord(954, 738),
         "zenyatta_discord": Coord(954, 1157),

@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Created a new user interface
 
+#### Fixed
+
+- Fixed the detection of Mercy's resurrect when using a controller or when the Flash Heal perk is equipped
+- Fixed a crash when Intiface Central was closed while OverStim was running
+
 #### Internal
 
 - Refactored code into a Qt application, added type hints, introduced new modules `main_window.py`, `controller.py`, and
