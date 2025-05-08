@@ -19,7 +19,6 @@
 
 import logging
 import os
-from collections.abc import Mapping, Sequence
 from math import gcd
 from typing import NamedTuple
 
@@ -48,14 +47,46 @@ def resolution_to_aspect_ratio_string(horizontal_resolution: int, vertical_resol
 
 class Coord(NamedTuple):
     top: int
-    bottom: int
     left: int
-    right: int
+    add_height: int = 0
+    add_width: int = 0
 
 
 class ComputerVision:
-    def __init__(self, template_path: str, coords: Mapping[str, Coord], mask_names: Sequence[str],
-                 print_detected_resolution: bool = True) -> None:
+    COORDS: dict[str, Coord] = {
+        "elimination": Coord(751, 833, 0, 100),  # Notif in first row
+        "assist": Coord(751, 833, 0, 100),  # Notif in first row
+        "save": Coord(751, 729, 0, 125),  # Notif in first row
+        "killcam": Coord(89, 41, 6, 7),
+        "death_spec": Coord(66, 1416, 1, 3),
+        "being_beamed": Coord(763, 461),
+        "being_orbed": Coord(760, 465, 0, 120),  # Can be pushed right by Mercy beam icon
+        "hacked": Coord(858, 172),
+        "overtime": Coord(37, 903, 1, 1),
+        "baptiste_weapon": Coord(963, 1722),
+        "brigitte_weapon": Coord(958, 1697),
+        "kiriko_weapon": Coord(964, 1682),
+        "lucio_weapon": Coord(958, 1702),
+        "lucio_heal": Coord(668, 796),
+        "lucio_speed": Coord(668, 1093),
+        "mercy_staff": Coord(958, 1768),
+        "mercy_pistol": Coord(946, 1669),
+        "mercy_pistol_ult": Coord(945, 1669),  # Pistol icon changes during ult
+        "mercy_heal_beam": Coord(672, 807),
+        "mercy_damage_beam": Coord(673, 1080),
+        "mercy_resurrect_cd": Coord(920, 1570, 21, 21),
+        "zenyatta_weapon": Coord(966, 1717),
+        "zenyatta_harmony": Coord(954, 738),
+        "zenyatta_discord": Coord(954, 1157),
+        "juno_weapon": Coord(950, 1679),
+        "juno_glide_boost": Coord(933, 1428),
+        "juno_pulsar_torpedoes": Coord(940, 1581),
+        "juno_pulsar_torpedoes_timer": Coord(613, 447),
+    }
+    MASK_NAMES: list[str] = [
+    ]
+
+    def __init__(self, template_path: str, print_detected_resolution: bool = True) -> None:
         self.base_resolution = {"width": 1920, "height": 1080}
         self.base_aspect_ratio = self.base_resolution["width"] / self.base_resolution["height"]
         self.screen = dxcam_cpp.create(max_buffer_len=1)
@@ -89,12 +120,10 @@ class ComputerVision:
                                             [horizontal_padding, -horizontal_padding])
 
         self.screenshot_region = (0, 0, self.final_resolution["width"], self.final_resolution["height"])
-        self.coords = coords
         self.templates = {key: cv.cvtColor(cv.imread(os.path.join(template_path, f"t_{key}.png")), cv.COLOR_RGB2GRAY)
-                          for key in self.coords}
-        self.mask_names = mask_names
+                          for key in self.COORDS}
         self.masks = {key: cv.cvtColor(cv.imread(os.path.join(template_path, f"m_{key}.png")), cv.COLOR_RGB2GRAY)
-                      for key in self.mask_names}
+                      for key in self.MASK_NAMES}
         self.frame: np.ndarray = np.empty(shape=(0, 0), dtype=np.uint8)
 
     def start_capturing(self, target_fps: int = 60) -> None:
@@ -111,23 +140,15 @@ class ComputerVision:
             screenshot = cv.resize(screenshot, (self.base_resolution["width"], self.base_resolution["height"]))
         self.frame = cv.cvtColor(screenshot, cv.COLOR_BGR2GRAY)
 
-    def crop(self, image: np.ndarray, template_name: str, coords_override: Coord | None = None) -> np.ndarray:
-        if coords_override:
-            coords = coords_override
+    def detect_single(self, template_name: str, threshold: float = 0.9, coord_override: Coord | None = None) -> bool:
+        if coord_override is not None:
+            coord = coord_override
         else:
-            coords = self.coords[template_name]
-        return image[coords[0]:coords[1], coords[2]:coords[3]]
-
-    def match(self, template_name: str, coords_override: Coord | None = None) -> np.ndarray:
-        cropped_frame = self.crop(self.frame, template_name, coords_override)
+            coord = self.COORDS[template_name]
+        template = self.templates[template_name]
+        height = template.shape[0] + coord.add_height
+        width = template.shape[1] + coord.add_width
+        cropped_frame = self.frame[coord.top:coord.top + height, coord.left:coord.left + width]
         mask = self.masks.get(template_name, None)
-        return cv.matchTemplate(cropped_frame, self.templates[template_name], cv.TM_CCOEFF_NORMED, mask=mask)
-
-    def detect_multiple(self, template_name: str, threshold: float = 0.9) -> int:
-        result = self.match(template_name)
-        cv.threshold(result, threshold, 255, cv.THRESH_BINARY, result)
-        return len(cv.findContours(result.astype(np.uint8), cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE)[0])
-
-    def detect_single(self, template_name: str, threshold: float = 0.9, coords_override: Coord | None = None) -> bool:
-        result = self.match(template_name, coords_override)
+        result = cv.matchTemplate(cropped_frame, template, cv.TM_CCOEFF_NORMED, mask=mask)
         return np.nanmax(result) > threshold

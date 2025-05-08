@@ -15,6 +15,7 @@ SetupIconFile="{#MyAppIcon}"
 
 [Files]
 Source: "dist\OverStim\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "overstim\version.txt"; DestDir: "{app}\overstim"; Flags: ignoreversion
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"
@@ -27,4 +28,5 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilen
 Type: filesandordirs; Name: "{app}\*"
 
 [Run]
-Filename: "{sys}\cmd.exe"; Parameters: "/c start """" ""https://codeberg.org/pharmercy/OverStim"""; Description: "Open the OverStim website with usage instructions, community links, and more"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "Run {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{sys}\cmd.exe"; Parameters: "/c start """" ""https://codeberg.org/pharmercy/OverStim"""; Description: "Open the OverStim website with usage instructions, community links, and more"; Flags: nowait postinstall skipifsilent unchecked

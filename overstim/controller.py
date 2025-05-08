@@ -44,9 +44,6 @@ class Controller:
         self.state_device_count = 0
 
     async def run(self) -> None:
-        # Set up GUI
-        logging.info("Ensure you read READ_BEFORE_USING.txt before using this program.")
-
         # Connect to Intiface
         scanning = False
         if self.config.USING_INTIFACE:
@@ -64,9 +61,9 @@ class Controller:
                     scanning = False
                 logging.info("Started scanning")
 
-        # Initiate OverStim
+        # Run main loop
         try:
-            await self.run_2()
+            await self.loop()
         finally:
             await self.vibe_manager.stop_all_devices(self.get_devices())
             if self.config.USING_INTIFACE and self.client.connected:
@@ -75,7 +72,7 @@ class Controller:
                 await self.client.disconnect()
                 logging.info("Disconnected.")
 
-    async def run_2(self) -> None:
+    async def loop(self) -> None:
         # Initialize variables
         self.player_state.supported_heroes["Lucio"].crossfade_buffer_size = \
             self.config.LUCIO_CROSSFADE_BUFFER
