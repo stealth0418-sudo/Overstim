@@ -11,15 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Added
 
 - Added an installer
-- Added an about dialog
 - Added a logo
+- Added a log file, accessible with the "Log" button
+- Added an about dialog, accessible with the "About" button
 - Added readme sections "Contact and Community", "Developer Notes", "Copyright", "License", and "Acknowledgements"
 - Added this changelog
 
 #### Changed
 
-- Created a new user interface using Qt
-- Refactored code and introduced new modules `main_window.py`, `controller.py`, and `vibe.py`
+- Created a new user interface
+
+#### Internal
+
+- Refactored code into a Qt application, added type hints, introduced new modules `main_window.py`, `controller.py`, and
+  `vibe.py`
+- Added a build script `build_and_package.bat` for PyInstaller and Inno Setup
+- Added a version file `overstim\verstion.txt` for central version management
 
 ## Second Generation - [cryo-es/OverStim](https://github.com/cryo-es/OverStim)
 

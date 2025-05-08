@@ -1,5 +1,5 @@
 #define MyAppName "OverStim"
-#define MyAppVersion "0.100.7"
+#define MyAppVersion GetEnv("VERSION")
 #define MyAppExeName "OverStim.exe"
 #define MyAppIcon "assets\icon.ico"
 

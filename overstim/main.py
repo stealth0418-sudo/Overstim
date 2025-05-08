@@ -28,6 +28,11 @@ from .main_window import MainWindow
 
 
 def main() -> None:
+    # Prepare paths
+    path = os.path.dirname(os.path.dirname(__file__))
+    path_assets = os.path.join(path, 'assets')
+    path_log = os.path.join(path, 'log')
+
     # Set up logging
     logger = logging.getLogger()
     logger.setLevel(logging.INFO)
@@ -47,17 +52,23 @@ def main() -> None:
     logger.addHandler(stream_handler)
 
     # File handler to create a log file
-    if not os.path.exists('logs'):
-        os.mkdir('logs')
+    if not os.path.exists(path_log):
+        os.mkdir(path_log)
     file_handler = logging.handlers.TimedRotatingFileHandler(
-        os.path.join('logs', 'OverStim_Log.txt'), when='d', interval=1, backupCount=3)
+        os.path.join(path_log, 'OverStim_Log.txt'), when='d', interval=1, backupCount=3)
     file_handler.setFormatter(formatter)
     file_handler.namer = lambda default_name: default_name + '.txt'  # ensure that old log files keep the file extension
     logger.addHandler(file_handler)
 
+    # Read version file
+    filename = os.path.join(os.path.dirname(__file__), "version.txt")
+    with open(filename) as file:
+        version = file.read().strip()
+    logging.info(f'Starting version {version}')
+
     # Start application
     app = QApplication(sys.argv)
-    main_window = MainWindow(log_queue)
+    main_window = MainWindow(version, path, path_assets, path_log, log_queue)
     main_window.show()
     sys.exit(app.exec())
 

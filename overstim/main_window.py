@@ -32,13 +32,14 @@ from PySide6.QtWidgets import (
 from .controller import Controller
 
 
-PATH = os.path.dirname(os.path.dirname(__file__))
-ASSET_PATH = os.path.join(PATH, 'assets')
-
-
 class MainWindow(QMainWindow):
-    def __init__(self, log_queue: queue.Queue[logging.LogRecord | None]) -> None:
+    def __init__(self, version: str, path: str, path_assets: str, path_log: str,
+                 log_queue: queue.Queue[logging.LogRecord | None]) -> None:
         super().__init__()
+        self.version = version
+        self.path = path
+        self.path_assets = path_assets
+        self.path_log = path_log
 
         # INITIALIZE USER INTERFACE ####################################################################################
 
@@ -88,8 +89,8 @@ class MainWindow(QMainWindow):
         # Start and Stop buttons
         self.control_about_button = QPushButton("About")
         self.control_about_button.clicked.connect(self.slot_about_dialog)
-        self.control_show_logs = QPushButton("Logs")
-        self.control_show_logs.clicked.connect(functools.partial(os.startfile, os.path.join(PATH, 'logs')))
+        self.control_show_log = QPushButton("Log")
+        self.control_show_log.clicked.connect(functools.partial(os.startfile, self.path_log))
         self.control_start_button = QPushButton("Start")
         self.control_start_button.clicked.connect(self.slot_control_start_button)
         self.control_stop_button = QPushButton("Stop")
@@ -98,7 +99,7 @@ class MainWindow(QMainWindow):
         control_layout = QHBoxLayout()
         control_layout.setContentsMargins(0, 0, 0, 0)
         control_layout.addWidget(self.control_about_button)
-        control_layout.addWidget(self.control_show_logs)
+        control_layout.addWidget(self.control_show_log)
         control_layout.addStretch()
         control_layout.addWidget(self.control_start_button)
         control_layout.addWidget(self.control_stop_button)
@@ -116,7 +117,7 @@ class MainWindow(QMainWindow):
         central_widget.setLayout(central_layout)
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim")
-        self.setWindowIcon(QIcon(os.path.join(ASSET_PATH, "icon.ico")))
+        self.setWindowIcon(QIcon(os.path.join(self.path_assets, "icon.ico")))
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
@@ -160,7 +161,7 @@ class MainWindow(QMainWindow):
         if self.controller_thread is not None:
             return
         try:
-            self.controller_thread = ControllerThread()
+            self.controller_thread = ControllerThread(self.path_assets)
         except Exception as e:
             self.slot_crash_dialog(e)
             return
@@ -209,7 +210,7 @@ class MainWindow(QMainWindow):
         self.vibe_intensity.setValue(round(vibe_intensity_value * 1000))
 
     def slot_about_dialog(self) -> None:
-        about_dialog = AboutDialog(self)
+        about_dialog = AboutDialog(self, self.version, self.path_assets)
         about_dialog.exec()
 
     def slot_crash_dialog(self, exception: BaseException) -> None:
@@ -223,9 +224,9 @@ class MainWindow(QMainWindow):
 class ControllerThread(QThread):
     signal_crash = Signal(BaseException)
 
-    def __init__(self) -> None:
+    def __init__(self, path_assets: str) -> None:
         super().__init__()
-        self.controller = Controller(ASSET_PATH)
+        self.controller = Controller(path_assets)
 
     def stop(self) -> None:
         logging.info("Waiting for OverStim to stop ...")
@@ -266,7 +267,7 @@ class LogThread(QThread):
 
 class AboutDialog(QDialog):
     PROGRAM_TEXT = """
-        <p><b>OverStim 0.100.7</b><br>
+        <p><b>OverStim {}</b><br>
         Controls sex toys based on the game Overwatch 2</p>
         
         <p>Copyright © 2023-2025 cryo-es<br>
@@ -292,26 +293,26 @@ class AboutDialog(QDialog):
         along with this program.  If not, see 
         <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>
         """
-    ICON_PATH = os.path.join(ASSET_PATH, "icon.ico")
-    LICENSE_ICON_PATH = os.path.join(ASSET_PATH, "agplv3-with-text-162x68.png")
 
-    def __init__(self, parent: QWidget) -> None:
+    def __init__(self, parent: QWidget, version: str, path_assets: str) -> None:
         super().__init__(parent)
+        path_icon = os.path.join(path_assets, "icon.ico")
+        path_icon_license = os.path.join(path_assets, "agplv3-with-text-162x68.png")
 
         # Icon
-        icon_pixmap = QPixmap(self.ICON_PATH)
+        icon_pixmap = QPixmap(path_icon)
         icon_label = QLabel()
         icon_label.setAlignment(Qt.AlignCenter)
         icon_label.setPixmap(icon_pixmap)
 
         # Program Name and Version
-        program_label = QLabel(self.PROGRAM_TEXT)
+        program_label = QLabel(self.PROGRAM_TEXT.format(version))
         program_label.setAlignment(Qt.AlignLeft | Qt.AlignTop)
         program_label.setWordWrap(True)
         program_label.setOpenExternalLinks(True)
 
         # License icon
-        license_icon_pixmap = QPixmap(self.LICENSE_ICON_PATH)
+        license_icon_pixmap = QPixmap(path_icon_license)
         license_icon_label = QLabel()
         license_icon_label.setAlignment(Qt.AlignCenter)
         license_icon_label.setPixmap(license_icon_pixmap)

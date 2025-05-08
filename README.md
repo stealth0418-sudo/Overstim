@@ -128,7 +128,10 @@ include the following information:
 
 - Screenshot of Overwatch video settings
 - Screenshot of Overwatch in-game where you experience the problem
-- OverStim log files (click the "Logs" button to see them)
+- OverStim log files
+  - Click the "Logs" button to see them
+  - The log files will contain your Windows account username. You can redact it with the Replace function of your text
+    editor before sending them.
 
 ## Developer notes
 ### How to run the program from source
@@ -155,27 +158,28 @@ include the following information:
    python OverStim.pyw
    ```
 
-### How to create an executable bundle
+### How to create an executable and an installer
 
 1. Install PyInstaller:
    ```shell
    pip install pyinstaller
    ```
 
-2. Generate the executable:
+2. Install Inno Setup after downloading it from the [official website](http://www.jrsoftware.org/isinfo.php).
+
+3. Add the Inno Setup installation directory to the `Path` variable. In the Windows start menu, open "Edit environment
+   variables for your account". Select `Path` and click "Edit...". Click "New" and enter
+   `C:\Program Files (x86)\Inno Setup 6`. Click OK two times.
+
+4. Update the version number in `overstim\version.txt`, if desired.
+
+5. Run the build and package script:
    ```shell
-   pyinstaller --add-data=assets:assets --contents-directory="." --icon="assets\icon.ico" OverStim.pyw
+   build_and_package.bat
    ```
 
-The executable will be located in the `dist` directory. Temporary files will be located in the `build` directory.
-
-### How to create an installer
-
-1. Install Inno Setup after downloading it from the [official website](http://www.jrsoftware.org/isinfo.php).
-
-2. Open the [`setup.iss`](setup.iss) script in the Inno Setup Compiler and compile it.
-
-The installer will be located in the `Output` directory.
+The executable will be located in the `dist` directory. Temporary files will be located in the `build` directory. The
+installer will be located in the `output` directory.
 
 ## Copyright
 
