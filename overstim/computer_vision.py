@@ -50,6 +50,7 @@ class Coord(NamedTuple):
     left: int
     add_height: int = 0
     add_width: int = 0
+    offsets: list[tuple[int, int]] | None = None
 
 
 class ComputerVision:
@@ -141,14 +142,25 @@ class ComputerVision:
         self.frame = cv.cvtColor(screenshot, cv.COLOR_BGR2GRAY)
 
     def detect_single(self, template_name: str, threshold: float = 0.9, coord_override: Coord | None = None) -> bool:
+        # Get detection coordinates
         if coord_override is not None:
             coord = coord_override
         else:
             coord = self.COORDS[template_name]
+        # Get detection offsets
+        offsets = [(0, 0)]
+        if coord.offsets is not None:
+            offsets.extend(coord.offsets)
+        # Check each offset
         template = self.templates[template_name]
         height = template.shape[0] + coord.add_height
         width = template.shape[1] + coord.add_width
-        cropped_frame = self.frame[coord.top:coord.top + height, coord.left:coord.left + width]
-        mask = self.masks.get(template_name, None)
-        result = cv.matchTemplate(cropped_frame, template, cv.TM_CCOEFF_NORMED, mask=mask)
-        return np.nanmax(result) > threshold
+        for offset in offsets:
+            top = coord.top + offset[0]
+            left = coord.left + offset[1]
+            cropped_frame = self.frame[top:top + height, left:left + width]
+            mask = self.masks.get(template_name, None)
+            result = cv.matchTemplate(cropped_frame, template, cv.TM_CCOEFF_NORMED, mask=mask)
+            if np.nanmax(result) > threshold:
+                return True
+        return False
