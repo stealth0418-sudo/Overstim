@@ -106,3 +106,7 @@ class ConfigReader:
         self.LUCIO_CROSSFADE_BUFFER = config.getint("LUCIO_CROSSFADE_BUFFER")
         self.MERCY_BEAM_DISCONNECT_BUFFER = config.getint("MERCY_BEAM_DISCONNECT_BUFFER")
         self.ZEN_ORB_DISCONNECT_BUFFER = config.getint("ZEN_ORB_DISCONNECT_BUFFER")
+
+        # Log config options
+        attributes = ", ".join(f"{key}={value}" for key, value in vars(self).items())
+        logging.info(f'Config "{config_file}": {attributes}')

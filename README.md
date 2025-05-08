@@ -128,7 +128,7 @@ include the following information:
 
 - Screenshot of Overwatch video settings
 - Screenshot of Overwatch in-game where you experience the problem
-- OverStim log file (does not exist yet; instead include a screenshot of your OverStim window and the `config.ini` file)
+- OverStim log files (click the "Logs" button to see them)
 
 ## Developer notes
 ### How to run the program from source

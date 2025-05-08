@@ -18,6 +18,7 @@
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import functools
 import logging
 import os
 import queue
@@ -87,6 +88,8 @@ class MainWindow(QMainWindow):
         # Start and Stop buttons
         self.control_about_button = QPushButton("About")
         self.control_about_button.clicked.connect(self.slot_about_dialog)
+        self.control_show_logs = QPushButton("Logs")
+        self.control_show_logs.clicked.connect(functools.partial(os.startfile, os.path.join(PATH, 'logs')))
         self.control_start_button = QPushButton("Start")
         self.control_start_button.clicked.connect(self.slot_control_start_button)
         self.control_stop_button = QPushButton("Stop")
@@ -95,6 +98,7 @@ class MainWindow(QMainWindow):
         control_layout = QHBoxLayout()
         control_layout.setContentsMargins(0, 0, 0, 0)
         control_layout.addWidget(self.control_about_button)
+        control_layout.addWidget(self.control_show_logs)
         control_layout.addStretch()
         control_layout.addWidget(self.control_start_button)
         control_layout.addWidget(self.control_stop_button)
