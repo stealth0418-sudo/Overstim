@@ -8,8 +8,8 @@ at the same time. To our best knowledge, it won't trigger anticheat, because all
 Discord screenshare and OBS do.
 
 OverStim was originally created and maintained by [cryo-es](https://github.com/cryo-es/OverStim). As of May 2025, the
-development and maintenance have been taken over by Pharmercy69. Check out the [changelog](CHANGELOG.md) for a history
-of the project.
+development and maintenance have been taken over by Pharmercy69. Check out the [changelog](CHANGELOG.md) to see what's
+new.
 
 ![Screenshot](assets/screenshot.png)
 
@@ -173,7 +173,7 @@ include the following information:
 
 4. Update the version number in `overstim\version.txt`, if desired.
 
-5. Run the build and package script:
+5. Run the build script which will call PyInstaller and Inno Setup:
    ```shell
    build_and_package.bat
    ```

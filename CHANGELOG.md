@@ -28,8 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Internal
 
-- Refactored code into a Qt application, added type hints, introduced new modules `main_window.py`, `controller.py`, and
-  `vibe.py`
+- Refactored the application from PySimpleGUI to Qt, added type hints, introduced new modules `main_window.py`,
+  `controller.py`, and `vibe.py`
 - Added a build script `build_and_package.bat` for PyInstaller and Inno Setup
 - Added a version file `overstim\verstion.txt` for central version management
 
