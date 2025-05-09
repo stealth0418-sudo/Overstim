@@ -20,11 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Changed
 
 - Created a new user interface
+- The emergency hotkey now also closes OverStim in addition to stopping the vibration
 
 #### Fixed
 
 - Fixed the detection of Mercy's resurrect when using a controller or when the Flash Heal perk is equipped
 - Fixed a crash when Intiface Central was closed while OverStim was running
+- OverStim can now be started before Intiface Central. The connection to Intiface Central is only established when the
+  "Start" button is pressed.
 
 #### Internal
 

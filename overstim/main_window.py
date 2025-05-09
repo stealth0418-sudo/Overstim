@@ -23,12 +23,14 @@ import logging
 import os
 import queue
 
+from pynput import keyboard
 from PySide6.QtCore import QThread, Signal, QTimer, Qt
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
     QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog, QMessageBox, QProgressBar)
 
+from utils import ConfigReader
 from .controller import Controller
 
 
@@ -121,6 +123,9 @@ class MainWindow(QMainWindow):
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
+        # Read the config file
+        self.config = ConfigReader(os.path.join(self.path, "config.ini"))
+
         # Controller thread to perform main program functions
         self.controller_thread: ControllerThread | None = None
 
@@ -138,6 +143,22 @@ class MainWindow(QMainWindow):
         # Close the application after the controller thread is stopped
         self.stop_request = False
 
+        # Set up global keyboard hotkey using pynput for emergency stops
+        self.pynput_hotkey = keyboard.HotKey(
+            keys=keyboard.HotKey.parse(self.config.EMERGENCY_STOP_KEY_COMBO),
+            on_activate=self.pynput_on_activate)
+        self.pynput_listener = keyboard.Listener(
+            on_press=self.pynput_for_canonical(self.pynput_hotkey.press),
+            on_release=self.pynput_for_canonical(self.pynput_hotkey.release))
+        self.pynput_listener.start()
+
+    def pynput_for_canonical(self, f):
+        return lambda k: f(self.pynput_listener.canonical(k))
+
+    def pynput_on_activate(self) -> None:
+        logging.info("Global hotkey for emergency stop activated")
+        self.stop_request = True
+
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.controller_thread is not None:
             self.stop_request = True
@@ -147,6 +168,7 @@ class MainWindow(QMainWindow):
         self.log_thread.stop()
         self.log_thread.quit()
         self.log_thread.wait()
+        self.pynput_listener.stop()
         event.accept()
 
     def slot_hero_button_group(self, id_: int) -> None:
@@ -165,7 +187,7 @@ class MainWindow(QMainWindow):
         if self.controller_thread is not None:
             return
         try:
-            self.controller_thread = ControllerThread(self.path_assets)
+            self.controller_thread = ControllerThread(self.config, self.path_assets)
         except Exception as e:
             self.slot_crash_dialog(e)
             return
@@ -183,8 +205,6 @@ class MainWindow(QMainWindow):
         self.controller_thread.quit()
         self.controller_thread.wait()
         self.controller_thread = None
-        if self.stop_request:
-            self.close()
 
     def slot_control_stop_button(self) -> None:
         if self.controller_thread is None:
@@ -198,6 +218,7 @@ class MainWindow(QMainWindow):
         self.log_text.ensureCursorVisible()
 
     def update_ui(self) -> None:
+        # Update user interface
         if self.controller_thread is not None:
             hero_auto = self.controller_thread.controller.player_state.detected_hero
             devices_connected = str(self.controller_thread.controller.state_device_count)
@@ -214,6 +235,9 @@ class MainWindow(QMainWindow):
         self.status_current_intensity.setText(current_intensity)
         self.status_program.setText(program_status)
         self.vibe_intensity.setValue(round(vibe_intensity_value * 1000))
+        # Check for close request
+        if self.stop_request:
+            self.close()
 
     def slot_about_dialog(self) -> None:
         about_dialog = AboutDialog(self, self.version, self.path_assets)
@@ -230,9 +254,9 @@ class MainWindow(QMainWindow):
 class ControllerThread(QThread):
     signal_crash = Signal(BaseException)
 
-    def __init__(self, path_assets: str) -> None:
+    def __init__(self, config: ConfigReader, path_assets: str) -> None:
         super().__init__()
-        self.controller = Controller(path_assets)
+        self.controller = Controller(config, path_assets)
 
     def stop(self) -> None:
         logging.info("Waiting for OverStim to stop ...")
