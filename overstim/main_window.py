@@ -27,8 +27,8 @@ from pynput import keyboard
 from PySide6.QtCore import QThread, Signal, QTimer, Qt
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
-    QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QRadioButton,
-    QButtonGroup, QComboBox, QLabel, QTextEdit, QDialog, QMessageBox, QProgressBar)
+    QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
+    QDialog, QMessageBox, QProgressBar)
 
 from utils import ConfigReader
 from .controller import Controller
@@ -88,8 +88,10 @@ class MainWindow(QMainWindow):
         # Start and Stop buttons
         self.control_about_button = QPushButton("About")
         self.control_about_button.clicked.connect(self.slot_about_dialog)
-        self.control_show_log = QPushButton("Log")
-        self.control_show_log.clicked.connect(functools.partial(os.startfile, self.path_log))
+        self.control_options_button = QPushButton("Options")
+        self.control_options_button.clicked.connect(self.slot_options_button)
+        self.control_log_button = QPushButton("Log")
+        self.control_log_button.clicked.connect(functools.partial(os.startfile, self.path_log))
         self.control_start_button = QPushButton("Start")
         self.control_start_button.clicked.connect(self.slot_control_start_button)
         self.control_stop_button = QPushButton("Stop")
@@ -98,7 +100,8 @@ class MainWindow(QMainWindow):
         control_layout = QHBoxLayout()
         control_layout.setContentsMargins(0, 0, 0, 0)
         control_layout.addWidget(self.control_about_button)
-        control_layout.addWidget(self.control_show_log)
+        control_layout.addWidget(self.control_options_button)
+        control_layout.addWidget(self.control_log_button)
         control_layout.addStretch()
         control_layout.addWidget(self.control_start_button)
         control_layout.addWidget(self.control_stop_button)
@@ -232,6 +235,17 @@ class MainWindow(QMainWindow):
     def slot_about_dialog(self) -> None:
         about_dialog = AboutDialog(self, self.version, self.path_assets)
         about_dialog.exec()
+
+    def slot_options_button(self) -> None:
+        QMessageBox.information(
+            self, "Options",
+            "The configuration file will be opened. "
+            "Please be sure to save it after making changes. "
+            "You need to close and reopen OverStim to use the new config file.")
+        try:
+            os.startfile(os.path.join(self.path, "config.ini"))
+        except Exception as e:
+            self.slot_crash_dialog(e)
 
     def slot_crash_dialog(self, exception: BaseException) -> None:
         error_dialog = QMessageBox(self)

@@ -13,13 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an installer.
 - Added a logo.
 - Added a log file, accessible with the "Log" button.
+- Added an options button to open the config file.
 - Added an about dialog, accessible with the "About" button.
 - Added readme sections "Contact and Community", "Developer Notes", "Copyright", "License", and "Acknowledgements".
 - Added this changelog.
 
 #### Changed
 
-- Created a new user interface.
+- Created a new user interface with modern technology.
 - The emergency hotkey now also closes OverStim in addition to stopping the vibration.
 - When the application is launched twice, it is now showing an error message instead of terminating the other process.
   This is less likely to cause instabilities or problems with antivirus.
