@@ -10,24 +10,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Unreleased
 #### Added
 
-- Added an installer
-- Added a logo
-- Added a log file, accessible with the "Log" button
-- Added an about dialog, accessible with the "About" button
-- Added readme sections "Contact and Community", "Developer Notes", "Copyright", "License", and "Acknowledgements"
-- Added this changelog
+- Added an installer.
+- Added a logo.
+- Added a log file, accessible with the "Log" button.
+- Added an about dialog, accessible with the "About" button.
+- Added readme sections "Contact and Community", "Developer Notes", "Copyright", "License", and "Acknowledgements".
+- Added this changelog.
 
 #### Changed
 
-- Created a new user interface
-- The emergency hotkey now also closes OverStim in addition to stopping the vibration
+- Created a new user interface.
+- The emergency hotkey now also closes OverStim in addition to stopping the vibration.
 - When the application is launched twice, it is now showing an error message instead of terminating the other process.
   This is less likely to cause instabilities or problems with antivirus.
 
 #### Fixed
 
-- Fixed the detection of Mercy's resurrect when using a controller or when the Flash Heal perk is equipped
-- Fixed a crash when Intiface Central was closed while OverStim was running
+- Fixed the detection of Mercy's resurrect when using a controller or when the Flash Heal perk is equipped.
+- Fixed the detections on UltraWide and other non-16:9 aspect ratio monitors. Be aware that the in-game aspect ratio in
+  the video settings still needs to be set to 16:9 for all monitors.
+- Fixed a crash when Intiface Central was closed while OverStim was running.
 - OverStim can now be started before Intiface Central. The connection to Intiface Central is only established when the
   "Start" button is pressed.
 
