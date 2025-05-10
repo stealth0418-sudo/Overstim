@@ -30,9 +30,10 @@ from .vibe import VibeManager
 
 
 class Controller:
-    def __init__(self, config: ConfigReader, asset_path: str) -> None:
+    def __init__(self, config: ConfigReader, asset_path: str, hero_name: str) -> None:
         self.config = config
         self.stop_request = False
+        self.hero_name = hero_name
 
         # Prepare resources
         self.client = Client("OverStim", ProtocolSpec.v3)
@@ -40,7 +41,6 @@ class Controller:
         self.player_state = PlayerState(asset_path)
 
         # Program state
-        self.state_hero_selector = ""
         self.state_device_count = 0
 
     async def run(self) -> None:
@@ -80,6 +80,7 @@ class Controller:
             self.config.MERCY_BEAM_DISCONNECT_BUFFER
         self.player_state.supported_heroes["Zenyatta"].orb_disconnect_buffer_size = \
             self.config.ZEN_ORB_DISCONNECT_BUFFER
+        self.player_state.switch_hero(self.hero_name)
         last_refresh = 0
         device_count = 0
 
@@ -238,7 +239,6 @@ class Controller:
                 if self.player_state.hero_auto_detect and \
                         self.player_state.detected_hero != self.player_state.hero.name:
                     logging.info(f"Hero switch detected: {self.player_state.detected_hero}")
-                    self.state_hero_selector = self.player_state.detected_hero
                     self.vibe_manager.clear_vibes_matching_regex(f"^{self.player_state.hero.name.lower()}")
                     self.player_state.switch_hero(self.player_state.detected_hero)
 

@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When the application is launched twice, it is now showing an error message instead of terminating the other process.
   This is less likely to cause instabilities or problems with antivirus.
 
+#### Removed
+
+- Auto-detecting the currently played hero is temporarily not available due to open problems
+
 #### Fixed
 
 - Fixed the detection of Mercy's resurrect when using a controller or when the Flash Heal perk is equipped.

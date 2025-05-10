@@ -50,23 +50,20 @@ class MainWindow(QMainWindow):
         self.log_text.setReadOnly(True)
 
         # Hero selection box
-        self.hero_auto_button = QRadioButton("Auto-detect:")
-        self.hero_auto_button.click()
-        self.hero_select_button = QRadioButton("Select from list:")
-        self.hero_button_group = QButtonGroup()
-        self.hero_button_group.addButton(self.hero_auto_button, id=1)
-        self.hero_button_group.addButton(self.hero_select_button, id=2)
-        self.hero_button_group.idClicked.connect(self.slot_hero_button_group)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.addItems(
-            ["Baptiste", "Brigitte", "Juno", "Kiriko", "Lucio", "Mercy", "Zenyatta", "Other"])
+            [
+                # "Auto-detect hero",  # FIXME: Auto detection is too buggy
+                "No hero specific triggers",
+                "Baptiste", "Brigitte", "Juno", "Kiriko", "Lucio", "Mercy", "Zenyatta",
+            ])
         self.hero_select_combo.currentTextChanged.connect(self.slot_hero_select_combo)
+        self.hero_status_label = QLabel("Active hero:")
         self.hero_auto_label = QLabel()
         hero_layout = QGridLayout()
-        hero_layout.addWidget(self.hero_auto_button, 0, 0)
-        hero_layout.addWidget(self.hero_auto_label, 0, 1)
-        hero_layout.addWidget(self.hero_select_button, 1, 0)
-        hero_layout.addWidget(self.hero_select_combo, 1, 1)
+        hero_layout.addWidget(self.hero_select_combo, 0, 0, 1, 2)
+        hero_layout.addWidget(self.hero_status_label, 1, 0)
+        hero_layout.addWidget(self.hero_auto_label, 1, 1)
         self.hero_box = QGroupBox("Playing hero")
         self.hero_box.setLayout(hero_layout)
 
@@ -171,14 +168,6 @@ class MainWindow(QMainWindow):
         self.pynput_listener.stop()
         event.accept()
 
-    def slot_hero_button_group(self, id_: int) -> None:
-        if self.controller_thread is None:
-            return
-        if id_ == 1:
-            self.controller_thread.controller.player_state.hero_auto_detect = True
-        elif id_ == 2:
-            self.controller_thread.controller.player_state.hero_auto_detect = False
-
     def slot_hero_select_combo(self, hero_name: str) -> None:
         if self.controller_thread is not None:
             self.controller_thread.controller.player_state.switch_hero(hero_name)
@@ -187,7 +176,8 @@ class MainWindow(QMainWindow):
         if self.controller_thread is not None:
             return
         try:
-            self.controller_thread = ControllerThread(self.config, self.path_assets)
+            hero_name = self.hero_select_combo.currentText()
+            self.controller_thread = ControllerThread(self.config, self.path_assets, hero_name)
         except Exception as e:
             self.slot_crash_dialog(e)
             return
@@ -220,7 +210,7 @@ class MainWindow(QMainWindow):
     def update_ui(self) -> None:
         # Update user interface
         if self.controller_thread is not None:
-            hero_auto = self.controller_thread.controller.player_state.detected_hero
+            hero_auto = self.controller_thread.controller.player_state.hero.name
             devices_connected = str(self.controller_thread.controller.state_device_count)
             current_intensity = (
                 f"{self.controller_thread.controller.vibe_manager.current_intensity * 100:.0f}% current, "
@@ -254,9 +244,9 @@ class MainWindow(QMainWindow):
 class ControllerThread(QThread):
     signal_crash = Signal(BaseException)
 
-    def __init__(self, config: ConfigReader, path_assets: str) -> None:
+    def __init__(self, config: ConfigReader, path_assets: str, hero_name: str) -> None:
         super().__init__()
-        self.controller = Controller(config, path_assets)
+        self.controller = Controller(config, path_assets, hero_name)
 
     def stop(self) -> None:
         logging.info("Waiting for OverStim to stop ...")

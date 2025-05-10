@@ -146,10 +146,14 @@ class PlayerState:
 
     def switch_hero(self, hero_name: str) -> None:
         self.hero.reset_attributes()
-        if hero_name == "Other":
-            self.hero = Other()
+        if hero_name == "Auto-detect hero":
+            self.hero_auto_detect = True
         else:
-            self.hero = self.supported_heroes[hero_name]
+            if hero_name == "Other" or hero_name == "No hero specific triggers":
+                self.hero = Other()
+            else:
+                self.hero = self.supported_heroes[hero_name]
+            self.hero_auto_detect = False
 
     def detect_new_notifs(self) -> None:
         # Coords are for the first row
