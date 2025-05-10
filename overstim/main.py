@@ -17,14 +17,33 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
+import atexit
 import logging.handlers
 import os
 import queue
 import sys
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from .main_window import MainWindow
+
+
+def create_lock_file(lock_file_path):
+    try:
+        # Try to create a lock file exclusively
+        fd = os.open(lock_file_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        os.close(fd)
+    except OSError:
+        # Lock file already exists, another instance is running
+        return False
+    return True
+
+
+def remove_lock_file(lock_file_path):
+    try:
+        os.unlink(lock_file_path)
+    except OSError:
+        pass
 
 
 def main() -> None:
@@ -32,6 +51,14 @@ def main() -> None:
     path = os.path.dirname(os.path.dirname(__file__))
     path_assets = os.path.join(path, 'assets')
     path_log = os.path.join(path, 'log')
+    path_lock = os.path.join(path, 'OverStim.lock')
+
+    # Create lock file
+    if not create_lock_file(path_lock):
+        app = QApplication(sys.argv)
+        QMessageBox.critical(None, "Warning", "Another instance of the application is already running.")
+        sys.exit(1)
+    atexit.register(remove_lock_file, path_lock)
 
     # Set up logging
     logger = logging.getLogger()

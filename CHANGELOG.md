@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Created a new user interface
 - The emergency hotkey now also closes OverStim in addition to stopping the vibration
+- When the application is launched twice, it is now showing an error message instead of terminating the other process.
+  This is less likely to cause instabilities or problems with antivirus.
 
 #### Fixed
 
