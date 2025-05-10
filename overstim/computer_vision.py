@@ -77,13 +77,13 @@ class ComputerVision:
     MASK_NAMES: list[str] = [
     ]
 
-    def __init__(self, template_path: str) -> None:
+    def __init__(self, gpu_id: int, monitor_id: int, template_path: str) -> None:
         # Define the base screen resolution used for all detections
         self.base_resolution = Resolution(width=1920, height=1080)
         self.base_aspect_ratio = self.base_resolution.width / self.base_resolution.height
 
         # Detect the user's screen resolution
-        self.camera = dxcam_cpp.create(max_buffer_len=1)
+        self.camera = dxcam_cpp.create(gpu_id, monitor_id, max_buffer_len=1)
         self.user_resolution = Resolution(width=self.camera.width, height=self.camera.height)
         self.user_aspect_ratio = self.user_resolution.width / self.user_resolution.height
         logging.info(f"Detected monitor resolution {self.user_resolution.width}x{self.user_resolution.height} "

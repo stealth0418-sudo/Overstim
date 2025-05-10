@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Removed
 
-- Auto-detecting the currently played hero is temporarily not available due to open problems
+- Auto-detecting the currently played hero is temporarily not available due to open problems.
 
 #### Fixed
 
@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed a crash when Intiface Central was closed while OverStim was running.
 - OverStim can now be started before Intiface Central. The connection to Intiface Central is only established when the
   "Start" button is pressed.
+- You can now select the GPU ID and monitor ID in the config file, in case you do not run Overwatch on the main
+  GPU/monitor.
 
 #### Internal
 

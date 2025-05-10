@@ -42,16 +42,16 @@ These are all disabled by default.
 
 ### Known issues
 
-There are some important known issues with the software. Fixes are currently in development.
+There are some important known issues:
 
-- The detection only works if you play in 16:9 aspect ratio on a 16:9 monitor, that monitor is your first/main monitor,
-  and display mode is set to fullscreen or borderless windowed.
-- Detection of some abilities don't work when using a controller instead of mouse/keyboard.
-- Equipping some perks can stop some abilities from being detected (e.g. Mercy's Flash Heal). In this case please equip
-  another perk.
+- The Text Language in the Game Settings of Overwatch in the Battle.net launcher must be set to English. 
+- The in-game resolution must be set to 16:9, even when your monitor has a different aspect ratio.
+- The display mode must be set to fullscreen or borderless windowed.
+- Detection of some abilities may not work when using a controller instead of mouse/keyboard. Mercy resurrect will work.
+- Equipping some perks may stop some abilities from being detected. In this case please equip another perk.
 - High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can
   cause temporary gaps in vibration.
-- So far, only Windows is officially supported.
+- Only Windows is officially supported.
 
 ## Getting started
 
@@ -123,8 +123,9 @@ released.
 
 ### How to report a problem
 
-You can report a problem in the community space mentioned above, or by creating a new issue. In any case, make sure to
-include the following information:
+Check if your problem is listed in the [known issues](#known-issues) section. Please feel free to always report a
+problem anyway, so bug fixes can be prioritized. You can report a problem in the community space mentioned above, or by
+creating a new issue. In any case, make sure to include the following information:
 
 - Screenshot of Overwatch video settings
 - Screenshot of Overwatch in-game where you experience the problem

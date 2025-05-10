@@ -31,8 +31,8 @@ class Notif(NamedTuple):
 
 
 class PlayerState:
-    def __init__(self, asset_path: str) -> None:
-        self.computer_vision = ComputerVision(os.path.join(asset_path, "templates"))
+    def __init__(self, gpu_id: int, monitor_id: int, asset_path: str) -> None:
+        self.computer_vision = ComputerVision(gpu_id, monitor_id, os.path.join(asset_path, "templates"))
         self.current_time = 0
         self.supported_heroes = {
             "Baptiste": Baptiste(),

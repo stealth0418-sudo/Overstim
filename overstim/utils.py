@@ -101,6 +101,8 @@ class ConfigReader:
         self.USING_INTIFACE = config.getboolean("USING_INTIFACE")
         self.WEBSOCKET_ADDRESS = config.get("WEBSOCKET_ADDRESS")
         self.WEBSOCKET_PORT = config.get("WEBSOCKET_PORT")
+        self.GPU_ID = config.getint("GPU_ID") if "GPU_ID" in config else 0
+        self.MONITOR_ID = config.getint("MONITOR_ID") if "MONITOR_ID" in config else 0
         self.MAX_REFRESH_RATE = config.getint("MAX_REFRESH_RATE")
         self.DEAD_REFRESH_RATE = config.getfloat("DEAD_REFRESH_RATE")
         self.LUCIO_CROSSFADE_BUFFER = config.getint("LUCIO_CROSSFADE_BUFFER")
