@@ -241,7 +241,7 @@ class MainWindow(QMainWindow):
             self, "Options",
             "The configuration file will be opened. "
             "Please be sure to save it after making changes. "
-            "You need to close and reopen OverStim to use the new config file.")
+            "You need to close and reopen OverStim to apply the changes.")
         try:
             os.startfile(os.path.join(self.path, "config.ini"))
         except Exception as e:

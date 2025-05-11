@@ -25,20 +25,12 @@ from typing import NamedTuple
 
 import buttplug
 
-from .utils import clamp_value, round_value_to_nearest_step, ConfigReader
-
-
-class Vibration(NamedTuple):
-    intensity: float
-    duration: float
+from .utils import clamp_value, round_value_to_nearest_step, ConfigReader, Vibration, Pattern
 
 
 class BuiltVibration(NamedTuple):
     intensity: float
     expiry: float
-
-
-type Pattern = Sequence[Vibration]
 
 
 class Vibe:

@@ -20,6 +20,16 @@
 import configparser
 import json
 import logging
+from collections.abc import Sequence
+from typing import NamedTuple
+
+
+class Vibration(NamedTuple):
+    intensity: float
+    duration: float
+
+
+type Pattern = Sequence[Vibration]
 
 
 def clamp_value(value: float, max_value: float, min_value: float = 0, value_name: str = "value") -> float:
@@ -59,7 +69,8 @@ class ConfigReader:
         self.SAVE_VIBE_INTENSITY = config.getfloat("SAVE_VIBE_INTENSITY")
         self.SAVE_VIBE_DURATION = config.getfloat("SAVE_VIBE_DURATION")
         self.HACKED_EVENT = config.getint("HACKED_EVENT")
-        self.HACKED_PATTERN = json.loads(config.get("HACKED_PATTERN"))
+        self.HACKED_PATTERN = [Vibration(intensity, duration) for intensity, duration in
+                               json.loads(config.get("HACKED_PATTERN"))]
         self.VIBE_FOR_BEING_BEAMED = config.getboolean("VIBE_FOR_BEING_BEAMED")
         self.BEING_BEAMED_VIBE_INTENSITY = config.getfloat("BEING_BEAMED_VIBE_INTENSITY")
         self.VIBE_FOR_BEING_ORBED = config.getboolean("VIBE_FOR_BEING_ORBED")
@@ -67,16 +78,20 @@ class ConfigReader:
 
         # Juno settings
         self.JUNO_VIBE_FOR_GLIDE_BOOST = config.getboolean("JUNO_VIBE_FOR_GLIDE_BOOST")
-        self.JUNO_GLIDE_BOOST_PATTERN = json.loads(config.get("JUNO_GLIDE_BOOST_PATTERN"))
+        self.JUNO_GLIDE_BOOST_PATTERN = [Vibration(intensity, duration) for intensity, duration in
+                                         json.loads(config.get("JUNO_GLIDE_BOOST_PATTERN"))]
         self.JUNO_VIBE_FOR_PULSAR_TORPEDOES = config.getboolean("JUNO_VIBE_FOR_PULSAR_TORPEDOES")
-        self.JUNO_PULSAR_TORPEDOES_PATTERN = json.loads(config.get("JUNO_PULSAR_TORPEDOES_PATTERN"))
+        self.JUNO_PULSAR_TORPEDOES_PATTERN = [Vibration(intensity, duration) for intensity, duration in
+                                              json.loads(config.get("JUNO_PULSAR_TORPEDOES_PATTERN"))]
         self.JUNO_PULSAR_TORPEDOES_FIRING_INTENSITY = config.getfloat("JUNO_PULSAR_TORPEDOES_FIRING_INTENSITY")
 
         # Lucio settings
         self.LUCIO_VIBE_FOR_HEALING_SONG = config.getboolean("LUCIO_VIBE_FOR_HEALING_SONG")
-        self.LUCIO_HEALING_SONG_PATTERN = json.loads(config.get("LUCIO_HEALING_SONG_PATTERN"))
+        self.LUCIO_HEALING_SONG_PATTERN = [Vibration(intensity, duration) for intensity, duration in
+                                           json.loads(config.get("LUCIO_HEALING_SONG_PATTERN"))]
         self.LUCIO_VIBE_FOR_SPEED_SONG = config.getboolean("LUCIO_VIBE_FOR_SPEED_SONG")
-        self.LUCIO_SPEED_SONG_PATTERN = json.loads(config.get("LUCIO_SPEED_SONG_PATTERN"))
+        self.LUCIO_SPEED_SONG_PATTERN = [Vibration(intensity, duration) for intensity, duration in
+                                         json.loads(config.get("LUCIO_SPEED_SONG_PATTERN"))]
 
         # Mercy settings
         self.MERCY_VIBE_FOR_RESURRECT = config.getboolean("MERCY_VIBE_FOR_RESURRECT")
