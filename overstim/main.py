@@ -64,8 +64,10 @@ def main() -> None:
     logger = logging.getLogger()
     logger.setLevel(logging.INFO)
     formatter = logging.Formatter(
-        '%(asctime)s.%(msecs)d - %(levelname)s - %(module)s.%(funcName)s:%(lineno)d - %(message)s',
-        datefmt='%Y-%m-%d %H:%M:%S')
+        '%(asctime)s.%(msecs)d - %(levelname)s - %(message)s',
+        datefmt='%H:%M:%S')
+    # TODO: Use verbose version string once log widget is removed
+    #  '%(asctime)s.%(msecs)d - %(levelname)s - %(module)s.%(funcName)s:%(lineno)d - %(message)s', '%Y-%m-%d %H:%M:%S'
 
     # Queue handler for logging to the user interface in a thread-safe way
     log_queue = queue.Queue()

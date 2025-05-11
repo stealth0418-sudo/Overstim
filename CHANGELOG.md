@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Unreleased
 #### Added
 
+- Add vibration bar to visualize the current intensity.
 - Added an installer.
 - Added a logo.
 - Added a log file, accessible with the "Log" button.
