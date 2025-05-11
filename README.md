@@ -56,14 +56,14 @@ There are some important known issues:
 ## Getting started
 
 1. Download and install [Intiface Central](https://intiface.com/central/).
-2. Download [OverStim.zip](https://github.com/cryo-es/OverStim/releases).
-3. Unzip OverStim.zip.
+2. Download the [newest release](https://codeberg.org/pharmercy/OverStim/releases).
+3. Run the downloaded installer `OverStim X.Y.Z.exe`.
 4. Read the notes below before starting anything.
 5. Open Intiface Central.
-6. Click the big play button in the top left (Start Server).
-7. Run OverStim.exe (Windows gives a security pop-up for all executables the first time you run them. Click More Info ->
-   Run Anyway).
-8. Click "Start" in OverStim.
+6. In Intiface Central, click the big play button in the top left (Start Server).
+7. Launch OverStim from your Windows start menu.
+8. In OverStim, click "Start".
+9. In OverStim, select the hero you're playing.
 
 ### Intiface central
 
