@@ -46,11 +46,12 @@ These are all disabled by default.
 
 There are some important known issues:
 
-- The Text Language in the Game Settings of Overwatch in the Battle.net launcher must be set to English. 
-- The in-game resolution must be set to 16:9, even when your monitor has a different aspect ratio.
-- The display mode must be set to fullscreen or borderless windowed.
-- Detection of some abilities may not work when using a controller instead of mouse/keyboard. Mercy resurrect will work.
-- Equipping some perks may stop some abilities from being detected. In this case please equip another perk.
+- The text language in the game settings of Overwatch in the Battle.net launcher must be set to English. 
+- The aspect ratio in the Overwatch video settings must be set to 16:9, even when your monitor has a different aspect
+  ratio.
+- The display mode in the Overwatch video settings must be set to fullscreen or borderless windowed.
+- If some abilities are still not detected, please [report the problem](#how-to-report-a-problem). It could be that a
+  controller or certain hero perks cause problems.
 - High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can
   cause temporary gaps in vibration.
 - Only Windows is officially supported.
