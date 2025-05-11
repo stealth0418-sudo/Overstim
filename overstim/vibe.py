@@ -257,7 +257,7 @@ class VibeManager:
             self.current_intensity = latest_intensity
             latest_clamped_intensity = clamp_value(self.current_intensity, self.config.MAX_VIBE_INTENSITY,
                                                    value_name="intensity")
-            logging.info(f"Updated intensity: {self.current_intensity}" + (
+            logging.info(f"Updated intensity: {self.current_intensity * 100:.0f}%" + (
                 "" if self.current_intensity == latest_clamped_intensity else f" ({latest_clamped_intensity})"))
             if self.real_intensity != latest_clamped_intensity:
                 self.real_intensity = latest_clamped_intensity
