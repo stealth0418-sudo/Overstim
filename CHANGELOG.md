@@ -40,7 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Start" button is pressed.
 - You can now select the GPU ID and monitor ID in the config file, in case you do not run Overwatch on the main
   GPU/monitor.
-- A helpful error message is displayed when there is a problem with the config file, instead of just crashing.
+- When there is a problem with the config file, a helpful error message is displayed and OverStim is launching with
+  default options instead. Before it was just silently crashing.
 
 #### Internal
 
