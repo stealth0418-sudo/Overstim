@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Third Generation - [pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim)
 
-### Unreleased
+### 0.10.0 - 2025-05-11
+
+I'm happy to share this big rework of OverStim with you all! The functionality hasn't changed much, but the interface is
+more modern and many bugs are fixed. I have added an installer, and it should generally feel less complicated using the
+app. There are loads more fun features I have in mind, but they have to wait for now.
+
+As you might have noticed, OverStim has a new home at <https://codeberg.org/pharmercy/OverStim>. For now, I have taken
+over development and maintenance from cryo-es.
+
+Enjoy the update and stay tuned for more to cum :)
+
 #### Added
 
 - Add vibration bar to visualize the current intensity.
