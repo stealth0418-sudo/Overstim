@@ -19,7 +19,6 @@
 
 import asyncio
 import logging
-import os
 import time
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
@@ -47,28 +46,31 @@ class Controller:
         self.state_device_count = 0
 
     async def run(self) -> None:
-        # Connect to Intiface
         scanning = False
-        if self.config.USING_INTIFACE:
-            connector = WebsocketConnector(f"{self.config.WEBSOCKET_ADDRESS}:{self.config.WEBSOCKET_PORT}",
-                                           logger=self.client.logger)
-            await self.client.connect(connector)
-            logging.info("Connected to Intiface")
-
-            if self.client.connected:
-                await self.client.start_scanning()
-                scanning = True
-                if not self.config.CONTINUOUS_SCANNING:
-                    await asyncio.sleep(0.2)
-                    await self.client.stop_scanning()
-                    scanning = False
-                logging.info("Started scanning")
-
-        # Run main loop
         try:
+
+            # Connect to Intiface
+            if self.config.USING_INTIFACE:
+                connector = WebsocketConnector(f"{self.config.WEBSOCKET_ADDRESS}:{self.config.WEBSOCKET_PORT}",
+                                               logger=self.client.logger)
+                await self.client.connect(connector)
+                logging.info("Connected to Intiface")
+
+                if self.client.connected:
+                    await self.client.start_scanning()
+                    scanning = True
+                    if not self.config.CONTINUOUS_SCANNING:
+                        await asyncio.sleep(0.2)
+                        await self.client.stop_scanning()
+                        scanning = False
+                    logging.info("Started scanning")
+
+            # Run main loop
             await self.loop()
+
         finally:
             await self.vibe_manager.stop_all_devices(self.get_devices())
+            self.player_state.stop_tracking()
             if self.config.USING_INTIFACE and self.client.connected:
                 if scanning:
                     await self.client.stop_scanning()
@@ -250,8 +252,6 @@ class Controller:
             f"Loops: {counter} | "
             f"Loops per second: {round(counter / duration, 2)} | "
             f"Avg. time: {round(1000 * (duration / counter), 2)}ms")
-
-        self.player_state.stop_tracking()
 
     def get_devices(self) -> list[Device]:
         return [device for device in self.client.devices.values()

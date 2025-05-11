@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
     QDialog, QMessageBox, QProgressBar)
 
-from utils import ConfigReader
+from .utils import ConfigReader
 from .controller import Controller
 
 

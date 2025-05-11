@@ -7,16 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Third Generation - [pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim)
 
-### 0.10.0 - 2025-05-11
+### 1.0.0-rc.1 - 2025-05-11
 
 I'm happy to share this big rework of OverStim with you all! The functionality hasn't changed much, but the interface is
-more modern and many bugs are fixed. I have added an installer, and it should generally feel less complicated using the
+more modern and many bugs are fixed. I have added an installer, and it should generally feel less complicated to use the
 app. There are loads more fun features I have in mind, but they have to wait for now.
 
-As you might have noticed, OverStim has a new home at <https://codeberg.org/pharmercy/OverStim>. For now, I have taken
-over development and maintenance from cryo-es.
+As you might have noticed, OverStim has a new home at
+[https://codeberg.org/pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim). For now, I have taken over
+development and maintenance from [cryo-es](https://github.com/cryo-es/OverStim).
 
-Enjoy the update and stay tuned for more to cum :)
+Enjoy the update and stay tuned for more to cum!
 
 #### Added
 
@@ -24,9 +25,9 @@ Enjoy the update and stay tuned for more to cum :)
 - Added an installer.
 - Added a logo.
 - Added a log file, accessible with the "Log" button.
-- Added an options button to open the config file.
-- Added an about dialog, accessible with the "About" button.
-- Added readme sections "Contact and Community", "Developer Notes", "Copyright", "License", and "Acknowledgements".
+- Added an "Options" button to open the config file.
+- Added an "About" dialog and button.
+- Added many new readme sections.
 - Added this changelog.
 
 #### Changed
@@ -34,7 +35,7 @@ Enjoy the update and stay tuned for more to cum :)
 - Created a new user interface with modern technology.
 - The emergency hotkey now also closes OverStim in addition to stopping the vibration.
 - When the application is launched twice, it is now showing an error message instead of terminating the other process.
-  This is less likely to cause instabilities or problems with antivirus.
+  This is less likely to cause instability or problems with antivirus.
 
 #### Removed
 
@@ -54,9 +55,9 @@ Enjoy the update and stay tuned for more to cum :)
 #### Internal
 
 - Refactored the application from PySimpleGUI to Qt, added type hints, introduced new modules `main_window.py`,
-  `controller.py`, and `vibe.py`
-- Added a build script `build_and_package.bat` for PyInstaller and Inno Setup
-- Added a version file `overstim\verstion.txt` for central version management
+  `controller.py`, and `vibe.py`.
+- Added a build script `build_and_package.bat` for PyInstaller and Inno Setup.
+- Added a version file `overstim\verstion.txt` for central version management.
 
 ## Second Generation - [cryo-es/OverStim](https://github.com/cryo-es/OverStim)
 

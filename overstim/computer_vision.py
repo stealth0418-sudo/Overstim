@@ -122,6 +122,7 @@ class ComputerVision:
 
     def stop_capturing(self) -> None:
         self.camera.stop()
+        self.camera.release()
 
     def capture_frame(self) -> None:
         self.frame = self.camera.get_latest_frame()
