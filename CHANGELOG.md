@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Third Generation - [pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim)
 
-### 1.0.0-rc.1 - 2025-05-11
+### 1.0.0 - 2025-05-11
 
 I'm happy to share this big rework of OverStim with you all! The functionality hasn't changed much, but the interface is
 more modern and many bugs are fixed. I have added an installer, and it should generally feel less complicated to use the
