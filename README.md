@@ -2,6 +2,8 @@
 
 ![Overstim icon](assets/icon.ico)
 
+[Download](https://codeberg.org/pharmercy/OverStim/releases) • [Getting started](#getting-started)
+
 OverStim controls your vibrator or sex toy based on what's happening in Overwatch 2, using computer vision. It has a
 bunch of configurable options for different heroes. You need [Intiface Central](https://intiface.com/central/) running
 at the same time. To our best knowledge, it won't trigger anticheat, because all it's doing is recording the screen like
