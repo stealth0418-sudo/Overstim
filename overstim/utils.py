@@ -49,9 +49,15 @@ def round_value_to_nearest_step(value: float, step: float) -> float:
 
 
 class ConfigReader:
-    def __init__(self, config_file: str) -> None:
-        config_parser = configparser.ConfigParser()
-        config_parser.read(config_file)
+    def __init__(self, config_file: str, config_default_file: str) -> None:
+        try:
+            config_parser = configparser.ConfigParser()
+            config_parser.read(config_file)
+            self.exception = None
+        except Exception as e:
+            config_parser = configparser.ConfigParser()
+            config_parser.read(config_default_file)
+            self.exception = e
         config = config_parser["OverStim"]
 
         # Common settings

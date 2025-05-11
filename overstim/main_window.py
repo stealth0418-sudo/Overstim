@@ -124,7 +124,16 @@ class MainWindow(QMainWindow):
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
         # Read the config file
-        self.config = ConfigReader(os.path.join(self.path, "config.ini"))
+        path_config = os.path.join(self.path, "config.ini")
+        path_config_default = os.path.join(self.path, "config_default.ini")
+        self.config = ConfigReader(path_config, path_config_default)
+        if self.config.exception is not None:
+            QMessageBox.critical(
+                self, "Invalid config file",
+                "Your config file contains an error, so OverStim will now launch with default options instead.\n\n"
+                f"The error:\n{self.config.exception}\n\n"
+                f"Your config.ini:\n{path_config}\n\n"
+                f"Original config.ini for comparison:\n{path_config_default}")
 
         # Controller thread to perform main program functions
         self.controller_thread: ControllerThread | None = None

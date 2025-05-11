@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Third Generation - [pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim)
 
-### 1.0.0 - 2025-05-11
+### 1.0.1 - 2025-05-11
 #### Added
 
 - Add vibration bar to visualize the current intensity.
@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Start" button is pressed.
 - You can now select the GPU ID and monitor ID in the config file, in case you do not run Overwatch on the main
   GPU/monitor.
+- A helpful error message is displayed when there is a problem with the config file, instead of just crashing.
 
 #### Internal
 

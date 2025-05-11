@@ -17,6 +17,7 @@ SetupIconFile="{#MyAppIcon}"
 Source: "dist\OverStim\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "overstim\version.txt"; DestDir: "{app}\overstim"; Flags: ignoreversion
 Source: "config.ini"; DestDir: "{app}"; Flags: onlyifdoesntexist
+Source: "config_default.ini"; DestDir: "{app}"; Flags: ignoreversion
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"
