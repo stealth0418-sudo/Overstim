@@ -24,14 +24,17 @@ import os
 import queue
 
 from pynput import keyboard
-from PySide6.QtCore import QThread, Signal, QTimer, Qt
+from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
-    QDialog, QMessageBox, QProgressBar)
+    QDialog, QMessageBox, QProgressBar, QTableWidget, QHeaderView, QTableWidgetItem)
 
-from .utils import ConfigReader
 from .controller import Controller
+from .heroes import Hero2
+from .triggers import TriggerConfig, TRIGGERS
+from .utils import ConfigReader
+from .vibe import Vibe
 
 
 class MainWindow(QMainWindow):
@@ -43,20 +46,50 @@ class MainWindow(QMainWindow):
         self.path_assets = path_assets
         self.path_log = path_log
 
+        # INITIALIZE SETTINGS ##########################################################################################
+
+        self.settings = QSettings("OverStim", "OverStim")
+
+        # INITIALIZE TRIGGERS ##########################################################################################
+
+        self.triggers = TriggerConfig()
+        for hero, triggers in TRIGGERS.items():
+            for trigger in triggers:
+                response = self.settings.value(f"trigger/{trigger.name.lower()}", "10%, 1 second")
+                self.triggers.triggers[hero][trigger] = Vibe(pattern=[], trigger="", current_time=0.0)
+        all_triggers = self.triggers.get_all_triggers()
+
         # INITIALIZE USER INTERFACE ####################################################################################
 
         # Log window
         self.log_text = QTextEdit()
         self.log_text.setReadOnly(True)
 
+        # Trigger and pattern box
+        self.trigger_table = QTableWidget(len(all_triggers), 3)
+        self.trigger_table.setHorizontalHeaderLabels(["Hero", "Trigger", "Response"])
+        self.trigger_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.trigger_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.trigger_table.verticalHeader().hide()
+        for row, (hero, trigger, vibe) in enumerate(all_triggers):
+            item = QTableWidgetItem(hero)
+            item.setFlags(Qt.ItemIsEnabled)
+            self.trigger_table.setItem(row, 0, item)
+            item = QTableWidgetItem(trigger)
+            item.setFlags(Qt.ItemIsEnabled)
+            self.trigger_table.setItem(row, 1, item)
+            item = QTableWidgetItem(vibe)
+            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+            self.trigger_table.setItem(row, 2, item)
+
         # Hero selection box
-        self.hero_select_combo = QComboBox()
-        self.hero_select_combo.addItems(
-            [
+        hero_select_items = [
                 # "Auto-detect hero",  # FIXME: Auto detection is too buggy
                 "No hero specific triggers",
-                "Baptiste", "Brigitte", "Juno", "Kiriko", "Lucio", "Mercy", "Zenyatta",
-            ])
+        ]
+        hero_select_items.extend(hero.name for hero in Hero2)
+        self.hero_select_combo = QComboBox()
+        self.hero_select_combo.addItems(hero_select_items)
         self.hero_select_combo.currentTextChanged.connect(self.slot_hero_select_combo)
         self.hero_status_label = QLabel("Active hero:")
         self.hero_auto_label = QLabel()
@@ -111,6 +144,7 @@ class MainWindow(QMainWindow):
         # Widget layout
         central_layout = QVBoxLayout()
         central_layout.addWidget(self.log_text)
+        central_layout.addWidget(self.trigger_table)
         central_layout.addWidget(self.hero_box)
         central_layout.addWidget(self.status_box)
         central_layout.addWidget(self.vibe_intensity)
@@ -180,8 +214,10 @@ class MainWindow(QMainWindow):
         self.pynput_listener.stop()
         event.accept()
 
-    def slot_hero_select_combo(self, hero_name: str) -> None:
+    def slot_hero_select_combo(self, hero_name: str | Hero2) -> None:
         if self.controller_thread is not None:
+            if isinstance(hero_name, Hero2):
+                hero_name = hero_name.name.capitalize()
             self.controller_thread.controller.player_state.switch_hero(hero_name)
 
     def slot_control_start_button(self) -> None:

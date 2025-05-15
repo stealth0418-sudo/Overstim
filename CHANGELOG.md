@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Third Generation - [pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim)
 
+### Unreleased
+#### Fixed
+
+- Removed heroes from selection list that do not have special triggers anyway (Babtiste, Brigitte, Kiriko)
+
 ### 1.0.1 - 2025-05-11
 #### Added
 

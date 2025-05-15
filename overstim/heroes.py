@@ -18,9 +18,17 @@
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import abc
+import enum
 import time
 
 from .computer_vision import ComputerVision
+
+
+class Hero2(enum.Enum):
+    MERCY = 1
+    JUNO = 2
+    LUCIO = 3
+    ZENYATTA = 4
 
 
 class Hero(abc.ABC):
@@ -52,16 +60,6 @@ class Other(Hero):
 
     def detect_hero(self, computer_vision: ComputerVision) -> bool:
         return False
-
-
-class Baptiste(Hero):
-    def __init__(self) -> None:
-        super().__init__(name="Baptiste", role="Support")
-
-
-class Brigitte(Hero):
-    def __init__(self) -> None:
-        super().__init__(name="Brigitte", role="Support")
 
 
 class Juno(Hero):
@@ -102,11 +100,6 @@ class Juno(Hero):
     def detect_all(self, computer_vision: ComputerVision) -> None:
         self.detect_glide_boost(computer_vision)
         self.detect_pulsar_torpedoes(computer_vision)
-
-
-class Kiriko(Hero):
-    def __init__(self) -> None:
-        super().__init__(name="Kiriko", role="Support")
 
 
 class Lucio(Hero):

@@ -49,9 +49,9 @@ def remove_lock_file(lock_file_path):
 def main() -> None:
     # Prepare paths
     path = os.path.dirname(os.path.dirname(__file__))
-    path_assets = os.path.join(path, 'assets')
-    path_log = os.path.join(path, 'log')
-    path_lock = os.path.join(path, 'OverStim.lock')
+    path_assets = os.path.join(path, "assets")
+    path_log = os.path.join(path, "log")
+    path_lock = os.path.join(path, "OverStim.lock")
 
     # Create lock file
     if not create_lock_file(path_lock):
@@ -64,10 +64,10 @@ def main() -> None:
     logger = logging.getLogger()
     logger.setLevel(logging.INFO)
     formatter = logging.Formatter(
-        '%(asctime)s.%(msecs)d - %(levelname)s - %(message)s',
-        datefmt='%H:%M:%S')
+        "%(asctime)s.%(msecs)d - %(levelname)s - %(message)s",
+        datefmt="%H:%M:%S")
     # TODO: Use verbose version string once log widget is removed
-    #  '%(asctime)s.%(msecs)d - %(levelname)s - %(module)s.%(funcName)s:%(lineno)d - %(message)s', '%Y-%m-%d %H:%M:%S'
+    #  "%(asctime)s.%(msecs)d - %(levelname)s - %(module)s.%(funcName)s:%(lineno)d - %(message)s", "%Y-%m-%d %H:%M:%S"
 
     # Queue handler for logging to the user interface in a thread-safe way
     log_queue = queue.Queue()
@@ -84,16 +84,16 @@ def main() -> None:
     if not os.path.exists(path_log):
         os.mkdir(path_log)
     file_handler = logging.handlers.TimedRotatingFileHandler(
-        os.path.join(path_log, 'OverStim_Log.txt'), when='d', interval=1, backupCount=3)
+        os.path.join(path_log, "OverStim_Log.txt"), when="d", interval=1, backupCount=3)
     file_handler.setFormatter(formatter)
-    file_handler.namer = lambda default_name: default_name + '.txt'  # ensure that old log files keep the file extension
+    file_handler.namer = lambda default_name: default_name + ".txt"  # ensure that old log files keep the file extension
     logger.addHandler(file_handler)
 
     # Read version file
     filename = os.path.join(os.path.dirname(__file__), "version.txt")
     with open(filename) as file:
         version = file.read().strip()
-    logging.info(f'Starting version {version}')
+    logging.info(f"Starting version {version}")
 
     # Start application
     app = QApplication(sys.argv)
@@ -102,5 +102,5 @@ def main() -> None:
     sys.exit(app.exec())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

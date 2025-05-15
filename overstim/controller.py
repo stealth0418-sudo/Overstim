@@ -177,10 +177,7 @@ class Controller:
                             "being orbed", self.config.BEING_ORBED_VIBE_INTENSITY,
                             self.player_state.being_orbed)
 
-                    if self.player_state.hero.name == "Other":
-                        pass
-
-                    elif self.player_state.hero.name == "Juno":
+                    if self.player_state.hero.name == "Juno":
 
                         if self.config.JUNO_VIBE_FOR_GLIDE_BOOST:
                             self.vibe_manager.toggle_pattern_to_condition(

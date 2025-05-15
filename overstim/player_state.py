@@ -21,7 +21,7 @@ import os
 import time
 from typing import NamedTuple
 
-from .heroes import Hero, Other, Baptiste, Brigitte, Juno, Kiriko, Lucio, Mercy, Zenyatta
+from .heroes import Hero, Other, Juno, Lucio, Mercy, Zenyatta
 from .computer_vision import ComputerVision, Coord
 
 
@@ -35,10 +35,7 @@ class PlayerState:
         self.computer_vision = ComputerVision(gpu_id, monitor_id, os.path.join(asset_path, "templates"))
         self.current_time = 0
         self.supported_heroes = {
-            "Baptiste": Baptiste(),
-            "Brigitte": Brigitte(),
             "Juno": Juno(),
-            "Kiriko": Kiriko(),
             "Lucio": Lucio(),
             "Mercy": Mercy(),
             "Zenyatta": Zenyatta(),
