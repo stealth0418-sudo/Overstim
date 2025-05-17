@@ -28,7 +28,8 @@ from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
-    QDialog, QMessageBox, QProgressBar, QTableWidget, QHeaderView, QTableWidgetItem)
+    QDialog, QMessageBox, QProgressBar, QTableWidget, QHeaderView, QTableWidgetItem, QLineEdit, QSpinBox,
+    QDoubleSpinBox, QCheckBox)
 
 from .triggers import Response, Trigger
 from .controller import Controller
@@ -75,6 +76,7 @@ class MainWindow(QMainWindow):
         self.trigger_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_table.verticalHeader().hide()
+        self.trigger_table.cellDoubleClicked.connect(self.slot_edit_response)
         for row, (hero, trigger, vibe) in enumerate(all_triggers):
             item = QTableWidgetItem(hero)
             item.setFlags(Qt.ItemIsEnabled)
@@ -218,12 +220,21 @@ class MainWindow(QMainWindow):
         self.pynput_listener.stop()
         event.accept()
 
-    def slot_edit_response(self, hero: Hero2, trigger: Trigger) -> None:
+    def slot_edit_response(self, row: int, column: int) -> None:
+        # Get initial response
+        hero_str = self.trigger_table.item(row, 0).text()
+        hero = Hero2[hero_str]
+        trigger_str = self.trigger_table.item(row, 1).text()
+        trigger = Trigger[trigger_str]
         initial_response = self.triggers.triggers[hero][trigger]
-        dialog = ResponseDialog(initial_response)
+        # Open response edit dialog
+        dialog = ResponseDialog(self, initial_response)
+        # Save updated response
         if dialog.exec() == QDialog.Accepted:
             updated_response = dialog.get_response()
+            print(updated_response)
             self.triggers.triggers[hero][trigger] = updated_response
+            # TODO: update user interface
 
     def slot_hero_select_combo(self, hero_name: str | Hero2) -> None:
         if self.controller_thread is not None:
@@ -353,6 +364,57 @@ class LogThread(QThread):
                 break
             self.signal_new_entry.emit(item)
             self.log_queue.task_done()
+
+
+class ResponseDialog(QDialog):
+    def __init__(self, parent: QWidget, response: Response) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("Edit Response")
+
+        # Create widgets
+        self.pattern_edit = QLineEdit(str(response.pattern))
+        self.loop_count_spin = QSpinBox()
+        self.loop_count_spin.setRange(0, 1000)
+        self.loop_count_spin.setValue(response.loop_count if response.loop_count is not None else 0)
+        self.total_duration_spin = QDoubleSpinBox()
+        self.total_duration_spin.setRange(0, 10000)
+        self.total_duration_spin.setValue(response.total_duration if response.total_duration is not None else 0.0)
+        self.enabled_check = QCheckBox("Enabled")
+        self.enabled_check.setChecked(response.enabled)
+
+        # Layout
+        layout = QVBoxLayout()
+        layout.addWidget(QLabel("Pattern:"))
+        layout.addWidget(self.pattern_edit)
+        layout.addWidget(QLabel("Loop Count:"))
+        layout.addWidget(self.loop_count_spin)
+        layout.addWidget(QLabel("Total Duration:"))
+        layout.addWidget(self.total_duration_spin)
+        layout.addWidget(self.enabled_check)
+
+        # Buttons
+        button_layout = QHBoxLayout()
+        ok_button = QPushButton("OK")
+        cancel_button = QPushButton("Cancel")
+        button_layout.addWidget(ok_button)
+        button_layout.addWidget(cancel_button)
+
+        layout.addLayout(button_layout)
+        self.setLayout(layout)
+
+        # Connect signals
+        ok_button.clicked.connect(self.accept)
+        cancel_button.clicked.connect(self.reject)
+
+    def get_response(self) -> Response:
+        # Retrieve values from widgets
+        pattern = self.pattern_edit.text()
+        loop_count = self.loop_count_spin.value() if self.loop_count_spin.value() > 0 else None
+        total_duration = self.total_duration_spin.value() if self.total_duration_spin.value() > 0 else None
+        enabled = self.enabled_check.isChecked()
+
+        # Return a new Response instance with the updated values
+        return Response(pattern=[], loop_count=loop_count, total_duration=total_duration, enabled=enabled)
 
 
 class AboutDialog(QDialog):
