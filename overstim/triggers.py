@@ -19,10 +19,11 @@
 
 import collections
 import enum
+import json
 import typing
 
+from .utils import Pattern
 from .heroes import Hero2
-from .vibe import Vibe
 
 
 class Trigger(enum.Enum):
@@ -72,9 +73,25 @@ TRIGGERS: dict[Hero2 | None, list[Trigger]] = {
 }
 
 
+class Response(typing.NamedTuple):
+    pattern: Pattern
+    loop_count: int | None = None
+    total_duration: float | None = None
+    enabled: bool = True
+
+    def serialize(self) -> str:
+        response_dict = self._asdict()
+        return json.dumps(response_dict)
+
+    @classmethod
+    def deserialize(cls, json_str: str) -> 'Response':
+        response_dict = json.loads(json_str)
+        return cls(**response_dict)
+
+
 class TriggerConfig:
     def __init__(self) -> None:
-        self.triggers: dict[Hero2 | None, dict[Trigger, Vibe]] = collections.defaultdict(dict)
+        self.triggers: dict[Hero2 | None, dict[Trigger, Response]] = collections.defaultdict(dict)
 
     def get_all_triggers(self) -> list[tuple[str, str, str]]:
         all_triggers = []
@@ -85,10 +102,3 @@ class TriggerConfig:
                     trigger.name,
                     str(vibe)))
         return all_triggers
-
-
-class Response(typing.NamedTuple):
-    enabled: bool
-    pattern: list[tuple[float, float]]
-    duration: float | None
-    repeat: int

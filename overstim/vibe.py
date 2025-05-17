@@ -25,6 +25,7 @@ from typing import NamedTuple
 
 import buttplug
 
+from .triggers import Response
 from .utils import clamp_value, round_value_to_nearest_step, ConfigReader, Vibration, Pattern
 
 
@@ -34,18 +35,17 @@ class BuiltVibration(NamedTuple):
 
 
 class Vibe:
-    def __init__(self, pattern: Pattern, trigger: str, current_time: float, loop_count: int | None = None,
-                 total_duration: float | None = None) -> None:
-        self.pattern = pattern
+    def __init__(self, response: Response, trigger: str, current_time: float) -> None:
+        self.pattern = response.pattern
         self.built_pattern = self._build_pattern(current_time)
         self.trigger = trigger
         self.current_index = 0
         self.creation_time = current_time
 
-        if total_duration:
-            self.expiry = current_time + total_duration
-        elif loop_count:
-            self.expiry = current_time + ((self.built_pattern[-1].expiry - current_time) * loop_count)
+        if response.total_duration:
+            self.expiry = current_time + response.total_duration
+        elif response.loop_count:
+            self.expiry = current_time + ((self.built_pattern[-1].expiry - current_time) * response.loop_count)
         else:
             # Hopefully nobody has a session this long
             self.expiry = current_time * 2
@@ -72,17 +72,20 @@ class Vibe:
 
 class PermanentVibe(Vibe):
     def __init__(self, pattern: Pattern, trigger: str, current_time: float) -> None:
-        super().__init__(pattern=pattern, trigger=trigger, current_time=current_time)
+        response = Response(pattern=pattern)
+        super().__init__(response=response, trigger=trigger, current_time=current_time)
 
 
 class TimedVibe(Vibe):
     def __init__(self, pattern: Pattern, trigger: str, total_duration: float, current_time: float) -> None:
-        super().__init__(pattern=pattern, trigger=trigger, current_time=current_time, total_duration=total_duration)
+        response = Response(pattern=pattern, total_duration=total_duration)
+        super().__init__(response=response, trigger=trigger, current_time=current_time)
 
 
 class LoopedVibe(Vibe):
     def __init__(self, pattern: Pattern, trigger: str, loop_count: int, current_time: float) -> None:
-        super().__init__(pattern=pattern, trigger=trigger, current_time=current_time, loop_count=loop_count)
+        response = Response(pattern=pattern, loop_count=loop_count)
+        super().__init__(response=response, trigger=trigger, current_time=current_time)
 
 
 class VibeManager:

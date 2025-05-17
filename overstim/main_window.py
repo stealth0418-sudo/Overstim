@@ -30,11 +30,11 @@ from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
     QDialog, QMessageBox, QProgressBar, QTableWidget, QHeaderView, QTableWidgetItem)
 
+from .triggers import Response, Trigger
 from .controller import Controller
 from .heroes import Hero2
 from .triggers import TriggerConfig, TRIGGERS
 from .utils import ConfigReader
-from .vibe import Vibe
 
 
 class MainWindow(QMainWindow):
@@ -55,8 +55,12 @@ class MainWindow(QMainWindow):
         self.triggers = TriggerConfig()
         for hero, triggers in TRIGGERS.items():
             for trigger in triggers:
-                response = self.settings.value(f"trigger/{trigger.name.lower()}", "10%, 1 second")
-                self.triggers.triggers[hero][trigger] = Vibe(pattern=[], trigger="", current_time=0.0)
+                response_json = self.settings.value(f"trigger/{trigger.name.lower()}")
+                if response_json is None:
+                    response = Response(enabled=False, pattern=[], loop_count=0, total_duration=0.0)
+                else:
+                    response = Response.deserialize(response_json)
+                self.triggers.triggers[hero][trigger] = response
         all_triggers = self.triggers.get_all_triggers()
 
         # INITIALIZE USER INTERFACE ####################################################################################
@@ -213,6 +217,13 @@ class MainWindow(QMainWindow):
         self.log_thread.wait()
         self.pynput_listener.stop()
         event.accept()
+
+    def slot_edit_response(self, hero: Hero2, trigger: Trigger) -> None:
+        initial_response = self.triggers.triggers[hero][trigger]
+        dialog = ResponseDialog(initial_response)
+        if dialog.exec() == QDialog.Accepted:
+            updated_response = dialog.get_response()
+            self.triggers.triggers[hero][trigger] = updated_response
 
     def slot_hero_select_combo(self, hero_name: str | Hero2) -> None:
         if self.controller_thread is not None:

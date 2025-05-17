@@ -22,7 +22,7 @@ import time
 from typing import NamedTuple
 
 from .heroes import Hero, Other, Juno, Lucio, Mercy, Zenyatta
-from .computer_vision import ComputerVision, Coord
+from .computer_vision import ComputerVision
 
 
 class Notif(NamedTuple):
