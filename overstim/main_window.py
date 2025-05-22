@@ -94,11 +94,11 @@ class MainWindow(QMainWindow):
         self.hero_select_combo.addItems(hero_select_items)
         self.hero_select_combo.currentIndexChanged.connect(self.slot_hero_select_combo)
         self.hero_status_label = QLabel("Active hero:")
-        self.hero_auto_label = QLabel()
+        self.hero_status = QLabel()
         hero_layout = QGridLayout()
         hero_layout.addWidget(self.hero_select_combo, 0, 0, 1, 2)
         hero_layout.addWidget(self.hero_status_label, 1, 0)
-        hero_layout.addWidget(self.hero_auto_label, 1, 1)
+        hero_layout.addWidget(self.hero_status, 1, 1)
         self.hero_box = QGroupBox("Playing hero")
         self.hero_box.setLayout(hero_layout)
 
@@ -277,7 +277,7 @@ class MainWindow(QMainWindow):
     def update_ui(self) -> None:
         # Update user interface
         if self.controller_thread is not None:
-            hero_auto = format_enum(self.controller_thread.controller.player_state.hero.name)
+            hero_status = format_enum(self.controller_thread.controller.player_state.hero.name)
             devices_connected = str(self.controller_thread.controller.state_device_count)
             current_intensity = (
                 f"{self.controller_thread.controller.vibe_manager.current_intensity * 100:.0f}% current, "
@@ -285,9 +285,9 @@ class MainWindow(QMainWindow):
             program_status = "Started"
             vibe_intensity_value = self.controller_thread.controller.vibe_manager.real_intensity
         else:
-            hero_auto = devices_connected = current_intensity = program_status = "Not started"
+            hero_status = devices_connected = current_intensity = program_status = "Not started"
             vibe_intensity_value = 0.0
-        self.hero_auto_label.setText(hero_auto)
+        self.hero_status.setText(hero_status)
         self.status_devices_connected.setText(devices_connected)
         self.status_current_intensity.setText(current_intensity)
         self.status_program.setText(program_status)

@@ -21,6 +21,7 @@ import collections
 import enum
 import itertools
 import json
+from collections.abc import Iterator
 from typing import NamedTuple
 
 from .utils import Pattern
@@ -101,6 +102,11 @@ class TriggerConfig:
                 response = self.get_response(hero, trigger)
                 result.append((hero, trigger, response))
         return result
+
+    def hero_triggers(self, hero: Hero2) -> Iterator[tuple[Trigger, Response]]:
+        for trigger, response in self._responses[hero].items():
+            if response.enabled:
+                yield trigger, response
 
     def get_response(self, hero: Hero2, trigger: Trigger) -> Response | None:
         return self._responses[hero].get(trigger, None)

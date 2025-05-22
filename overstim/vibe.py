@@ -25,7 +25,7 @@ from typing import NamedTuple
 
 import buttplug
 
-from .triggers import Response
+from .triggers import Response, Trigger
 from .utils import clamp_value, round_value_to_nearest_step, ConfigReader, Vibration, Pattern
 
 
@@ -76,18 +76,6 @@ class PermanentVibe(Vibe):
         super().__init__(response=response, trigger=trigger, current_time=current_time)
 
 
-class TimedVibe(Vibe):
-    def __init__(self, pattern: Pattern, trigger: str, total_duration: float, current_time: float) -> None:
-        response = Response(pattern=pattern, total_duration=total_duration)
-        super().__init__(response=response, trigger=trigger, current_time=current_time)
-
-
-class LoopedVibe(Vibe):
-    def __init__(self, pattern: Pattern, trigger: str, loop_count: int, current_time: float) -> None:
-        response = Response(pattern=pattern, loop_count=loop_count)
-        super().__init__(response=response, trigger=trigger, current_time=current_time)
-
-
 class VibeManager:
     def __init__(self, config: ConfigReader) -> None:
         self.config = config
@@ -101,21 +89,15 @@ class VibeManager:
         if not self.stopped:
             self.vibes[vibe.trigger].append(vibe)
 
+    def add_vibe(self, response: Response, trigger: Trigger) -> None:
+        self._add_vibe(Vibe(response, trigger, self.current_time))
+
     def add_permanent_vibe(self, amount: float, trigger: str) -> None:
         # The 60 here is arbitrary, as the pattern only has one intensity
         self._add_vibe(PermanentVibe([Vibration(amount, 60)], trigger, self.current_time))
 
-    def add_timed_vibe(self, amount: float, trigger: str, duration: float) -> None:
-        self._add_vibe(TimedVibe([Vibration(amount, duration)], trigger, duration, self.current_time))
-
     def add_permanent_pattern(self, pattern: Pattern, trigger: str) -> None:
         self._add_vibe(PermanentVibe(pattern, trigger, self.current_time))
-
-    def add_timed_pattern(self, pattern: Pattern, trigger: str, duration: float) -> None:
-        self._add_vibe(TimedVibe(pattern, trigger, duration, self.current_time))
-
-    def add_looped_pattern(self, pattern: Pattern, trigger: str, loop_count: int) -> None:
-        self._add_vibe(LoopedVibe(pattern, trigger, loop_count, self.current_time))
 
     def _remove_vibe(self, vibe: Vibe) -> None:
         self.vibes[vibe.trigger].remove(vibe)
