@@ -25,19 +25,19 @@ from .computer_vision import ComputerVision
 
 
 class Hero2(enum.Enum):
-    OTHER = 1
-    MERCY = 2
-    JUNO = 3
-    LUCIO = 4
-    ZENYATTA = 5
+    MERCY = 1
+    JUNO = 2
+    LUCIO = 3
+    ZENYATTA = 4
+    OTHER = 5
 
 
 class Hero(abc.ABC):
-    def __init__(self, name: str, role: str, weapons: list[str] | None = None) -> None:
+    def __init__(self, name: Hero2, role: str, weapons: list[str] | None = None) -> None:
         self.name = name
         self.role = role
         if weapons is None:
-            self.weapons = [self.name.lower() + "_weapon"]
+            self.weapons = [self.name.name.lower() + "_weapon"]
         else:
             self.weapons = weapons
         self.reset_attributes()
@@ -57,7 +57,7 @@ class Hero(abc.ABC):
 
 class Other(Hero):
     def __init__(self) -> None:
-        super().__init__(name="Other", role="Other")
+        super().__init__(name=Hero2.OTHER, role="Other")
 
     def detect_hero(self, computer_vision: ComputerVision) -> bool:
         return False
@@ -65,7 +65,7 @@ class Other(Hero):
 
 class Juno(Hero):
     def __init__(self) -> None:
-        super().__init__(name="Juno", role="Support")
+        super().__init__(name=Hero2.JUNO, role="Support")
         self.pulsar_torpedoes_firing_lockout_duration = 0.5
         self.pulsar_torpedoes_last_start_time = 0
         self.pulsar_torpedoes_finish_lockout_duration = 0.3
@@ -105,7 +105,7 @@ class Juno(Hero):
 
 class Lucio(Hero):
     def __init__(self) -> None:
-        super().__init__(name="Lucio", role="Support")
+        super().__init__(name=Hero2.LUCIO, role="Support")
         self.crossfade_buffer_size = 6  # Overridden by config.ini
         self.healing_song = False
         self.speed_song = False
@@ -146,7 +146,7 @@ class Lucio(Hero):
 
 class Mercy(Hero):
     def __init__(self) -> None:
-        super().__init__(name="Mercy", role="Support", weapons=[
+        super().__init__(name=Hero2.MERCY, role="Support", weapons=[
             "mercy_staff",
             "mercy_pistol",
             "mercy_pistol_ult",
@@ -193,7 +193,7 @@ class Mercy(Hero):
 
 class Zenyatta(Hero):
     def __init__(self) -> None:
-        super().__init__(name="Zenyatta", role="Support")
+        super().__init__(name=Hero2.ZENYATTA, role="Support")
         # Orbs take up to 0.8s to switch targets at max range (w/ ~40ms RTT)
         self.orb_disconnect_buffer_size = 30  # Overridden by config.ini
         self.harmony_orb = False

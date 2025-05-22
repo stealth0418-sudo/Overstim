@@ -21,7 +21,7 @@ import os
 import time
 from typing import NamedTuple
 
-from .heroes import Hero, Other, Juno, Lucio, Mercy, Zenyatta
+from .heroes import Hero2, Hero, Other, Juno, Lucio, Mercy, Zenyatta
 from .computer_vision import ComputerVision
 
 
@@ -34,14 +34,14 @@ class PlayerState:
     def __init__(self, gpu_id: int, monitor_id: int, asset_path: str) -> None:
         self.computer_vision = ComputerVision(gpu_id, monitor_id, os.path.join(asset_path, "templates"))
         self.current_time = 0
-        self.supported_heroes = {
-            "Juno": Juno(),
-            "Lucio": Lucio(),
-            "Mercy": Mercy(),
-            "Zenyatta": Zenyatta(),
+        self.supported_heroes: dict[Hero2, Hero] = {
+            Hero2.JUNO: Juno(),
+            Hero2.LUCIO: Lucio(),
+            Hero2.MERCY: Mercy(),
+            Hero2.ZENYATTA: Zenyatta(),
         }
-        self.hero = Other()
-        self.detected_hero = "Other"
+        self.hero: Hero = Other()
+        self.detected_hero: Hero2 = Hero2.OTHER
         self.detected_hero_time = 0
         self.last_hero_detection_attempt_time = 0
         self.hero_auto_detect = True
@@ -83,9 +83,9 @@ class PlayerState:
 
             self.hacked = self.computer_vision.detect_single("hacked")
 
-            if self.hero.name == "Other":
+            if self.hero.name is Hero2.OTHER:
                 pass
-            elif self.hero.name == "Mercy":
+            elif self.hero.name is Hero2.MERCY:
                 self.hero.detect_beams(self.computer_vision)
                 if self.count_notifs_of_type("save") > 0:
                     # Could we use self.new_notifs here or is rez icon too delayed?
@@ -100,7 +100,7 @@ class PlayerState:
                 time_since_successful_hero_detection = self.current_time - self.detected_hero_time
                 time_since_attempted_hero_detection = self.current_time - self.last_hero_detection_attempt_time
                 if time_since_attempted_hero_detection >= 1:
-                    if self.hero.name == "Other":
+                    if self.hero.name is Hero2.OTHER:
                         if time_since_attempted_hero_detection >= 2:
                             self.detect_hero()  # Detect all heroes
                     else:
@@ -137,20 +137,18 @@ class PlayerState:
                     break
         # If no supported hero has been detected within the last 8 seconds:
         time_since_successful_hero_detection = self.current_time - self.detected_hero_time
-        if not hero_detected and self.detected_hero != "Other" and time_since_successful_hero_detection >= 6:
-            self.detected_hero = "Other"
+        if not hero_detected and self.detected_hero is not Hero2.OTHER and time_since_successful_hero_detection >= 6:
+            self.detected_hero = Hero2.OTHER
         self.last_hero_detection_attempt_time = self.current_time
 
-    def switch_hero(self, hero_name: str) -> None:
+    def switch_hero(self, hero_auto_detect: bool, hero: Hero2) -> None:
         self.hero.reset_attributes()
-        if hero_name == "Auto-detect hero":
-            self.hero_auto_detect = True
-        else:
-            if hero_name == "Other" or hero_name == "No hero specific triggers":
+        self.hero_auto_detect = hero_auto_detect
+        if not hero_auto_detect:
+            if hero is Hero2.OTHER:
                 self.hero = Other()
             else:
-                self.hero = self.supported_heroes[hero_name]
-            self.hero_auto_detect = False
+                self.hero = self.supported_heroes[hero]
 
     def detect_new_notifs(self) -> None:
         # Coords are for the first row

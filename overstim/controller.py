@@ -23,16 +23,18 @@ import time
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
+from .heroes import Hero2
+from .triggers import TriggerConfig
 from .player_state import PlayerState
 from .utils import ConfigReader
 from .vibe import VibeManager
 
 
 class Controller:
-    def __init__(self, config: ConfigReader, asset_path: str, hero_name: str) -> None:
+    def __init__(self, config: ConfigReader, triggers: TriggerConfig, asset_path: str) -> None:
         self.config = config
+        self.triggers = triggers
         self.stop_request = False
-        self.hero_name = hero_name
 
         # Prepare resources
         self.client = Client("OverStim", ProtocolSpec.v3)
@@ -79,13 +81,12 @@ class Controller:
 
     async def loop(self) -> None:
         # Initialize variables
-        self.player_state.supported_heroes["Lucio"].crossfade_buffer_size = \
+        self.player_state.supported_heroes[Hero2.LUCIO].crossfade_buffer_size = \
             self.config.LUCIO_CROSSFADE_BUFFER
-        self.player_state.supported_heroes["Mercy"].beam_disconnect_buffer_size = \
+        self.player_state.supported_heroes[Hero2.MERCY].beam_disconnect_buffer_size = \
             self.config.MERCY_BEAM_DISCONNECT_BUFFER
-        self.player_state.supported_heroes["Zenyatta"].orb_disconnect_buffer_size = \
+        self.player_state.supported_heroes[Hero2.ZENYATTA].orb_disconnect_buffer_size = \
             self.config.ZEN_ORB_DISCONNECT_BUFFER
-        self.player_state.switch_hero(self.hero_name)
         last_refresh = 0
         device_count = 0
 
@@ -119,7 +120,6 @@ class Controller:
             if self.vibe_manager.stopped:
                 logging.info("Emergency stop detected.")
                 self.stop_request = True
-                event = "Stop"
             if self.stop_request:
                 await self.vibe_manager.stop_all_devices(self.get_devices())
                 logging.info("Stopped.")
@@ -160,8 +160,8 @@ class Controller:
 
                     if self.config.VIBE_FOR_SAVE:
                         new_saves = self.player_state.new_notifs.get("save", 0)
-                        if new_saves > 0 and (self.player_state.hero.name != "Mercy" or (
-                                self.player_state.hero.name == "Mercy" and
+                        if new_saves > 0 and (self.player_state.hero.name is not Hero2.MERCY or (
+                                self.player_state.hero.name is Hero2.MERCY and
                                 not self.player_state.hero.resurrecting)):
                             self.vibe_manager.add_timed_vibe(
                                 new_saves * self.config.SAVE_VIBE_INTENSITY, "save",
@@ -177,7 +177,7 @@ class Controller:
                             "being orbed", self.config.BEING_ORBED_VIBE_INTENSITY,
                             self.player_state.being_orbed)
 
-                    if self.player_state.hero.name == "Juno":
+                    if self.player_state.hero.name is Hero2.JUNO:
 
                         if self.config.JUNO_VIBE_FOR_GLIDE_BOOST:
                             self.vibe_manager.toggle_pattern_to_condition(
@@ -194,7 +194,7 @@ class Controller:
                                 self.config.JUNO_PULSAR_TORPEDOES_FIRING_INTENSITY,
                                 self.player_state.hero.pulsar_torpedoes_firing)
 
-                    elif self.player_state.hero.name == "Lucio":
+                    elif self.player_state.hero.name is Hero2.LUCIO:
 
                         if self.config.LUCIO_VIBE_FOR_HEALING_SONG:
                             self.vibe_manager.toggle_pattern_to_condition(
@@ -206,7 +206,7 @@ class Controller:
                                 "lucio speed song", self.config.LUCIO_SPEED_SONG_PATTERN,
                                 self.player_state.hero.speed_song)
 
-                    elif self.player_state.hero.name == "Mercy":
+                    elif self.player_state.hero.name is Hero2.MERCY:
 
                         if self.config.MERCY_VIBE_FOR_RESURRECT:
                             if self.player_state.hero.resurrecting and \
@@ -226,7 +226,7 @@ class Controller:
                                 "mercy damage beam", self.config.MERCY_DAMAGE_BEAM_VIBE_INTENSITY,
                                 self.player_state.hero.damage_beam)
 
-                    elif self.player_state.hero.name == "Zenyatta":
+                    elif self.player_state.hero.name is Hero2.ZENYATTA:
 
                         if self.config.ZEN_VIBE_FOR_HARMONY_ORB:
                             self.vibe_manager.toggle_vibe_to_condition(
@@ -239,10 +239,10 @@ class Controller:
                                 self.player_state.hero.discord_orb)
 
                 if self.player_state.hero_auto_detect and \
-                        self.player_state.detected_hero != self.player_state.hero.name:
+                        self.player_state.detected_hero is not self.player_state.hero.name:
                     logging.info(f"Hero switch detected: {self.player_state.detected_hero}")
-                    self.vibe_manager.clear_vibes_matching_regex(f"^{self.player_state.hero.name.lower()}")
-                    self.player_state.switch_hero(self.player_state.detected_hero)
+                    self.vibe_manager.clear_vibes_matching_regex(f"^{self.player_state.hero.name.name.lower()}")
+                    self.player_state.switch_hero(self.player_state.hero_auto_detect, self.player_state.detected_hero)
 
         duration = time.time() - start_time
         logging.info(

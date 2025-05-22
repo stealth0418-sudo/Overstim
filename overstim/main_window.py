@@ -88,14 +88,11 @@ class MainWindow(QMainWindow):
             self.trigger_table.setItem(row, 2, item)
 
         # Hero selection box
-        hero_select_items = [
-                # "Auto-detect hero",  # FIXME: Auto detection is too buggy
-                "No hero specific triggers",
-        ]
-        hero_select_items.extend(hero.name for hero in Hero2)
+        hero_select_items = ["Auto-detect hero"]
+        hero_select_items.extend(format_enum(hero) for hero in Hero2)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.addItems(hero_select_items)
-        self.hero_select_combo.currentTextChanged.connect(self.slot_hero_select_combo)
+        self.hero_select_combo.currentIndexChanged.connect(self.slot_hero_select_combo)
         self.hero_status_label = QLabel("Active hero:")
         self.hero_auto_label = QLabel()
         hero_layout = QGridLayout()
@@ -231,26 +228,31 @@ class MainWindow(QMainWindow):
         # Update trigger table
         self.update_trigger_table()
 
-    def slot_hero_select_combo(self, hero_name: str | Hero2) -> None:
+    def slot_hero_select_combo(self, index: int) -> None:
         if self.controller_thread is not None:
-            if isinstance(hero_name, Hero2):
-                hero_name = hero_name.name.capitalize()
-            self.controller_thread.controller.player_state.switch_hero(hero_name)
+            if index <= 0:
+                hero_auto_detect = True
+                hero = Hero2.OTHER
+            else:
+                hero_auto_detect = False
+                hero = Hero2(index)
+            self.controller_thread.controller.player_state.switch_hero(hero_auto_detect, hero)
 
     def slot_control_start_button(self) -> None:
         if self.controller_thread is not None:
             return
         try:
-            hero_name = self.hero_select_combo.currentText()
-            self.controller_thread = ControllerThread(self.config, self.path_assets, hero_name)
+            self.controller_thread = ControllerThread(self.config, self.triggers, self.path_assets)
         except Exception as e:
-            self.slot_crash_dialog(e)
+            self.slot_crash_dialog("Failed to start the controller thread.", e)
             return
         self.control_start_button.setEnabled(False)
         self.control_stop_button.setEnabled(True)
         self.controller_thread.signal_crash.connect(self.slot_crash_dialog)
         self.controller_thread.finished.connect(self.slot_controller_finished)
         self.controller_thread.start()
+        # Apply current user settings
+        self.slot_hero_select_combo(self.hero_select_combo.currentIndex())
 
     def slot_controller_finished(self) -> None:
         if self.controller_thread is None:
@@ -275,7 +277,7 @@ class MainWindow(QMainWindow):
     def update_ui(self) -> None:
         # Update user interface
         if self.controller_thread is not None:
-            hero_auto = self.controller_thread.controller.player_state.hero.name
+            hero_auto = format_enum(self.controller_thread.controller.player_state.hero.name)
             devices_connected = str(self.controller_thread.controller.state_device_count)
             current_intensity = (
                 f"{self.controller_thread.controller.vibe_manager.current_intensity * 100:.0f}% current, "
@@ -312,22 +314,23 @@ class MainWindow(QMainWindow):
         try:
             os.startfile(os.path.join(self.path, "config.ini"))
         except Exception as e:
-            self.slot_crash_dialog(e)
+            self.slot_crash_dialog("Failed to open the config file.", e)
 
-    def slot_crash_dialog(self, exception: BaseException) -> None:
+    def slot_crash_dialog(self, message: str, exception: BaseException) -> None:
+        logging.error(message, exc_info=exception)
         error_dialog = QMessageBox(self)
         error_dialog.setIcon(QMessageBox.Icon.Critical)
         error_dialog.setWindowTitle(type(exception).__name__)
-        error_dialog.setText(str(exception))
+        error_dialog.setText(f"{message}\n\n{exception}")
         error_dialog.exec()
 
 
 class ControllerThread(QThread):
-    signal_crash = Signal(BaseException)
+    signal_crash = Signal(str, BaseException)
 
-    def __init__(self, config: ConfigReader, path_assets: str, hero_name: str) -> None:
+    def __init__(self, config: ConfigReader, triggers: TriggerConfig, path_assets: str) -> None:
         super().__init__()
-        self.controller = Controller(config, path_assets, hero_name)
+        self.controller = Controller(config, triggers, path_assets)
 
     def stop(self) -> None:
         logging.info("Waiting for OverStim to stop ...")
@@ -340,8 +343,7 @@ class ControllerThread(QThread):
         try:
             loop.run_until_complete(self.controller.run())
         except Exception as e:
-            logging.exception("OverStim has crashed.")
-            self.signal_crash.emit(e)
+            self.signal_crash.emit("OverStim has crashed.", e)
         finally:
             loop.close()
         logging.info("OverStim is stopped.")
