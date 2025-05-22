@@ -18,6 +18,7 @@
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import configparser
+import enum
 import json
 import logging
 from collections.abc import Sequence
@@ -133,3 +134,7 @@ class ConfigReader:
         # Log config options
         attributes = ", ".join(f"{key}={value}" for key, value in vars(self).items())
         logging.info(f'Config "{config_file}": {attributes}')
+
+
+def format_enum(enum_: enum.Enum) -> str:
+    return ' '.join(word.capitalize() for word in enum_.name.split('_'))

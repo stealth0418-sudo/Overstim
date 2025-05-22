@@ -25,10 +25,11 @@ from .computer_vision import ComputerVision
 
 
 class Hero2(enum.Enum):
-    MERCY = 1
-    JUNO = 2
-    LUCIO = 3
-    ZENYATTA = 4
+    OTHER = 1
+    MERCY = 2
+    JUNO = 3
+    LUCIO = 4
+    ZENYATTA = 5
 
 
 class Hero(abc.ABC):

@@ -23,7 +23,7 @@ from typing import NamedTuple
 
 import cv2
 import dxcam_cpp
-import numpy as np
+import numpy
 
 
 class Coord(NamedTuple):
@@ -115,7 +115,7 @@ class ComputerVision:
             mask = cv2.imread(os.path.join(template_path, f"m_{key}.png"), cv2.IMREAD_GRAYSCALE)
             assert mask is not None, f"Failed to read mask {filename}"
             self.masks[key] = mask
-        self.frame: np.ndarray = np.empty(shape=(0, 0), dtype=np.uint8)
+        self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
 
     def start_capturing(self, target_fps: int = 60) -> None:
         self.camera.start(target_fps=target_fps, video_mode=True)
@@ -154,6 +154,6 @@ class ComputerVision:
             cropped_frame = self.frame[top:top + height, left:left + width]
             mask = self.masks.get(template_name, None)
             result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED, mask=mask)
-            if np.nanmax(result) > threshold:
+            if numpy.nanmax(result) > threshold:
                 return True
         return False

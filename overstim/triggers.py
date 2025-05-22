@@ -19,8 +19,9 @@
 
 import collections
 import enum
+import itertools
 import json
-import typing
+from typing import NamedTuple
 
 from .utils import Pattern
 from .heroes import Hero2
@@ -44,36 +45,7 @@ class Trigger(enum.Enum):
     DISCORD_ORB = 15
 
 
-TRIGGERS: dict[Hero2 | None, list[Trigger]] = {
-    None: [
-        Trigger.ELIMINATION,
-        Trigger.ASSIST,
-        Trigger.SAVE,
-        Trigger.HACKED_BY_SOMBRA,
-        Trigger.BEAMED_BY_MERCY,
-        Trigger.ORBED_BY_ZENYATTA,
-    ],
-    Hero2.MERCY: [
-        Trigger.RESURRECT,
-        Trigger.HEAL_BEAM,
-        Trigger.DAMAGE_BEAM,
-    ],
-    Hero2.JUNO: [
-        Trigger.GLIDE_BOOST,
-        Trigger.PULSAR_TORPEDOES,
-    ],
-    Hero2.LUCIO: [
-        Trigger.HEALING_SONG,
-        Trigger.SPEED_SONG,
-    ],
-    Hero2.ZENYATTA: [
-        Trigger.HARMONY_ORB,
-        Trigger.DISCORD_ORB,
-    ],
-}
-
-
-class Response(typing.NamedTuple):
+class Response(NamedTuple):
     pattern: Pattern
     loop_count: int | None = None
     total_duration: float | None = None
@@ -90,15 +62,51 @@ class Response(typing.NamedTuple):
 
 
 class TriggerConfig:
-    def __init__(self) -> None:
-        self.triggers: dict[Hero2 | None, dict[Trigger, Response]] = collections.defaultdict(dict)
+    TRIGGERS_GENERIC: list[Trigger] = [
+        Trigger.ELIMINATION,
+        Trigger.ASSIST,
+        Trigger.SAVE,
+        Trigger.HACKED_BY_SOMBRA,
+        Trigger.BEAMED_BY_MERCY,
+        Trigger.ORBED_BY_ZENYATTA,
+    ]
+    TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
+        Hero2.MERCY: [
+            Trigger.RESURRECT,
+            Trigger.HEAL_BEAM,
+            Trigger.DAMAGE_BEAM,
+        ],
+        Hero2.JUNO: [
+            Trigger.GLIDE_BOOST,
+            Trigger.PULSAR_TORPEDOES,
+        ],
+        Hero2.LUCIO: [
+            Trigger.HEALING_SONG,
+            Trigger.SPEED_SONG,
+        ],
+        Hero2.ZENYATTA: [
+            Trigger.HARMONY_ORB,
+            Trigger.DISCORD_ORB,
+        ],
+    }
 
-    def get_all_triggers(self) -> list[tuple[str, str, str]]:
-        all_triggers = []
-        for hero, triggers in self.triggers.items():
-            for trigger, vibe in triggers.items():
-                all_triggers.append((
-                    hero.name if hero is not None else "All heroes",
-                    trigger.name,
-                    str(vibe)))
-        return all_triggers
+    def __init__(self) -> None:
+        self._responses: dict[Hero2, dict[Trigger, Response]] = collections.defaultdict(dict)
+
+    @property
+    def all_triggers(self) -> list[tuple[Hero2, Trigger, Response | None]]:
+        result = []
+        for hero in Hero2:
+            for trigger in itertools.chain(self.TRIGGERS_SPECIFIC.get(hero, []), self.TRIGGERS_GENERIC):
+                response = self.get_response(hero, trigger)
+                result.append((hero, trigger, response))
+        return result
+
+    def get_response(self, hero: Hero2, trigger: Trigger) -> Response | None:
+        return self._responses[hero].get(trigger, None)
+
+    def set_response(self, hero: Hero2, trigger: Trigger, response: Response | None) -> None:
+        if response is not None:
+            self._responses[hero][trigger] = response
+        elif trigger in self._responses[hero].keys():
+            del self._responses[hero][trigger]

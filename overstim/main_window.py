@@ -34,8 +34,8 @@ from PySide6.QtWidgets import (
 from .triggers import Response, Trigger
 from .controller import Controller
 from .heroes import Hero2
-from .triggers import TriggerConfig, TRIGGERS
-from .utils import ConfigReader
+from .triggers import TriggerConfig
+from .utils import ConfigReader, format_enum
 
 
 class MainWindow(QMainWindow):
@@ -54,15 +54,13 @@ class MainWindow(QMainWindow):
         # INITIALIZE TRIGGERS ##########################################################################################
 
         self.triggers = TriggerConfig()
-        for hero, triggers in TRIGGERS.items():
-            for trigger in triggers:
-                response_json = self.settings.value(f"trigger/{trigger.name.lower()}")
-                if response_json is None:
-                    response = Response(enabled=False, pattern=[], loop_count=0, total_duration=0.0)
-                else:
-                    response = Response.deserialize(response_json)
-                self.triggers.triggers[hero][trigger] = response
-        all_triggers = self.triggers.get_all_triggers()
+        for hero, trigger, response in self.triggers.all_triggers:
+            response_json = self.settings.value(f"{hero.name}/{trigger.name}")
+            if response_json is None:
+                response = Response(enabled=False, pattern=[], loop_count=0, total_duration=0.0)
+            else:
+                response = Response.deserialize(response_json)
+            self.triggers.set_response(hero, trigger, response)
 
         # INITIALIZE USER INTERFACE ####################################################################################
 
@@ -71,20 +69,21 @@ class MainWindow(QMainWindow):
         self.log_text.setReadOnly(True)
 
         # Trigger and pattern box
+        all_triggers = self.triggers.all_triggers
         self.trigger_table = QTableWidget(len(all_triggers), 3)
         self.trigger_table.setHorizontalHeaderLabels(["Hero", "Trigger", "Response"])
         self.trigger_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_table.verticalHeader().hide()
         self.trigger_table.cellDoubleClicked.connect(self.slot_edit_response)
-        for row, (hero, trigger, vibe) in enumerate(all_triggers):
-            item = QTableWidgetItem(hero)
-            item.setFlags(Qt.ItemIsEnabled)
+        for row, (hero, trigger, response) in enumerate(all_triggers):
+            item = QTableWidgetItem(format_enum(hero))
+            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
             self.trigger_table.setItem(row, 0, item)
-            item = QTableWidgetItem(trigger)
-            item.setFlags(Qt.ItemIsEnabled)
+            item = QTableWidgetItem(format_enum(trigger))
+            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
             self.trigger_table.setItem(row, 1, item)
-            item = QTableWidgetItem(vibe)
+            item = QTableWidgetItem(str(response) if response is not None else "No response")
             item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
             self.trigger_table.setItem(row, 2, item)
 
@@ -222,19 +221,15 @@ class MainWindow(QMainWindow):
 
     def slot_edit_response(self, row: int, column: int) -> None:
         # Get initial response
-        hero_str = self.trigger_table.item(row, 0).text()
-        hero = Hero2[hero_str]
-        trigger_str = self.trigger_table.item(row, 1).text()
-        trigger = Trigger[trigger_str]
-        initial_response = self.triggers.triggers[hero][trigger]
+        hero, trigger, response = self.triggers.all_triggers[row]
         # Open response edit dialog
-        dialog = ResponseDialog(self, initial_response)
+        dialog = ResponseDialog(self, hero, trigger, response)
         # Save updated response
         if dialog.exec() == QDialog.Accepted:
             updated_response = dialog.get_response()
-            print(updated_response)
-            self.triggers.triggers[hero][trigger] = updated_response
-            # TODO: update user interface
+            self.triggers.set_response(hero, trigger, updated_response)
+        # Update trigger table
+        self.update_trigger_table()
 
     def slot_hero_select_combo(self, hero_name: str | Hero2) -> None:
         if self.controller_thread is not None:
@@ -298,6 +293,11 @@ class MainWindow(QMainWindow):
         # Check for close request
         if self.stop_request:
             self.close()
+
+    def update_trigger_table(self) -> None:
+        for row, (hero, trigger, response) in enumerate(self.triggers.all_triggers):
+            item = self.trigger_table.item(row, 2)
+            item.setText(str(response))
 
     def slot_about_dialog(self) -> None:
         about_dialog = AboutDialog(self, self.version, self.path_assets)
@@ -367,9 +367,9 @@ class LogThread(QThread):
 
 
 class ResponseDialog(QDialog):
-    def __init__(self, parent: QWidget, response: Response) -> None:
+    def __init__(self, parent: QWidget, hero: Hero2, trigger: Trigger, response: Response) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Edit Response")
+        self.setWindowTitle(f"{format_enum(hero)} / {format_enum(trigger)}")
 
         # Create widgets
         self.pattern_edit = QLineEdit(str(response.pattern))
