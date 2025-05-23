@@ -39,11 +39,12 @@ class Trigger(enum.Enum):
     HEAL_BEAM = 8
     DAMAGE_BEAM = 9
     GLIDE_BOOST = 10
-    PULSAR_TORPEDOES = 11
-    HEALING_SONG = 12
-    SPEED_SONG = 13
-    HARMONY_ORB = 14
-    DISCORD_ORB = 15
+    PULSAR_TORPEDOES_LOCK = 11
+    PULSAR_TORPEDOES_FIRE = 12
+    HEALING_SONG = 13
+    SPEED_SONG = 14
+    HARMONY_ORB = 15
+    DISCORD_ORB = 16
 
 
 class Response(NamedTuple):
@@ -79,7 +80,8 @@ class TriggerConfig:
         ],
         Hero2.JUNO: [
             Trigger.GLIDE_BOOST,
-            Trigger.PULSAR_TORPEDOES,
+            Trigger.PULSAR_TORPEDOES_LOCK,
+            Trigger.PULSAR_TORPEDOES_FIRE,
         ],
         Hero2.LUCIO: [
             Trigger.HEALING_SONG,
