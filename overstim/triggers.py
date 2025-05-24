@@ -17,11 +17,9 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
-import collections
 import enum
-import itertools
 import json
-from collections.abc import Iterator
+from collections.abc import Iterator, MutableMapping
 from typing import NamedTuple
 
 from .utils import Pattern
@@ -106,29 +104,11 @@ class TriggerConfig:
         Trigger.DISCORD_ORB,
     }
 
-    def __init__(self) -> None:
-        self._responses: dict[Hero2, dict[Trigger, Response]] = collections.defaultdict(dict)
-
-    @property
-    def all_triggers(self) -> list[tuple[Hero2, Trigger, Response | None]]:
-        result = []
-        for hero in Hero2:
-            for trigger in itertools.chain(self.TRIGGERS_SPECIFIC.get(hero, []), self.TRIGGERS_GENERIC):
-                response = self.get_response(hero, trigger)
-                result.append((hero, trigger, response))
-        return result
+    def __init__(self, responses: MutableMapping[Hero2, MutableMapping[Trigger, Response]]) -> None:
+        self.responses = responses
 
     def hero_triggers(self, hero: Hero2) -> Iterator[tuple[Trigger, bool, Response]]:
-        for trigger, response in self._responses[hero].items():
+        for trigger, response in self.responses[hero].items():
             if response.enabled:
                 conditional = trigger in self.TRIGGERS_CONDITIONAL
                 yield trigger, conditional, response
-
-    def get_response(self, hero: Hero2, trigger: Trigger) -> Response | None:
-        return self._responses[hero].get(trigger, None)
-
-    def set_response(self, hero: Hero2, trigger: Trigger, response: Response | None) -> None:
-        if response is not None:
-            self._responses[hero][trigger] = response
-        elif trigger in self._responses[hero].keys():
-            del self._responses[hero][trigger]
