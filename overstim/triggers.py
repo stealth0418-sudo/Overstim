@@ -22,7 +22,7 @@ import json
 from collections.abc import Iterator, MutableMapping
 from typing import NamedTuple
 
-from .utils import Pattern
+from .utils import Pattern, Vibration
 from .heroes import Hero2
 
 
@@ -49,7 +49,6 @@ class Response(NamedTuple):
     pattern: Pattern
     loop_count: int | None = None
     total_duration: float | None = None
-    enabled: bool = True
 
     @property
     def vibe_str(self) -> str:
@@ -69,12 +68,17 @@ class Response(NamedTuple):
 
     def serialize(self) -> str:
         response_dict = self._asdict()
+        response_dict["pattern"] = [vibration._asdict() for vibration in self.pattern]
         return json.dumps(response_dict)
 
     @classmethod
     def deserialize(cls, json_str: str) -> "Response":
         response_dict = json.loads(json_str)
-        return cls(**response_dict)
+        return cls(pattern=[Vibration(intensity=vibration_dict["intensity"],
+                                      duration=vibration_dict["duration"])
+                            for vibration_dict in response_dict["pattern"]],
+                   loop_count=response_dict["loop_count"],
+                   total_duration=response_dict["total_duration"])
 
 
 class TriggerConfig:
@@ -122,6 +126,11 @@ class TriggerConfig:
 
     def __init__(self, responses: MutableMapping[Hero2, MutableMapping[Trigger, Response]]) -> None:
         self.responses = responses
+
+    @classmethod
+    def hero_triggers2(cls, hero: Hero2) -> Iterator[Trigger]:
+        yield from cls.TRIGGERS_SPECIFIC.get(hero, [])
+        yield from cls.TRIGGERS_GENERIC
 
     def hero_triggers(self, hero: Hero2) -> Iterator[tuple[Trigger, bool, Response]]:
         for trigger, response in self.responses[hero].items():

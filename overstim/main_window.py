@@ -20,7 +20,6 @@
 import asyncio
 import collections
 import functools
-import itertools
 import logging
 import os
 import queue
@@ -31,7 +30,7 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
     QDialog, QMessageBox, QProgressBar, QTreeWidget, QTreeWidgetItem, QLineEdit, QSpinBox,
-    QDoubleSpinBox, QCheckBox, QAbstractItemView)
+    QDoubleSpinBox, QAbstractItemView)
 
 from .triggers import Response, Trigger
 from .controller import Controller
@@ -41,6 +40,10 @@ from .utils import ConfigReader, format_enum, Vibration
 
 
 class MainWindow(QMainWindow):
+    DATA_HERO = 0
+    DATA_TRIGGER = 1
+    DATA_RESPONSE = 2
+
     def __init__(self, version: str, path: str, path_assets: str, path_log: str,
                  log_queue: queue.Queue[logging.LogRecord | None]) -> None:
         super().__init__()
@@ -57,11 +60,10 @@ class MainWindow(QMainWindow):
 
         responses = collections.defaultdict(dict)
         for hero in Hero2:
-            for trigger in itertools.chain(TriggerConfig.TRIGGERS_SPECIFIC.get(hero, []),
-                                           TriggerConfig.TRIGGERS_GENERIC):
+            for trigger in TriggerConfig.hero_triggers2(hero):
                 key = f"{hero.name}/{trigger.name}"
                 value = self.settings.value(key)
-                response = Response(enabled=True, pattern=[Vibration(intensity=0.1, duration=1.0)],
+                response = Response(pattern=[Vibration(intensity=0.1, duration=1.0)],
                                     loop_count=1, total_duration=1.0)
                 if value is not None:
                     logging.info(f"Setting load: {key}={value}")
@@ -81,15 +83,23 @@ class MainWindow(QMainWindow):
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
         self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration"])
-        self.trigger_tree.itemDoubleClicked.connect(self.slot_edit_response)
-        for hero, triggers in self.triggers.responses.items():
+        for hero in Hero2:
             item = QTreeWidgetItem([format_enum(hero)])
-            for trigger, response in triggers.items():
+            item.setData(0, Qt.UserRole + self.DATA_HERO, hero)
+            for trigger in TriggerConfig.hero_triggers2(hero):
+                response = self.get_settings_response(hero, trigger)
+                enabled = self.get_settings_enabled(hero, trigger)
                 child = QTreeWidgetItem([format_enum(trigger)])
-                child.setData(0, Qt.UserRole + 0, hero)
-                child.setData(0, Qt.UserRole + 1, trigger)
+                child.setData(0, Qt.UserRole + self.DATA_HERO, hero)
+                child.setData(0, Qt.UserRole + self.DATA_TRIGGER, trigger)
+                child.setData(0, Qt.UserRole + self.DATA_RESPONSE, response)
+                child.setCheckState(1, Qt.Checked if enabled else Qt.Unchecked)
                 item.addChild(child)
             self.trigger_tree.addTopLevelItem(item)
+        self.trigger_tree.expandAll()
+        self.trigger_tree.resizeColumnToContents(0)
+        self.trigger_tree.itemChanged.connect(self.slot_trigger_changed)
+        self.trigger_tree.itemDoubleClicked.connect(self.slot_trigger_double_click)
         self.update_trigger_table()
 
         # Hero selection box
@@ -221,23 +231,65 @@ class MainWindow(QMainWindow):
         self.pynput_listener.stop()
         event.accept()
 
-    def slot_edit_response(self, item: QTreeWidgetItem, column: int) -> None:
-        # Get initial response
-        hero = item.data(0, Qt.UserRole + 0)
-        trigger = item.data(0, Qt.UserRole + 1)
-        if hero is None or trigger is None:
+    def get_settings_response(self, hero: Hero2, trigger: Trigger) -> Response:
+        key = f"{hero.name}/{trigger.name}/response"
+        response = Response(pattern=[Vibration(intensity=0.1, duration=1.0)],
+                            loop_count=1, total_duration=1.0)
+        try:
+            value = self.settings.value(key, type=str)
+            if value:
+                logging.info(f"Setting load: {key}={value}")
+                response = Response.deserialize(value)
+        except Exception as e:
+            logging.error("Failed to load setting; using default.", exc_info=e)
+        return response
+
+    def get_settings_enabled(self, hero: Hero2, trigger: Trigger) -> bool:
+        key = f"{hero.name}/{trigger.name}/enabled"
+        enabled = True
+        try:
+            value = self.settings.value(key, defaultValue=enabled, type=bool)
+            logging.info(f"Setting load: {key}={value}")
+            enabled = bool(value)
+        except Exception as e:
+            logging.error("Failed to load setting; using default.", exc_info=e)
+        return enabled
+
+    def set_settings_response(self, hero: Hero2, trigger: Trigger, response: Response) -> None:
+        key = f"{hero.name}/{trigger.name}/response"
+        value = response.serialize()
+        logging.info(f"Setting update: {key}={value}")
+        self.settings.setValue(key, value)
+
+    def set_settings_enabled(self, hero: Hero2, trigger: Trigger, enabled: bool) -> None:
+        key = f"{hero.name}/{trigger.name}/enabled"
+        value = enabled
+        logging.info(f"Setting update: {key}={value}")
+        self.settings.setValue(key, value)
+
+    def slot_trigger_changed(self, item: QTreeWidgetItem, column: int) -> None:
+        hero = item.data(0, Qt.UserRole + self.DATA_HERO)
+        trigger = item.data(0, Qt.UserRole + self.DATA_TRIGGER)
+        response = item.data(0, Qt.UserRole + self.DATA_RESPONSE)
+        if hero is None or trigger is None or response is None:
             return
-        response = self.triggers.responses[hero][trigger]
+        self.set_settings_response(hero, trigger, response)
+        enabled = item.checkState(1) != Qt.Unchecked
+        self.set_settings_enabled(hero, trigger, enabled)
+
+    def slot_trigger_double_click(self, item: QTreeWidgetItem, column: int) -> None:
+        # Get initial response
+        hero = item.data(0, Qt.UserRole + self.DATA_HERO)
+        trigger = item.data(0, Qt.UserRole + self.DATA_TRIGGER)
+        response = item.data(0, Qt.UserRole + self.DATA_RESPONSE)
+        if hero is None or trigger is None or response is None:
+            return
         # Open response edit dialog
         dialog = ResponseDialog(self, hero, trigger, response)
         # Save updated response
         if dialog.exec() == QDialog.Accepted:
             updated_response = dialog.get_response()
-            self.triggers.responses[hero][trigger] = updated_response
-            key = f"{hero.name}/{trigger.name}"
-            value = updated_response.serialize()
-            self.settings.setValue(key, value)
-            logging.info(f"Setting update: {key}={value}")
+            item.setData(0, Qt.UserRole + self.DATA_RESPONSE, updated_response)
         # Update trigger table
         self.update_trigger_table()
 
@@ -253,14 +305,12 @@ class MainWindow(QMainWindow):
         if self.controller_thread is not None:
             self.controller_thread.controller.player_state.switch_hero(hero_auto_detect, hero)
         # Update trigger tree
-        for index, hero_ in enumerate(self.triggers.responses.keys()):
+        for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
-            if hero_ is hero:
+            if item.data(0, Qt.UserRole + self.DATA_HERO) is hero:
                 self.trigger_tree.expandItem(item)
                 self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
-            else:
-                self.trigger_tree.collapseItem(item)
-        self.trigger_tree.resizeColumnToContents(0)
+                break
 
     def slot_control_start_button(self) -> None:
         if self.controller_thread is not None:
@@ -321,15 +371,17 @@ class MainWindow(QMainWindow):
             self.close()
 
     def update_trigger_table(self) -> None:
-        for index, hero in enumerate(self.triggers.responses.keys()):
+        self.trigger_tree.blockSignals(True)
+        for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
-            for index_, trigger in enumerate(self.triggers.responses[hero].keys()):
-                response = self.triggers.responses[hero][trigger]
-                conditional = trigger in self.triggers.TRIGGERS_CONDITIONAL
+            for index_ in range(item.childCount()):
                 child = item.child(index_)
-                child.setCheckState(1, Qt.Checked if response.enabled else Qt.Unchecked)
+                trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
+                response = child.data(0, Qt.UserRole + self.DATA_RESPONSE)
+                conditional = trigger in self.triggers.TRIGGERS_CONDITIONAL
                 child.setText(1, response.vibe_str)
                 child.setText(2, "" if conditional else response.duration_str)
+        self.trigger_tree.blockSignals(False)
 
     def slot_about_dialog(self) -> None:
         about_dialog = AboutDialog(self, self.version, self.path_assets)
@@ -411,8 +463,6 @@ class ResponseDialog(QDialog):
         self.total_duration_spin = QDoubleSpinBox()
         self.total_duration_spin.setRange(0.0, 60.0)
         self.total_duration_spin.setValue(response.total_duration if response.total_duration is not None else 0.0)
-        self.enabled_check = QCheckBox("Enabled")
-        self.enabled_check.setChecked(response.enabled)
 
         # Layout
         layout = QVBoxLayout()
@@ -422,7 +472,6 @@ class ResponseDialog(QDialog):
         layout.addWidget(self.loop_count_spin)
         layout.addWidget(QLabel("Total Duration:"))
         layout.addWidget(self.total_duration_spin)
-        layout.addWidget(self.enabled_check)
 
         # Buttons
         button_layout = QHBoxLayout()
@@ -443,10 +492,9 @@ class ResponseDialog(QDialog):
         pattern = self.pattern_edit.text()
         loop_count = self.loop_count_spin.value() if self.loop_count_spin.value() > 0 else None
         total_duration = self.total_duration_spin.value() if self.total_duration_spin.value() > 0 else None
-        enabled = self.enabled_check.isChecked()
 
         # Return a new Response instance with the updated values
-        return Response(pattern=[], loop_count=loop_count, total_duration=total_duration, enabled=enabled)
+        return Response(pattern=[], loop_count=loop_count, total_duration=total_duration)
 
 
 class AboutDialog(QDialog):
