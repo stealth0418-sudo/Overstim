@@ -59,12 +59,16 @@ class MainWindow(QMainWindow):
         for hero in Hero2:
             for trigger in itertools.chain(TriggerConfig.TRIGGERS_SPECIFIC.get(hero, []),
                                            TriggerConfig.TRIGGERS_GENERIC):
-                response_json = self.settings.value(f"{hero.name}/{trigger.name}")
-                if response_json is None:
-                    response = Response(enabled=True, pattern=[Vibration(intensity=0.1, duration=1.0)],
-                                        loop_count=1, total_duration=1.0)
-                else:
-                    response = Response.deserialize(response_json)
+                key = f"{hero.name}/{trigger.name}"
+                value = self.settings.value(key)
+                response = Response(enabled=True, pattern=[Vibration(intensity=0.1, duration=1.0)],
+                                    loop_count=1, total_duration=1.0)
+                if value is not None:
+                    logging.info(f"Setting load: {key}={value}")
+                    try:
+                        response = Response.deserialize(value)
+                    except Exception as e:
+                        logging.error("Failed to load setting.", exc_info=e)
                 responses[hero][trigger] = response
         self.triggers = TriggerConfig(responses)
 
@@ -230,7 +234,10 @@ class MainWindow(QMainWindow):
         if dialog.exec() == QDialog.Accepted:
             updated_response = dialog.get_response()
             self.triggers.responses[hero][trigger] = updated_response
-            self.settings.setValue(f"{hero.name}/{trigger.name}", updated_response.serialize())
+            key = f"{hero.name}/{trigger.name}"
+            value = updated_response.serialize()
+            self.settings.setValue(key, value)
+            logging.info(f"Setting update: {key}={value}")
         # Update trigger table
         self.update_trigger_table()
 
