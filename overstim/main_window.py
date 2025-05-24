@@ -376,10 +376,10 @@ class ResponseDialog(QDialog):
         # Create widgets
         self.pattern_edit = QLineEdit(str(response.pattern))
         self.loop_count_spin = QSpinBox()
-        self.loop_count_spin.setRange(0, 1000)
+        self.loop_count_spin.setRange(1, 1000)
         self.loop_count_spin.setValue(response.loop_count if response.loop_count is not None else 0)
         self.total_duration_spin = QDoubleSpinBox()
-        self.total_duration_spin.setRange(0, 10000)
+        self.total_duration_spin.setRange(0.0, 60.0)
         self.total_duration_spin.setValue(response.total_duration if response.total_duration is not None else 0.0)
         self.enabled_check = QCheckBox("Enabled")
         self.enabled_check.setChecked(response.enabled)

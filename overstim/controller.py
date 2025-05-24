@@ -126,7 +126,7 @@ class Controller:
                         self.vibe_manager.remove_vibe_by_trigger(Trigger.HACKED_BY_SOMBRA)
 
                 if not vibe_exists_for_being_hacked:
-                    for trigger, response in self.triggers.hero_triggers(self.player_state.hero.name):
+                    for trigger, conditional, response in self.triggers.hero_triggers(self.player_state.hero.name):
 
                         if trigger is Trigger.ELIMINATION:
                             new_elims = self.player_state.new_notifs.get("elimination", 0)

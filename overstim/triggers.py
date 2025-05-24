@@ -92,6 +92,19 @@ class TriggerConfig:
             Trigger.DISCORD_ORB,
         ],
     }
+    TRIGGERS_CONDITIONAL = {
+        Trigger.HACKED_BY_SOMBRA,
+        Trigger.BEAMED_BY_MERCY,
+        Trigger.ORBED_BY_ZENYATTA,
+        Trigger.HEAL_BEAM,
+        Trigger.DAMAGE_BEAM,
+        Trigger.PULSAR_TORPEDOES_LOCK,
+        Trigger.PULSAR_TORPEDOES_FIRE,
+        Trigger.HEALING_SONG,
+        Trigger.SPEED_SONG,
+        Trigger.HARMONY_ORB,
+        Trigger.DISCORD_ORB,
+    }
 
     def __init__(self) -> None:
         self._responses: dict[Hero2, dict[Trigger, Response]] = collections.defaultdict(dict)
@@ -105,10 +118,11 @@ class TriggerConfig:
                 result.append((hero, trigger, response))
         return result
 
-    def hero_triggers(self, hero: Hero2) -> Iterator[tuple[Trigger, Response]]:
+    def hero_triggers(self, hero: Hero2) -> Iterator[tuple[Trigger, bool, Response]]:
         for trigger, response in self._responses[hero].items():
             if response.enabled:
-                yield trigger, response
+                conditional = trigger in self.TRIGGERS_CONDITIONAL
+                yield trigger, conditional, response
 
     def get_response(self, hero: Hero2, trigger: Trigger) -> Response | None:
         return self._responses[hero].get(trigger, None)
