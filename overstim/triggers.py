@@ -51,12 +51,28 @@ class Response(NamedTuple):
     total_duration: float | None = None
     enabled: bool = True
 
+    @property
+    def vibe_str(self) -> str:
+        if not self.pattern:
+            return "Error: Pattern empty"
+        if self.total_duration is not None:
+            return f"{self.pattern[0].intensity * 100:.0f}%"
+        return ", ".join(str(vibration) for vibration in self.pattern)
+
+    @property
+    def duration_str(self) -> str:
+        if self.total_duration is not None:
+            return f"{self.total_duration:.1f} seconds"
+        if self.loop_count:
+            return f"{self.loop_count} loops"
+        return ""
+
     def serialize(self) -> str:
         response_dict = self._asdict()
         return json.dumps(response_dict)
 
     @classmethod
-    def deserialize(cls, json_str: str) -> 'Response':
+    def deserialize(cls, json_str: str) -> "Response":
         response_dict = json.loads(json_str)
         return cls(**response_dict)
 

@@ -184,7 +184,7 @@ class VibeManager:
             # that trigger is also removed.
             active_triggers.append(trigger if trigger_quantity == 1 else f"{trigger} (x{trigger_quantity})")
         if active_triggers:
-            logging.info(', '.join(active_triggers))
+            logging.info(", ".join(active_triggers))
 
     async def update(self, devices: Sequence[buttplug.Device], current_time: float) -> None:
         self.current_time = current_time

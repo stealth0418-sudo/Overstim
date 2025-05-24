@@ -76,13 +76,12 @@ class MainWindow(QMainWindow):
 
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
-        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Response"])
+        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration"])
         self.trigger_tree.itemDoubleClicked.connect(self.slot_edit_response)
         for hero, triggers in self.triggers.responses.items():
             item = QTreeWidgetItem([format_enum(hero)])
             for trigger, response in triggers.items():
-                child = QTreeWidgetItem([format_enum(trigger), str(response)])
-                child.setCheckState(1, Qt.Checked if response.enabled else Qt.Unchecked)
+                child = QTreeWidgetItem([format_enum(trigger)])
                 child.setData(0, Qt.UserRole + 0, hero)
                 child.setData(0, Qt.UserRole + 1, trigger)
                 item.addChild(child)
@@ -303,9 +302,11 @@ class MainWindow(QMainWindow):
         for index, hero in enumerate(self.triggers.responses.keys()):
             item = self.trigger_tree.topLevelItem(index)
             for index_, trigger in enumerate(self.triggers.responses[hero].keys()):
-                child = item.child(index_)
                 response = self.triggers.responses[hero][trigger]
-                child.setText(1, str(response))
+                child = item.child(index_)
+                child.setCheckState(1, Qt.Checked if response.enabled else Qt.Unchecked)
+                child.setText(1, response.vibe_str)
+                child.setText(2, response.duration_str)
 
     def slot_about_dialog(self) -> None:
         about_dialog = AboutDialog(self, self.version, self.path_assets)

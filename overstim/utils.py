@@ -29,6 +29,9 @@ class Vibration(NamedTuple):
     intensity: float
     duration: float
 
+    def __str__(self) -> str:
+        return f"{self.intensity * 100:.0f}% {self.duration:.1f}s"
+
 
 type Pattern = Sequence[Vibration]
 
@@ -137,4 +140,4 @@ class ConfigReader:
 
 
 def format_enum(enum_: enum.Enum) -> str:
-    return ' '.join(word.capitalize() for word in enum_.name.split('_'))
+    return " ".join(word.capitalize() for word in enum_.name.split("_"))
