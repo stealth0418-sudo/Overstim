@@ -31,7 +31,7 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
     QDialog, QMessageBox, QProgressBar, QTreeWidget, QTreeWidgetItem, QLineEdit, QSpinBox,
-    QDoubleSpinBox, QCheckBox)
+    QDoubleSpinBox, QCheckBox, QAbstractItemView)
 
 from .triggers import Response, Trigger
 from .controller import Controller
@@ -86,6 +86,7 @@ class MainWindow(QMainWindow):
                 child.setData(0, Qt.UserRole + 1, trigger)
                 item.addChild(child)
             self.trigger_tree.addTopLevelItem(item)
+        self.update_trigger_table()
 
         # Hero selection box
         hero_select_items = ["Auto-detect hero"]
@@ -220,6 +221,8 @@ class MainWindow(QMainWindow):
         # Get initial response
         hero = item.data(0, Qt.UserRole + 0)
         trigger = item.data(0, Qt.UserRole + 1)
+        if hero is None or trigger is None:
+            return
         response = self.triggers.responses[hero][trigger]
         # Open response edit dialog
         dialog = ResponseDialog(self, hero, trigger, response)
@@ -227,18 +230,30 @@ class MainWindow(QMainWindow):
         if dialog.exec() == QDialog.Accepted:
             updated_response = dialog.get_response()
             self.triggers.responses[hero][trigger] = updated_response
+            self.settings.setValue(f"{hero.name}/{trigger.name}", updated_response.serialize())
         # Update trigger table
         self.update_trigger_table()
 
     def slot_hero_select_combo(self, index: int) -> None:
+        # Get hero and auto-detect
+        if index <= 0:
+            hero_auto_detect = True
+            hero = Hero2.OTHER
+        else:
+            hero_auto_detect = False
+            hero = Hero2(index)
+        # Update player state
         if self.controller_thread is not None:
-            if index <= 0:
-                hero_auto_detect = True
-                hero = Hero2.OTHER
-            else:
-                hero_auto_detect = False
-                hero = Hero2(index)
             self.controller_thread.controller.player_state.switch_hero(hero_auto_detect, hero)
+        # Update trigger tree
+        for index, hero_ in enumerate(self.triggers.responses.keys()):
+            item = self.trigger_tree.topLevelItem(index)
+            if hero_ is hero:
+                self.trigger_tree.expandItem(item)
+                self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
+            else:
+                self.trigger_tree.collapseItem(item)
+        self.trigger_tree.resizeColumnToContents(0)
 
     def slot_control_start_button(self) -> None:
         if self.controller_thread is not None:
@@ -303,10 +318,11 @@ class MainWindow(QMainWindow):
             item = self.trigger_tree.topLevelItem(index)
             for index_, trigger in enumerate(self.triggers.responses[hero].keys()):
                 response = self.triggers.responses[hero][trigger]
+                conditional = trigger in self.triggers.TRIGGERS_CONDITIONAL
                 child = item.child(index_)
                 child.setCheckState(1, Qt.Checked if response.enabled else Qt.Unchecked)
                 child.setText(1, response.vibe_str)
-                child.setText(2, response.duration_str)
+                child.setText(2, "" if conditional else response.duration_str)
 
     def slot_about_dialog(self) -> None:
         about_dialog = AboutDialog(self, self.version, self.path_assets)
