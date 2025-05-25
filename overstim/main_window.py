@@ -18,6 +18,7 @@
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import collections
 import functools
 import logging
 import os
@@ -33,8 +34,7 @@ from pynput import keyboard
 
 from .controller import Controller
 from .heroes import Hero2
-from .triggers import Response, Trigger, ResponseType, Pattern
-from .triggers import TriggerConfig
+from .triggers import Trigger, TRIGGERS_CONDITIONAL, hero_triggers, Response, ResponseType, Pattern
 from .utils import ConfigReader, format_enum
 
 
@@ -55,24 +55,6 @@ class MainWindow(QMainWindow):
 
         self.settings = QSettings("OverStim", "OverStim")
 
-        # INITIALIZE TRIGGERS ##########################################################################################
-
-        responses = collections.defaultdict(dict)
-        for hero in Hero2:
-            for trigger in TriggerConfig.hero_triggers2(hero):
-                key = f"{hero.name}/{trigger.name}"
-                value = self.settings.value(key)
-                response = Response(pattern=[Vibration(intensity=0.1, duration=1.0)],
-                                    loop_count=1, total_duration=1.0)
-                if value is not None:
-                    logging.info(f"Setting load: {key}={value}")
-                    try:
-                        response = Response.deserialize(value)
-                    except Exception as e:
-                        logging.error("Failed to load setting.", exc_info=e)
-                responses[hero][trigger] = response
-        self.triggers = TriggerConfig(responses)
-
         # INITIALIZE USER INTERFACE ####################################################################################
 
         # Log window
@@ -85,7 +67,7 @@ class MainWindow(QMainWindow):
         for hero in Hero2:
             item = QTreeWidgetItem([format_enum(hero)])
             item.setData(0, Qt.UserRole + self.DATA_HERO, hero)
-            for trigger in TriggerConfig.hero_triggers2(hero):
+            for trigger in hero_triggers(hero):
                 response = self.get_settings_response(hero, trigger)
                 enabled = self.get_settings_enabled(hero, trigger)
                 child = QTreeWidgetItem([format_enum(trigger)])
@@ -106,7 +88,7 @@ class MainWindow(QMainWindow):
         hero_select_items.extend(format_enum(hero) for hero in Hero2)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.addItems(hero_select_items)
-        self.hero_select_combo.currentIndexChanged.connect(self.slot_hero_select_combo)
+        self.hero_select_combo.currentIndexChanged.connect(self.update_controller)
         self.hero_status_label = QLabel("Active hero:")
         self.hero_status = QLabel()
         hero_layout = QGridLayout()
@@ -267,14 +249,18 @@ class MainWindow(QMainWindow):
         self.settings.setValue(key, value)
 
     def slot_trigger_changed(self, item: QTreeWidgetItem, column: int) -> None:
+        # Save response in settings
         hero = item.data(0, Qt.UserRole + self.DATA_HERO)
         trigger = item.data(0, Qt.UserRole + self.DATA_TRIGGER)
         response = item.data(0, Qt.UserRole + self.DATA_RESPONSE)
         if hero is None or trigger is None or response is None:
             return
         self.set_settings_response(hero, trigger, response)
+        # Save enabled in settings
         enabled = item.checkState(1) != Qt.Unchecked
         self.set_settings_enabled(hero, trigger, enabled)
+        # Update controller
+        self.update_controller()
 
     def slot_trigger_double_click(self, item: QTreeWidgetItem, column: int) -> None:
         # Get initial response
@@ -284,7 +270,7 @@ class MainWindow(QMainWindow):
         if hero is None or trigger is None or response is None:
             return
         # Open response edit dialog
-        conditional = trigger in TriggerConfig.TRIGGERS_CONDITIONAL
+        conditional = trigger in TRIGGERS_CONDITIONAL
         dialog = ResponseDialog(self, hero, trigger, response, conditional)
         # Save updated response
         if dialog.exec() == QDialog.Accepted:
@@ -297,30 +283,11 @@ class MainWindow(QMainWindow):
         # Update trigger table
         self.update_trigger_table()
 
-    def slot_hero_select_combo(self, index: int) -> None:
-        # Get hero and auto-detect
-        if index <= 0:
-            hero_auto_detect = True
-            hero = Hero2.OTHER
-        else:
-            hero_auto_detect = False
-            hero = Hero2(index)
-        # Update player state
-        if self.controller_thread is not None:
-            self.controller_thread.controller.player_state.switch_hero(hero_auto_detect, hero)
-        # Update trigger tree
-        for index in range(self.trigger_tree.topLevelItemCount()):
-            item = self.trigger_tree.topLevelItem(index)
-            if item.data(0, Qt.UserRole + self.DATA_HERO) is hero:
-                self.trigger_tree.expandItem(item)
-                self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
-                break
-
     def slot_control_start_button(self) -> None:
         if self.controller_thread is not None:
             return
         try:
-            self.controller_thread = ControllerThread(self.config, self.triggers, self.path_assets)
+            self.controller_thread = ControllerThread(self.config, self.path_assets)
         except Exception as e:
             self.slot_crash_dialog("Failed to start the controller thread.", e)
             return
@@ -330,7 +297,7 @@ class MainWindow(QMainWindow):
         self.controller_thread.finished.connect(self.slot_controller_finished)
         self.controller_thread.start()
         # Apply current user settings
-        self.slot_hero_select_combo(self.hero_select_combo.currentIndex())
+        self.update_controller()
 
     def slot_controller_finished(self) -> None:
         if self.controller_thread is None:
@@ -347,6 +314,34 @@ class MainWindow(QMainWindow):
         self.control_stop_button.setEnabled(False)
         self.controller_thread.stop()
 
+    def update_controller(self) -> None:
+        if self.controller_thread is None:
+            return
+        # Get hero and auto-detect
+        index = self.hero_select_combo.currentIndex()
+        if index <= 0:
+            hero_auto_detect = True
+            hero = Hero2.OTHER
+        else:
+            hero_auto_detect = False
+            hero = Hero2(index)
+        # Get trigger config
+        responses = collections.defaultdict(dict)
+        for index in range(self.trigger_tree.topLevelItemCount()):
+            item = self.trigger_tree.topLevelItem(index)
+            hero_ = item.data(0, Qt.UserRole + self.DATA_HERO)
+            for index_ in range(item.childCount()):
+                child = item.child(index_)
+                if child.checkState(1) != Qt.Unchecked:
+                    trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
+                    response = child.data(0, Qt.UserRole + self.DATA_RESPONSE)
+                    responses[hero_][trigger] = response
+        # Update controller
+        self.controller_thread.controller.update_user_settings(
+            hero_auto_detect=hero_auto_detect,
+            hero=hero,
+            responses=responses)
+
     def slot_new_log_entry(self, log_record: logging.LogRecord) -> None:
         log_entry = log_record.getMessage()
         self.log_text.append(log_entry)
@@ -354,8 +349,12 @@ class MainWindow(QMainWindow):
 
     def update_ui(self) -> None:
         # Update user interface
+        new_hero = None
         if self.controller_thread is not None:
-            hero_status = format_enum(self.controller_thread.controller.player_state.hero.name)
+            hero = self.controller_thread.controller.player_state.hero.name
+            hero_status = format_enum(hero)
+            if hero_status != self.hero_status.text():
+                new_hero = hero
             devices_connected = str(self.controller_thread.controller.state_device_count)
             current_intensity = (
                 f"{self.controller_thread.controller.vibe_manager.current_intensity * 100:.0f}% current, "
@@ -370,6 +369,14 @@ class MainWindow(QMainWindow):
         self.status_current_intensity.setText(current_intensity)
         self.status_program.setText(program_status)
         self.vibe_intensity.setValue(round(vibe_intensity_value * 1000))
+        # Update trigger tree
+        if new_hero is not None:
+            for index in range(self.trigger_tree.topLevelItemCount()):
+                item = self.trigger_tree.topLevelItem(index)
+                if item.data(0, Qt.UserRole + self.DATA_HERO) is new_hero:
+                    self.trigger_tree.expandItem(item)
+                    self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
+                    break
         # Check for close request
         if self.stop_request:
             self.close()
@@ -382,7 +389,7 @@ class MainWindow(QMainWindow):
                 child = item.child(index_)
                 trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
                 response = child.data(0, Qt.UserRole + self.DATA_RESPONSE)
-                conditional = trigger in self.triggers.TRIGGERS_CONDITIONAL
+                conditional = trigger in TRIGGERS_CONDITIONAL
                 child.setText(1, response.vibe_str)
                 child.setText(2, "" if conditional else response.duration_str)
         self.trigger_tree.blockSignals(False)
@@ -414,9 +421,9 @@ class MainWindow(QMainWindow):
 class ControllerThread(QThread):
     signal_crash = Signal(str, BaseException)
 
-    def __init__(self, config: ConfigReader, triggers: TriggerConfig, path_assets: str) -> None:
+    def __init__(self, config: ConfigReader, path_assets: str) -> None:
         super().__init__()
-        self.controller = Controller(config, triggers, path_assets)
+        self.controller = Controller(config, path_assets)
 
     def stop(self) -> None:
         logging.info("Waiting for OverStim to stop ...")

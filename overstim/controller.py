@@ -20,20 +20,23 @@
 import asyncio
 import logging
 import time
+from collections.abc import Mapping
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .heroes import Hero2
-from .triggers import TriggerConfig, Trigger
+from .triggers import Trigger, Response, TRIGGERS_CONDITIONAL
 from .player_state import PlayerState
 from .utils import ConfigReader
 from .vibe import VibeManager
 
 
 class Controller:
-    def __init__(self, config: ConfigReader, triggers: TriggerConfig, asset_path: str) -> None:
+    def __init__(self, config: ConfigReader, asset_path: str) -> None:
         self.config = config
-        self.triggers = triggers
+
+        # Input attributes
+        self.responses: Mapping[Hero2, Mapping[Trigger, Response]] = {}
         self.stop_request = False
 
         # Prepare resources
@@ -112,21 +115,19 @@ class Controller:
                 last_refresh = current_time
                 self.player_state.refresh()
 
-                vibe_exists_for_being_hacked = self.vibe_manager.vibe_exists_for_trigger(Trigger.HACKED_BY_SOMBRA)
-                if self.config.HACKED_EVENT != 0:
-                    if self.player_state.hacked and not vibe_exists_for_being_hacked:
-                        if self.config.HACKED_EVENT == 1:
-                            self.vibe_manager.clear_vibes()
-                            self.vibe_manager.add_permanent_vibe(0, Trigger.HACKED_BY_SOMBRA)
-                        elif self.config.HACKED_EVENT == 2:
-                            self.vibe_manager.clear_vibes()
-                            self.vibe_manager.add_permanent_pattern(self.config.HACKED_PATTERN,
-                                                                    Trigger.HACKED_BY_SOMBRA)
-                    elif not self.player_state.hacked and vibe_exists_for_being_hacked:
-                        self.vibe_manager.remove_vibe_by_trigger(Trigger.HACKED_BY_SOMBRA)
+                # Add Vibe for Sombra Hack
+                responses = self.responses[self.player_state.hero.name]
+                trigger = Trigger.HACKED_BY_SOMBRA
+                if trigger in responses:
+                    response = responses[trigger]
+                    if self.player_state.hacked and not self.vibe_manager.vibe_exists_for_trigger(trigger):
+                        self.vibe_manager.clear_vibes()
+                        self.vibe_manager.add_vibe(trigger, response)
 
-                if not vibe_exists_for_being_hacked:
-                    for trigger, conditional, response in self.triggers.hero_triggers(self.player_state.hero.name):
+                # Add other Vibes if not hacked
+                if not self.vibe_manager.vibe_exists_for_trigger(trigger):
+                    for trigger, response in responses.items():
+                        conditional = trigger in TRIGGERS_CONDITIONAL
 
                         if trigger is Trigger.ELIMINATION:
                             new_elims = self.player_state.new_notifs.get("elimination", 0)
@@ -220,3 +221,12 @@ class Controller:
         if current_device_count != last_device_count:
             self.state_device_count = current_device_count
         return current_device_count
+
+    def update_user_settings(
+            self,
+            hero_auto_detect: bool,
+            hero: Hero2,
+            responses: Mapping[Hero2, Mapping[Trigger, Response]],
+    ) -> None:
+        self.player_state.switch_hero(hero_auto_detect, hero)
+        self.responses = responses

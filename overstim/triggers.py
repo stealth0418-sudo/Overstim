@@ -19,7 +19,7 @@
 
 import enum
 import json
-from collections.abc import Iterator, MutableMapping
+from collections.abc import Iterator
 from typing import NamedTuple
 
 from .heroes import Hero2
@@ -42,6 +42,57 @@ class Trigger(enum.Enum):
     SPEED_SONG = 14
     HARMONY_ORB = 15
     DISCORD_ORB = 16
+
+
+TRIGGERS_GENERIC: list[Trigger] = [
+    Trigger.ELIMINATION,
+    Trigger.ASSIST,
+    Trigger.SAVE,
+    Trigger.HACKED_BY_SOMBRA,
+    Trigger.BEAMED_BY_MERCY,
+    Trigger.ORBED_BY_ZENYATTA,
+]
+
+
+TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
+    Hero2.MERCY: [
+        Trigger.RESURRECT,
+        Trigger.HEAL_BEAM,
+        Trigger.DAMAGE_BEAM,
+    ],
+    Hero2.JUNO: [
+        Trigger.GLIDE_BOOST,
+        Trigger.PULSAR_TORPEDOES_LOCK,
+        Trigger.PULSAR_TORPEDOES_FIRE,
+    ],
+    Hero2.LUCIO: [
+        Trigger.HEALING_SONG,
+        Trigger.SPEED_SONG,
+    ],
+    Hero2.ZENYATTA: [
+        Trigger.HARMONY_ORB,
+        Trigger.DISCORD_ORB,
+    ],
+}
+
+
+TRIGGERS_CONDITIONAL = {
+    Trigger.BEAMED_BY_MERCY,
+    Trigger.ORBED_BY_ZENYATTA,
+    Trigger.HEAL_BEAM,
+    Trigger.DAMAGE_BEAM,
+    Trigger.PULSAR_TORPEDOES_LOCK,
+    Trigger.PULSAR_TORPEDOES_FIRE,
+    Trigger.HEALING_SONG,
+    Trigger.SPEED_SONG,
+    Trigger.HARMONY_ORB,
+    Trigger.DISCORD_ORB,
+}
+
+
+def hero_triggers(hero: Hero2) -> Iterator[Trigger]:
+    yield from TRIGGERS_SPECIFIC.get(hero, [])
+    yield from TRIGGERS_GENERIC
 
 
 class ResponseType(enum.Enum):
@@ -119,61 +170,3 @@ class Response(NamedTuple):
         if self.type is ResponseType.PATTERN:
             return f"{self.pattern_loop} loops"
         return ""
-
-
-class TriggerConfig:
-    TRIGGERS_GENERIC: list[Trigger] = [
-        Trigger.ELIMINATION,
-        Trigger.ASSIST,
-        Trigger.SAVE,
-        Trigger.HACKED_BY_SOMBRA,
-        Trigger.BEAMED_BY_MERCY,
-        Trigger.ORBED_BY_ZENYATTA,
-    ]
-    TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
-        Hero2.MERCY: [
-            Trigger.RESURRECT,
-            Trigger.HEAL_BEAM,
-            Trigger.DAMAGE_BEAM,
-        ],
-        Hero2.JUNO: [
-            Trigger.GLIDE_BOOST,
-            Trigger.PULSAR_TORPEDOES_LOCK,
-            Trigger.PULSAR_TORPEDOES_FIRE,
-        ],
-        Hero2.LUCIO: [
-            Trigger.HEALING_SONG,
-            Trigger.SPEED_SONG,
-        ],
-        Hero2.ZENYATTA: [
-            Trigger.HARMONY_ORB,
-            Trigger.DISCORD_ORB,
-        ],
-    }
-    TRIGGERS_CONDITIONAL = {
-        Trigger.HACKED_BY_SOMBRA,
-        Trigger.BEAMED_BY_MERCY,
-        Trigger.ORBED_BY_ZENYATTA,
-        Trigger.HEAL_BEAM,
-        Trigger.DAMAGE_BEAM,
-        Trigger.PULSAR_TORPEDOES_LOCK,
-        Trigger.PULSAR_TORPEDOES_FIRE,
-        Trigger.HEALING_SONG,
-        Trigger.SPEED_SONG,
-        Trigger.HARMONY_ORB,
-        Trigger.DISCORD_ORB,
-    }
-
-    def __init__(self, responses: MutableMapping[Hero2, MutableMapping[Trigger, Response]]) -> None:
-        self.responses = responses
-
-    @classmethod
-    def hero_triggers2(cls, hero: Hero2) -> Iterator[Trigger]:
-        yield from cls.TRIGGERS_SPECIFIC.get(hero, [])
-        yield from cls.TRIGGERS_GENERIC
-
-    def hero_triggers(self, hero: Hero2) -> Iterator[tuple[Trigger, bool, Response]]:
-        for trigger, response in self.responses[hero].items():
-            if response.enabled:
-                conditional = trigger in self.TRIGGERS_CONDITIONAL
-                yield trigger, conditional, response
