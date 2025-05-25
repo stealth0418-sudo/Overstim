@@ -459,12 +459,13 @@ class ResponseDialog(QDialog):
         self.constant_duration_spin.setSingleStep(1.0)
         self.constant_duration_spin.setSuffix("s")
         self.constant_duration_spin.setValue(response.constant_duration)
-        self.pattern_label = QLabel("Pattern:")
+        self.pattern_label = QLabel("Pattern:\n"
+                                    "List of intensity and duration pairs.\n"
+                                    "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
+                                    "Equivalent: 20 2.5, 65 1, 5 4")
         self.pattern_edit = QLineEdit(str(response.pattern))
-        self.pattern_edit.setToolTip("List of intensity and duration pairs that are repeated in a loop.\n"
-                                     "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
-                                     "Equivalent: 20 2.5, 65 1, 5 4")
-        self.pattern_loop_label = QLabel("Loop count:")
+        self.pattern_loop_label = QLabel("Loop count:\n"
+                                         "How often the pattern is repeated.")
         self.pattern_loop_spin = QSpinBox()
         self.pattern_loop_spin.setRange(1, 1000)
         self.pattern_loop_spin.setValue(response.pattern_loop)
