@@ -42,7 +42,7 @@ class Vibe:
         self.creation_time = current_time
 
         if response.type is ResponseType.CONSTANT:
-            self.expiry = current_time + response.constant_duration
+            self.expiry = current_time + response.duration
         elif response.type is ResponseType.PATTERN:
             self.expiry = current_time + ((self.built_pattern[-1].expiry - current_time) * response.pattern_loop)
         else:

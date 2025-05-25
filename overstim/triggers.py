@@ -23,6 +23,7 @@ from collections.abc import Iterator
 from typing import NamedTuple
 
 from .heroes import Hero2
+from .utils import format_enum
 
 
 class Trigger(enum.Enum):
@@ -98,6 +99,7 @@ def hero_triggers(hero: Hero2) -> Iterator[Trigger]:
 class ResponseType(enum.Enum):
     CONSTANT = 1
     PATTERN = 2
+    SILENCE = 3
 
 
 class Vibration(NamedTuple):
@@ -142,7 +144,7 @@ class Pattern(list[Vibration]):
 class Response(NamedTuple):
     type: ResponseType
     constant: float
-    constant_duration: float
+    duration: float
     pattern: Pattern
     pattern_loop: int
 
@@ -161,7 +163,7 @@ class Response(NamedTuple):
         assert pattern, "Pattern is empty"
         return cls(type=ResponseType[response_dict["type"]],
                    constant=response_dict["constant"],
-                   constant_duration=response_dict["constant_duration"],
+                   duration=response_dict["duration"],
                    pattern=pattern,
                    pattern_loop=response_dict["pattern_loop"])
 
@@ -171,12 +173,14 @@ class Response(NamedTuple):
             return f"{self.constant * 100:.0f}%"
         if self.type is ResponseType.PATTERN:
             return self.pattern.short_str
+        if self.type is ResponseType.SILENCE:
+            return format_enum(self.type)
         return ""
 
     @property
     def duration_str(self) -> str:
-        if self.type is ResponseType.CONSTANT:
-            return f"{self.constant_duration:.1f} secs"
+        if self.type in [ResponseType.CONSTANT, ResponseType.SILENCE]:
+            return f"{self.duration:.1f} secs"
         if self.type is ResponseType.PATTERN:
             return f"{self.pattern_loop} loops"
         return ""

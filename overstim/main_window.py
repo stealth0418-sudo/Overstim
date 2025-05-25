@@ -195,7 +195,7 @@ class MainWindow(QMainWindow):
 
     def get_settings_response(self, hero: Hero2, trigger: Trigger) -> Response:
         key = f"{hero.name}/{trigger.name}/response"
-        response = Response(type=ResponseType.CONSTANT, constant=0.1, constant_duration=1.0,
+        response = Response(type=ResponseType.CONSTANT, constant=0.1, duration=1.0,
                             pattern=Pattern([Vibration(intensity=0.1, duration=1.0)]), pattern_loop=1)
         try:
             value = self.settings.value(key, type=str)
@@ -452,13 +452,13 @@ class ResponseDialog(QDialog):
         self.constant_spin.setSingleStep(5)
         self.constant_spin.setSuffix("%")
         self.constant_spin.setValue(int(response.constant * 100))
-        self.constant_duration_label = QLabel("Duration:")
-        self.constant_duration_spin = QDoubleSpinBox()
-        self.constant_duration_spin.setRange(0.0, 60.0)
-        self.constant_duration_spin.setDecimals(1)
-        self.constant_duration_spin.setSingleStep(1.0)
-        self.constant_duration_spin.setSuffix("s")
-        self.constant_duration_spin.setValue(response.constant_duration)
+        self.duration_label = QLabel("Duration:")
+        self.duration_spin = QDoubleSpinBox()
+        self.duration_spin.setRange(0.0, 60.0)
+        self.duration_spin.setDecimals(1)
+        self.duration_spin.setSingleStep(1.0)
+        self.duration_spin.setSuffix("s")
+        self.duration_spin.setValue(response.duration)
         self.pattern_label = QLabel("Pattern:\n"
                                     "List of intensity and duration pairs.\n"
                                     "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
@@ -476,8 +476,8 @@ class ResponseDialog(QDialog):
         layout.addWidget(self.type_combo)
         layout.addWidget(self.constant_label)
         layout.addWidget(self.constant_spin)
-        layout.addWidget(self.constant_duration_label)
-        layout.addWidget(self.constant_duration_spin)
+        layout.addWidget(self.duration_label)
+        layout.addWidget(self.duration_spin)
         layout.addWidget(self.pattern_label)
         layout.addWidget(self.pattern_edit)
         layout.addWidget(self.pattern_loop_label)
@@ -504,8 +504,10 @@ class ResponseDialog(QDialog):
         response_type = ResponseType(type_index + 1)
         self.constant_label.setVisible(response_type is ResponseType.CONSTANT)
         self.constant_spin.setVisible(response_type is ResponseType.CONSTANT)
-        self.constant_duration_label.setVisible(response_type is ResponseType.CONSTANT and not self.conditional)
-        self.constant_duration_spin.setVisible(response_type is ResponseType.CONSTANT and not self.conditional)
+        self.duration_label.setVisible(response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and
+                                       not self.conditional)
+        self.duration_spin.setVisible(response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and
+                                      not self.conditional)
         self.pattern_label.setVisible(response_type is ResponseType.PATTERN)
         self.pattern_edit.setVisible(response_type is ResponseType.PATTERN)
         self.pattern_loop_label.setVisible(response_type is ResponseType.PATTERN and not self.conditional)
@@ -517,7 +519,7 @@ class ResponseDialog(QDialog):
         return Response(
             type=ResponseType(self.type_combo.currentIndex() + 1),
             constant=float(self.constant_spin.value()) / 100.0,
-            constant_duration=self.constant_duration_spin.value(),
+            duration=self.duration_spin.value(),
             pattern=Pattern.from_str(self.pattern_edit.text()),
             pattern_loop=self.pattern_loop_spin.value())
 
