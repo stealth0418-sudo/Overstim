@@ -22,7 +22,6 @@ import json
 from collections.abc import Iterator, MutableMapping
 from typing import NamedTuple
 
-from .utils import Pattern, Vibration
 from .heroes import Hero2
 
 
@@ -45,40 +44,81 @@ class Trigger(enum.Enum):
     DISCORD_ORB = 16
 
 
+class ResponseType(enum.Enum):
+    CONSTANT = 1
+    PATTERN = 2
+
+
+class Vibration(NamedTuple):
+    intensity: float
+    duration: float
+
+    def __str__(self) -> str:
+        return f"{self.intensity * 100:.0f}% {self.duration:.1f}s"
+
+    @classmethod
+    def from_str(cls, value: str) -> "Vibration":
+        parts = value.split(" ")
+        parts = [part.strip().strip("%s") for part in parts]
+        parts = [part for part in parts if part]
+        return cls(intensity=float(parts[0]) / 100.0,
+                   duration=float(parts[1]))
+
+
+class Pattern(list[Vibration]):
+    def __str__(self) -> str:
+        return ', '.join(str(vibration) for vibration in self)
+
+    @classmethod
+    def from_str(cls, value: str) -> "Pattern":
+        pattern = cls()
+        for part in value.split(","):
+            part = part.strip()
+            if part:
+                pattern.append(Vibration.from_str(part))
+        assert pattern, "Pattern is empty"
+        return pattern
+
+
 class Response(NamedTuple):
+    type: ResponseType
+    constant: float
+    constant_duration: float
     pattern: Pattern
-    loop_count: int | None = None
-    total_duration: float | None = None
+    pattern_loop: int
 
-    @property
-    def vibe_str(self) -> str:
-        if not self.pattern:
-            return "Error: Pattern empty"
-        if self.total_duration is not None:
-            return f"{self.pattern[0].intensity * 100:.0f}%"
-        return ", ".join(str(vibration) for vibration in self.pattern)
-
-    @property
-    def duration_str(self) -> str:
-        if self.total_duration is not None:
-            return f"{self.total_duration:.1f} seconds"
-        if self.loop_count:
-            return f"{self.loop_count} loops"
-        return ""
-
-    def serialize(self) -> str:
+    def __str__(self) -> str:
         response_dict = self._asdict()
+        response_dict["type"] = self.type.name
         response_dict["pattern"] = [vibration._asdict() for vibration in self.pattern]
         return json.dumps(response_dict)
 
     @classmethod
-    def deserialize(cls, json_str: str) -> "Response":
-        response_dict = json.loads(json_str)
-        return cls(pattern=[Vibration(intensity=vibration_dict["intensity"],
-                                      duration=vibration_dict["duration"])
-                            for vibration_dict in response_dict["pattern"]],
-                   loop_count=response_dict["loop_count"],
-                   total_duration=response_dict["total_duration"])
+    def from_str(cls, value: str) -> "Response":
+        response_dict = json.loads(value)
+        return cls(type=ResponseType[response_dict["type"]],
+                   constant=response_dict["constant"],
+                   constant_duration=response_dict["constant_duration"],
+                   pattern=Pattern(Vibration(intensity=vibration_dict["intensity"],
+                                             duration=vibration_dict["duration"])
+                                   for vibration_dict in response_dict["pattern"]),
+                   pattern_loop=response_dict["pattern_loop"])
+
+    @property
+    def vibe_str(self) -> str:
+        if self.type is ResponseType.CONSTANT:
+            return f"{self.constant * 100:.0f}%"
+        if self.type is ResponseType.PATTERN:
+            return str(self.pattern)
+        return ""
+
+    @property
+    def duration_str(self) -> str:
+        if self.type is ResponseType.CONSTANT:
+            return f"{self.constant_duration:.1f} seconds"
+        if self.type is ResponseType.PATTERN:
+            return f"{self.pattern_loop} loops"
+        return ""
 
 
 class TriggerConfig:

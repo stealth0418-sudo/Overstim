@@ -21,19 +21,6 @@ import configparser
 import enum
 import json
 import logging
-from collections.abc import Sequence
-from typing import NamedTuple
-
-
-class Vibration(NamedTuple):
-    intensity: float
-    duration: float
-
-    def __str__(self) -> str:
-        return f"{self.intensity * 100:.0f}% {self.duration:.1f}s"
-
-
-type Pattern = Sequence[Vibration]
 
 
 def clamp_value(value: float, max_value: float, min_value: float = 0, value_name: str = "value") -> float:
@@ -67,56 +54,6 @@ class ConfigReader:
         # Common settings
         self.MAX_VIBE_INTENSITY = clamp_value(
             config.getfloat("MAX_VIBE_INTENSITY"), 1, value_name="MAX_VIBE_INTENSITY")
-
-        # All-hero settings
-        self.VIBE_FOR_ELIM = config.getboolean("VIBE_FOR_ELIM")
-        self.ELIM_VIBE_INTENSITY = config.getfloat("ELIM_VIBE_INTENSITY")
-        self.ELIM_VIBE_DURATION = config.getfloat("ELIM_VIBE_DURATION")
-        self.VIBE_FOR_ASSIST = config.getboolean("VIBE_FOR_ASSIST")
-        self.ASSIST_VIBE_INTENSITY = config.getfloat("ASSIST_VIBE_INTENSITY")
-        self.ASSIST_VIBE_DURATION = config.getfloat("ASSIST_VIBE_DURATION")
-        self.VIBE_FOR_SAVE = config.getboolean("VIBE_FOR_SAVE")
-        self.SAVE_VIBE_INTENSITY = config.getfloat("SAVE_VIBE_INTENSITY")
-        self.SAVE_VIBE_DURATION = config.getfloat("SAVE_VIBE_DURATION")
-        self.HACKED_EVENT = config.getint("HACKED_EVENT")
-        self.HACKED_PATTERN = [Vibration(intensity, duration) for intensity, duration in
-                               json.loads(config.get("HACKED_PATTERN"))]
-        self.VIBE_FOR_BEING_BEAMED = config.getboolean("VIBE_FOR_BEING_BEAMED")
-        self.BEING_BEAMED_VIBE_INTENSITY = config.getfloat("BEING_BEAMED_VIBE_INTENSITY")
-        self.VIBE_FOR_BEING_ORBED = config.getboolean("VIBE_FOR_BEING_ORBED")
-        self.BEING_ORBED_VIBE_INTENSITY = config.getfloat("BEING_ORBED_VIBE_INTENSITY")
-
-        # Juno settings
-        self.JUNO_VIBE_FOR_GLIDE_BOOST = config.getboolean("JUNO_VIBE_FOR_GLIDE_BOOST")
-        self.JUNO_GLIDE_BOOST_PATTERN = [Vibration(intensity, duration) for intensity, duration in
-                                         json.loads(config.get("JUNO_GLIDE_BOOST_PATTERN"))]
-        self.JUNO_VIBE_FOR_PULSAR_TORPEDOES = config.getboolean("JUNO_VIBE_FOR_PULSAR_TORPEDOES")
-        self.JUNO_PULSAR_TORPEDOES_PATTERN = [Vibration(intensity, duration) for intensity, duration in
-                                              json.loads(config.get("JUNO_PULSAR_TORPEDOES_PATTERN"))]
-        self.JUNO_PULSAR_TORPEDOES_FIRING_INTENSITY = config.getfloat("JUNO_PULSAR_TORPEDOES_FIRING_INTENSITY")
-
-        # Lucio settings
-        self.LUCIO_VIBE_FOR_HEALING_SONG = config.getboolean("LUCIO_VIBE_FOR_HEALING_SONG")
-        self.LUCIO_HEALING_SONG_PATTERN = [Vibration(intensity, duration) for intensity, duration in
-                                           json.loads(config.get("LUCIO_HEALING_SONG_PATTERN"))]
-        self.LUCIO_VIBE_FOR_SPEED_SONG = config.getboolean("LUCIO_VIBE_FOR_SPEED_SONG")
-        self.LUCIO_SPEED_SONG_PATTERN = [Vibration(intensity, duration) for intensity, duration in
-                                         json.loads(config.get("LUCIO_SPEED_SONG_PATTERN"))]
-
-        # Mercy settings
-        self.MERCY_VIBE_FOR_RESURRECT = config.getboolean("MERCY_VIBE_FOR_RESURRECT")
-        self.MERCY_RESURRECT_VIBE_INTENSITY = config.getfloat("MERCY_RESURRECT_VIBE_INTENSITY")
-        self.MERCY_RESURRECT_VIBE_DURATION = config.getfloat("MERCY_RESURRECT_VIBE_DURATION")
-        self.MERCY_VIBE_FOR_HEAL_BEAM = config.getboolean("MERCY_VIBE_FOR_HEAL_BEAM")
-        self.MERCY_HEAL_BEAM_VIBE_INTENSITY = config.getfloat("MERCY_HEAL_BEAM_VIBE_INTENSITY")
-        self.MERCY_VIBE_FOR_DAMAGE_BEAM = config.getboolean("MERCY_VIBE_FOR_DAMAGE_BEAM")
-        self.MERCY_DAMAGE_BEAM_VIBE_INTENSITY = config.getfloat("MERCY_DAMAGE_BEAM_VIBE_INTENSITY")
-
-        # Zenyatta settings
-        self.ZEN_VIBE_FOR_HARMONY_ORB = config.getboolean("ZEN_VIBE_FOR_HARMONY_ORB")
-        self.ZEN_HARMONY_ORB_VIBE_INTENSITY = config.getfloat("ZEN_HARMONY_ORB_VIBE_INTENSITY")
-        self.ZEN_VIBE_FOR_DISCORD_ORB = config.getboolean("ZEN_VIBE_FOR_DISCORD_ORB")
-        self.ZEN_DISCORD_ORB_VIBE_INTENSITY = config.getfloat("ZEN_DISCORD_ORB_VIBE_INTENSITY")
 
         # Debug options
         self.EMERGENCY_STOP_KEY_COMBO = config.get("EMERGENCY_STOP_KEY_COMBO")

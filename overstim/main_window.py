@@ -18,25 +18,24 @@
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import collections
 import functools
 import logging
 import os
 import queue
 
-from pynput import keyboard
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
     QDialog, QMessageBox, QProgressBar, QTreeWidget, QTreeWidgetItem, QLineEdit, QSpinBox,
     QDoubleSpinBox, QAbstractItemView)
+from pynput import keyboard
 
-from .triggers import Response, Trigger
 from .controller import Controller
 from .heroes import Hero2
+from .triggers import Response, Trigger, ResponseType, Pattern
 from .triggers import TriggerConfig
-from .utils import ConfigReader, format_enum, Vibration
+from .utils import ConfigReader, format_enum
 
 
 class MainWindow(QMainWindow):
@@ -233,13 +232,13 @@ class MainWindow(QMainWindow):
 
     def get_settings_response(self, hero: Hero2, trigger: Trigger) -> Response:
         key = f"{hero.name}/{trigger.name}/response"
-        response = Response(pattern=[Vibration(intensity=0.1, duration=1.0)],
-                            loop_count=1, total_duration=1.0)
+        response = Response(type=ResponseType.CONSTANT, constant=0.1, constant_duration=1.0,
+                            pattern=Pattern(), pattern_loop=1)
         try:
             value = self.settings.value(key, type=str)
             if value:
                 logging.info(f"Setting load: {key}={value}")
-                response = Response.deserialize(value)
+                response = Response.from_str(value)
         except Exception as e:
             logging.error("Failed to load setting; using default.", exc_info=e)
         return response
@@ -257,7 +256,7 @@ class MainWindow(QMainWindow):
 
     def set_settings_response(self, hero: Hero2, trigger: Trigger, response: Response) -> None:
         key = f"{hero.name}/{trigger.name}/response"
-        value = response.serialize()
+        value = str(response)
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
@@ -285,11 +284,16 @@ class MainWindow(QMainWindow):
         if hero is None or trigger is None or response is None:
             return
         # Open response edit dialog
-        dialog = ResponseDialog(self, hero, trigger, response)
+        conditional = trigger in TriggerConfig.TRIGGERS_CONDITIONAL
+        dialog = ResponseDialog(self, hero, trigger, response, conditional)
         # Save updated response
         if dialog.exec() == QDialog.Accepted:
-            updated_response = dialog.get_response()
-            item.setData(0, Qt.UserRole + self.DATA_RESPONSE, updated_response)
+            try:
+                updated_response = dialog.get_response()
+            except Exception as e:
+                self.slot_crash_dialog("Invalid input.", e)
+            else:
+                item.setData(0, Qt.UserRole + self.DATA_RESPONSE, updated_response)
         # Update trigger table
         self.update_trigger_table()
 
@@ -451,50 +455,90 @@ class LogThread(QThread):
 
 
 class ResponseDialog(QDialog):
-    def __init__(self, parent: QWidget, hero: Hero2, trigger: Trigger, response: Response) -> None:
+    def __init__(self, parent: QWidget, hero: Hero2, trigger: Trigger, response: Response, conditional: bool) -> None:
         super().__init__(parent)
+        self.conditional = conditional
         self.setWindowTitle(f"{format_enum(hero)} / {format_enum(trigger)}")
 
         # Create widgets
+        self.type_label = QLabel("Type:")
+        self.type_combo = QComboBox()
+        self.type_combo.addItems([format_enum(response_type) for response_type in ResponseType])
+        self.type_combo.setCurrentIndex(response.type.value - 1)
+        self.type_combo.currentIndexChanged.connect(self.hide_ui)
+        self.constant_label = QLabel("Intensity:")
+        self.constant_spin = QSpinBox()
+        self.constant_spin.setRange(0, 100)
+        self.constant_spin.setSingleStep(5)
+        self.constant_spin.setSuffix("%")
+        self.constant_spin.setValue(int(response.constant * 100))
+        self.constant_duration_label = QLabel("Duration:")
+        self.constant_duration_spin = QDoubleSpinBox()
+        self.constant_duration_spin.setRange(0.0, 60.0)
+        self.constant_duration_spin.setDecimals(1)
+        self.constant_duration_spin.setSingleStep(1.0)
+        self.constant_duration_spin.setSuffix("s")
+        self.constant_duration_spin.setValue(response.constant_duration)
+        self.pattern_label = QLabel("Pattern:")
         self.pattern_edit = QLineEdit(str(response.pattern))
-        self.loop_count_spin = QSpinBox()
-        self.loop_count_spin.setRange(1, 1000)
-        self.loop_count_spin.setValue(response.loop_count if response.loop_count is not None else 0)
-        self.total_duration_spin = QDoubleSpinBox()
-        self.total_duration_spin.setRange(0.0, 60.0)
-        self.total_duration_spin.setValue(response.total_duration if response.total_duration is not None else 0.0)
+        self.pattern_edit.setToolTip("List of intensity and duration pairs that are repeated in a loop.\n"
+                                     "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
+                                     "Equivalent: 20 2.5, 65 1, 5 4")
+        self.pattern_loop_label = QLabel("Loop count:")
+        self.pattern_loop_spin = QSpinBox()
+        self.pattern_loop_spin.setRange(1, 1000)
+        self.pattern_loop_spin.setValue(response.pattern_loop)
 
         # Layout
         layout = QVBoxLayout()
-        layout.addWidget(QLabel("Pattern:"))
+        layout.addWidget(self.type_label)
+        layout.addWidget(self.type_combo)
+        layout.addWidget(self.constant_label)
+        layout.addWidget(self.constant_spin)
+        layout.addWidget(self.constant_duration_label)
+        layout.addWidget(self.constant_duration_spin)
+        layout.addWidget(self.pattern_label)
         layout.addWidget(self.pattern_edit)
-        layout.addWidget(QLabel("Loop Count:"))
-        layout.addWidget(self.loop_count_spin)
-        layout.addWidget(QLabel("Total Duration:"))
-        layout.addWidget(self.total_duration_spin)
+        layout.addWidget(self.pattern_loop_label)
+        layout.addWidget(self.pattern_loop_spin)
 
         # Buttons
-        button_layout = QHBoxLayout()
         ok_button = QPushButton("OK")
         cancel_button = QPushButton("Cancel")
+        button_layout = QHBoxLayout()
+        button_layout.addStretch()
         button_layout.addWidget(ok_button)
         button_layout.addWidget(cancel_button)
-
         layout.addLayout(button_layout)
         self.setLayout(layout)
+
+        # Initiate UI hiding state
+        self.hide_ui(self.type_combo.currentIndex())
 
         # Connect signals
         ok_button.clicked.connect(self.accept)
         cancel_button.clicked.connect(self.reject)
 
-    def get_response(self) -> Response:
-        # Retrieve values from widgets
-        pattern = self.pattern_edit.text()
-        loop_count = self.loop_count_spin.value() if self.loop_count_spin.value() > 0 else None
-        total_duration = self.total_duration_spin.value() if self.total_duration_spin.value() > 0 else None
+    def hide_ui(self, type_index: int) -> None:
+        response_type = ResponseType(type_index + 1)
+        self.constant_label.setVisible(response_type is ResponseType.CONSTANT)
+        self.constant_spin.setVisible(response_type is ResponseType.CONSTANT)
+        self.constant_duration_label.setVisible(response_type is ResponseType.CONSTANT and not self.conditional)
+        self.constant_duration_spin.setVisible(response_type is ResponseType.CONSTANT and not self.conditional)
+        self.pattern_label.setVisible(response_type is ResponseType.PATTERN)
+        self.pattern_edit.setVisible(response_type is ResponseType.PATTERN)
+        self.pattern_loop_label.setVisible(response_type is ResponseType.PATTERN and not self.conditional)
+        self.pattern_loop_spin.setVisible(response_type is ResponseType.PATTERN and not self.conditional)
+        self.adjustSize()
+        self.adjustPosition(self.parentWidget())
 
-        # Return a new Response instance with the updated values
-        return Response(pattern=[], loop_count=loop_count, total_duration=total_duration)
+    def get_response(self) -> Response:
+        return Response(
+            type=ResponseType(self.type_combo.currentIndex() + 1),
+            constant=float(self.constant_spin.value()) / 100.0,
+            constant_duration=self.constant_duration_spin.value(),
+            pattern=Pattern.from_str(self.pattern_edit.text()),
+            pattern_loop=self.pattern_loop_spin.value())
 
 
 class AboutDialog(QDialog):

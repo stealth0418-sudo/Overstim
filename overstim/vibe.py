@@ -25,7 +25,7 @@ from typing import NamedTuple
 import buttplug
 
 from .triggers import Response, Trigger
-from .utils import clamp_value, round_value_to_nearest_step, ConfigReader, Pattern
+from .utils import clamp_value, round_value_to_nearest_step, ConfigReader
 
 
 class BuiltVibration(NamedTuple):
@@ -66,12 +66,6 @@ class Vibe:
                 # TODO: avoid rebuilding the pattern so often, it's inefficient
                 self.built_pattern = self._build_pattern(current_time)
         return self.built_pattern[self.current_index].intensity
-
-
-class PermanentVibe(Vibe):
-    def __init__(self, pattern: Pattern, trigger: Trigger, current_time: float) -> None:
-        response = Response(pattern=pattern)
-        super().__init__(response=response, trigger=trigger, current_time=current_time)
 
 
 class VibeManager:
