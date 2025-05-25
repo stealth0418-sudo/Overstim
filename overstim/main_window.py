@@ -111,6 +111,8 @@ class MainWindow(QMainWindow):
         self.control_about_button.clicked.connect(self.slot_about_dialog)
         self.control_options_button = QPushButton("Options")
         self.control_options_button.clicked.connect(self.slot_options_button)
+        self.control_reset_button = QPushButton("Reset")
+        self.control_reset_button.clicked.connect(self.slot_reset_button)
         self.control_log_button = QPushButton("Log")
         self.control_log_button.clicked.connect(functools.partial(os.startfile, self.path_log))
         self.control_start_button = QPushButton("Start")
@@ -122,6 +124,7 @@ class MainWindow(QMainWindow):
         control_layout.setContentsMargins(0, 0, 0, 0)
         control_layout.addWidget(self.control_about_button)
         control_layout.addWidget(self.control_options_button)
+        control_layout.addWidget(self.control_reset_button)
         control_layout.addWidget(self.control_log_button)
         control_layout.addStretch()
         control_layout.addWidget(self.control_start_button)
@@ -401,13 +404,28 @@ class MainWindow(QMainWindow):
         except Exception as e:
             self.slot_crash_dialog("Failed to open the config file.", e)
 
+    def slot_reset_button(self) -> None:
+        message_box = QMessageBox(self)
+        message_box.setIcon(QMessageBox.Icon.Warning)
+        message_box.setWindowTitle("Reset")
+        message_box.setText("Are you sure you want to reset the vibration customization for all triggers, "
+            "as well as all advanced settings, to the default values?\n"
+            "If you press Yes, you have to restart OverStim.")
+        message_box.setStandardButtons(QMessageBox.Yes | QMessageBox.Cancel)
+        message_box.setDefaultButton(QMessageBox.Cancel)
+        result = message_box.exec()
+        if result == QMessageBox.Yes:
+            logging.info("All settings will be deleted.")
+            self.settings.clear()
+            self.close()
+
     def slot_crash_dialog(self, message: str, exception: BaseException) -> None:
         logging.error(message, exc_info=exception)
-        error_dialog = QMessageBox(self)
-        error_dialog.setIcon(QMessageBox.Icon.Critical)
-        error_dialog.setWindowTitle(type(exception).__name__)
-        error_dialog.setText(f"{message}\n\n{exception}")
-        error_dialog.exec()
+        message_box = QMessageBox(self)
+        message_box.setIcon(QMessageBox.Icon.Critical)
+        message_box.setWindowTitle(type(exception).__name__)
+        message_box.setText(f"{message}\n\n{exception}")
+        message_box.exec()
 
 
 class ControllerThread(QThread):

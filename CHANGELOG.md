@@ -12,14 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - All vibration settings can now be customized directly in the user interface instead of the config file. The settings
   are applied instantly and saved persistently across restarts.
-- It is now possible to choose between constant vibration or a custom vibration pattern for all triggers.
+- It is now possible to freely choose the response type for all triggers. Available types are Constant Vibration, a
+  custom Vibration Pattern, or a Silence that disables all vibration.
 - Generic triggers (like Elimination, Assist, Save etc.) can now be customized for each hero individually. A use case
   would be to enable the Elimination trigger on damage focused heroes, and disable it on healing focused heroes.
+- Added a Reset button to restore vibration customization and advanced settings to default values.
 
 #### Changed
 
 - The trigger "Hacked By Sombra" now has a customizable length, because the hacked state only lasts for less than a
   second in the current Overwatch balance patch
+
+#### Removed
+
+- Removed the text log from the user interface. To access the log files, use the Log button instead.
 
 #### Fixed
 
