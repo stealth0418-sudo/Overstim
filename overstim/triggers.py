@@ -130,6 +130,14 @@ class Pattern(list[Vibration]):
         assert pattern, "Pattern is empty"
         return pattern
 
+    @property
+    def short_str(self) -> str:
+        max_items = 2
+        text = " ".join(f"{vibration.intensity * 100:.0f}%" for vibration in self[:max_items])
+        if len(self) > max_items:
+            text += " ..."
+        return text
+
 
 class Response(NamedTuple):
     type: ResponseType
@@ -147,12 +155,14 @@ class Response(NamedTuple):
     @classmethod
     def from_str(cls, value: str) -> "Response":
         response_dict = json.loads(value)
+        pattern = Pattern(Vibration(intensity=vibration_dict["intensity"],
+                                    duration=vibration_dict["duration"])
+                          for vibration_dict in response_dict["pattern"])
+        assert pattern, "Pattern is empty"
         return cls(type=ResponseType[response_dict["type"]],
                    constant=response_dict["constant"],
                    constant_duration=response_dict["constant_duration"],
-                   pattern=Pattern(Vibration(intensity=vibration_dict["intensity"],
-                                             duration=vibration_dict["duration"])
-                                   for vibration_dict in response_dict["pattern"]),
+                   pattern=pattern,
                    pattern_loop=response_dict["pattern_loop"])
 
     @property
@@ -160,13 +170,13 @@ class Response(NamedTuple):
         if self.type is ResponseType.CONSTANT:
             return f"{self.constant * 100:.0f}%"
         if self.type is ResponseType.PATTERN:
-            return str(self.pattern)
+            return self.pattern.short_str
         return ""
 
     @property
     def duration_str(self) -> str:
         if self.type is ResponseType.CONSTANT:
-            return f"{self.constant_duration:.1f} seconds"
+            return f"{self.constant_duration:.1f} secs"
         if self.type is ResponseType.PATTERN:
             return f"{self.pattern_loop} loops"
         return ""

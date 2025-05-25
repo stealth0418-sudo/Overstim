@@ -24,8 +24,8 @@ from typing import NamedTuple
 
 import buttplug
 
-from .triggers import Response, Trigger
-from .utils import clamp_value, round_value_to_nearest_step, ConfigReader
+from .triggers import Response, Trigger, ResponseType
+from .utils import clamp_value, round_value_to_nearest_step, ConfigReader, format_enum
 
 
 class BuiltVibration(NamedTuple):
@@ -41,10 +41,10 @@ class Vibe:
         self.current_index = 0
         self.creation_time = current_time
 
-        if response.total_duration is not None:
-            self.expiry = current_time + response.total_duration
-        elif response.loop_count:
-            self.expiry = current_time + ((self.built_pattern[-1].expiry - current_time) * response.loop_count)
+        if response.type is ResponseType.CONSTANT:
+            self.expiry = current_time + response.constant_duration
+        elif response.type is ResponseType.PATTERN:
+            self.expiry = current_time + ((self.built_pattern[-1].expiry - current_time) * response.pattern_loop)
         else:
             self.expiry = None
 
@@ -75,6 +75,7 @@ class VibeManager:
         self.vibes: dict[Trigger, list[Vibe]] = defaultdict(list)
         self.current_intensity = 0.0
         self.real_intensity = 0.0
+        self.all_intensities: dict[Trigger, list[float]] = defaultdict(list)
 
     def _add_vibe(self, vibe: Vibe) -> None:
         self.vibes[vibe.trigger].append(vibe)
@@ -129,13 +130,15 @@ class VibeManager:
 
     def _get_total_intensity(self) -> float:
         total_intensity = 0.0
-        for vibes in self.vibes.values():
+        self.all_intensities.clear()
+        for trigger, vibes in self.vibes.items():
             for vibe in vibes:
                 intensity = vibe.get_intensity(self.current_time)
                 if intensity is None:
                     self._remove_vibe(vibe)
                 else:
                     total_intensity += intensity
+                    self.all_intensities[trigger].append(intensity)
         return total_intensity
 
     async def _update_intensity_for_devices(self, devices: Sequence[buttplug.Device]) -> None:
@@ -173,10 +176,8 @@ class VibeManager:
     def print_active_triggers(self) -> None:
         active_triggers = []
         for trigger, vibes in self.vibes.items():
-            trigger_quantity = len(vibes)
-            # Trigger quantity should never be less than 1, because any time the last vibe for a trigger is removed,
-            # that trigger is also removed.
-            active_triggers.append(trigger if trigger_quantity == 1 else f"{trigger} (x{trigger_quantity})")
+            if vibes:
+                active_triggers.append(f"{format_enum(trigger)} (x{len(vibes)})")
         if active_triggers:
             logging.info(", ".join(active_triggers))
 

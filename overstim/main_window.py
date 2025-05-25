@@ -29,19 +29,18 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
     QDialog, QMessageBox, QProgressBar, QTreeWidget, QTreeWidgetItem, QLineEdit, QSpinBox,
-    QDoubleSpinBox, QAbstractItemView)
+    QDoubleSpinBox, QAbstractItemView, QHeaderView)
 from pynput import keyboard
 
 from .controller import Controller
 from .heroes import Hero2
-from .triggers import Trigger, TRIGGERS_CONDITIONAL, hero_triggers, Response, ResponseType, Pattern
+from .triggers import Trigger, TRIGGERS_CONDITIONAL, hero_triggers, Response, ResponseType, Pattern, Vibration
 from .utils import ConfigReader, format_enum
 
 
 class MainWindow(QMainWindow):
     DATA_HERO = 0
     DATA_TRIGGER = 1
-    DATA_RESPONSE = 2
 
     def __init__(self, version: str, path: str, path_assets: str, path_log: str,
                  log_queue: queue.Queue[logging.LogRecord | None]) -> None:
@@ -63,7 +62,7 @@ class MainWindow(QMainWindow):
 
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
-        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration"])
+        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active"])
         for hero in Hero2:
             item = QTreeWidgetItem([format_enum(hero)])
             item.setData(0, Qt.UserRole + self.DATA_HERO, hero)
@@ -73,12 +72,12 @@ class MainWindow(QMainWindow):
                 child = QTreeWidgetItem([format_enum(trigger)])
                 child.setData(0, Qt.UserRole + self.DATA_HERO, hero)
                 child.setData(0, Qt.UserRole + self.DATA_TRIGGER, trigger)
-                child.setData(0, Qt.UserRole + self.DATA_RESPONSE, response)
+                child.setData(1, Qt.UserRole, response)
                 child.setCheckState(1, Qt.Checked if enabled else Qt.Unchecked)
                 item.addChild(child)
             self.trigger_tree.addTopLevelItem(item)
         self.trigger_tree.expandAll()
-        self.trigger_tree.resizeColumnToContents(0)
+        self.trigger_tree.header().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_tree.itemChanged.connect(self.slot_trigger_changed)
         self.trigger_tree.itemDoubleClicked.connect(self.slot_trigger_double_click)
         self.update_trigger_table()
@@ -215,7 +214,7 @@ class MainWindow(QMainWindow):
     def get_settings_response(self, hero: Hero2, trigger: Trigger) -> Response:
         key = f"{hero.name}/{trigger.name}/response"
         response = Response(type=ResponseType.CONSTANT, constant=0.1, constant_duration=1.0,
-                            pattern=Pattern(), pattern_loop=1)
+                            pattern=Pattern([Vibration(intensity=0.1, duration=1.0)]), pattern_loop=1)
         try:
             value = self.settings.value(key, type=str)
             if value:
@@ -249,10 +248,12 @@ class MainWindow(QMainWindow):
         self.settings.setValue(key, value)
 
     def slot_trigger_changed(self, item: QTreeWidgetItem, column: int) -> None:
+        if column != 1:
+            return
         # Save response in settings
         hero = item.data(0, Qt.UserRole + self.DATA_HERO)
         trigger = item.data(0, Qt.UserRole + self.DATA_TRIGGER)
-        response = item.data(0, Qt.UserRole + self.DATA_RESPONSE)
+        response = item.data(1, Qt.UserRole)
         if hero is None or trigger is None or response is None:
             return
         self.set_settings_response(hero, trigger, response)
@@ -266,7 +267,7 @@ class MainWindow(QMainWindow):
         # Get initial response
         hero = item.data(0, Qt.UserRole + self.DATA_HERO)
         trigger = item.data(0, Qt.UserRole + self.DATA_TRIGGER)
-        response = item.data(0, Qt.UserRole + self.DATA_RESPONSE)
+        response = item.data(1, Qt.UserRole)
         if hero is None or trigger is None or response is None:
             return
         # Open response edit dialog
@@ -279,7 +280,7 @@ class MainWindow(QMainWindow):
             except Exception as e:
                 self.slot_crash_dialog("Invalid input.", e)
             else:
-                item.setData(0, Qt.UserRole + self.DATA_RESPONSE, updated_response)
+                item.setData(1, Qt.UserRole, updated_response)
         # Update trigger table
         self.update_trigger_table()
 
@@ -334,7 +335,7 @@ class MainWindow(QMainWindow):
                 child = item.child(index_)
                 if child.checkState(1) != Qt.Unchecked:
                     trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
-                    response = child.data(0, Qt.UserRole + self.DATA_RESPONSE)
+                    response = child.data(1, Qt.UserRole)
                     responses[hero_][trigger] = response
         # Update controller
         self.controller_thread.controller.update_user_settings(
@@ -349,34 +350,52 @@ class MainWindow(QMainWindow):
 
     def update_ui(self) -> None:
         # Update user interface
+        current_hero = None
         new_hero = None
         if self.controller_thread is not None:
-            hero = self.controller_thread.controller.player_state.hero.name
-            hero_status = format_enum(hero)
+            current_hero = self.controller_thread.controller.player_state.hero.name
+            hero_status = format_enum(current_hero)
             if hero_status != self.hero_status.text():
-                new_hero = hero
+                new_hero = current_hero
             devices_connected = str(self.controller_thread.controller.state_device_count)
             current_intensity = (
                 f"{self.controller_thread.controller.vibe_manager.current_intensity * 100:.0f}% current, "
                 f"{self.controller_thread.controller.vibe_manager.real_intensity * 100:.0f}% real")
             program_status = "Started"
             vibe_intensity_value = self.controller_thread.controller.vibe_manager.real_intensity
+            all_intensities = self.controller_thread.controller.vibe_manager.all_intensities
         else:
             hero_status = devices_connected = current_intensity = program_status = "Not started"
             vibe_intensity_value = 0.0
+            all_intensities = {}
         self.hero_status.setText(hero_status)
         self.status_devices_connected.setText(devices_connected)
         self.status_current_intensity.setText(current_intensity)
         self.status_program.setText(program_status)
         self.vibe_intensity.setValue(round(vibe_intensity_value * 1000))
         # Update trigger tree
-        if new_hero is not None:
-            for index in range(self.trigger_tree.topLevelItemCount()):
-                item = self.trigger_tree.topLevelItem(index)
-                if item.data(0, Qt.UserRole + self.DATA_HERO) is new_hero:
-                    self.trigger_tree.expandItem(item)
-                    self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
-                    break
+        for index in range(self.trigger_tree.topLevelItemCount()):
+            item = self.trigger_tree.topLevelItem(index)
+            hero = item.data(0, Qt.UserRole + self.DATA_HERO)
+            # Update active triggers
+            for index_ in range(item.childCount()):
+                child = item.child(index_)
+                if current_hero is not None and hero is current_hero:
+                    trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
+                    intensities = all_intensities[trigger]
+                else:
+                    intensities = []
+                if not intensities:
+                    intensities_str = ""
+                elif len(intensities) == 1:
+                    intensities_str = f"{sum(intensities) * 100:+.0f}%"
+                else:
+                    intensities_str = f"{sum(intensities) * 100:+.0f}% ({len(intensities)}x)"
+                child.setText(3, intensities_str)
+            # Automatic expand and scroll
+            if new_hero is not None and hero is new_hero:
+                self.trigger_tree.expandItem(item)
+                self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
         # Check for close request
         if self.stop_request:
             self.close()
@@ -388,7 +407,7 @@ class MainWindow(QMainWindow):
             for index_ in range(item.childCount()):
                 child = item.child(index_)
                 trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
-                response = child.data(0, Qt.UserRole + self.DATA_RESPONSE)
+                response = child.data(1, Qt.UserRole)
                 conditional = trigger in TRIGGERS_CONDITIONAL
                 child.setText(1, response.vibe_str)
                 child.setText(2, "" if conditional else response.duration_str)
