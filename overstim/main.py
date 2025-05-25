@@ -20,7 +20,6 @@
 import atexit
 import logging.handlers
 import os
-import queue
 import sys
 
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -67,12 +66,6 @@ def main() -> None:
         "%(asctime)s.%(msecs)d - %(levelname)s - %(module)s.%(funcName)s:%(lineno)d - %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S")
 
-    # Queue handler for logging to the user interface in a thread-safe way
-    log_queue = queue.Queue()
-    queue_handler = logging.handlers.QueueHandler(log_queue)
-    queue_handler.setFormatter(formatter)
-    logger.addHandler(queue_handler)
-
     # Stream handler for logging to console
     stream_handler = logging.StreamHandler()
     stream_handler.setFormatter(formatter)
@@ -95,7 +88,7 @@ def main() -> None:
 
     # Start application
     app = QApplication(sys.argv)
-    main_window = MainWindow(version, path, path_assets, path_log, log_queue)
+    main_window = MainWindow(version, path, path_assets, path_log)
     main_window.show()
     sys.exit(app.exec())
 

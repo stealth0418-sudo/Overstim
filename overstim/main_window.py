@@ -22,12 +22,11 @@ import collections
 import functools
 import logging
 import os
-import queue
 
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
-    QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel, QTextEdit,
+    QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel,
     QDialog, QMessageBox, QProgressBar, QTreeWidget, QTreeWidgetItem, QLineEdit, QSpinBox,
     QDoubleSpinBox, QAbstractItemView, QHeaderView)
 from pynput import keyboard
@@ -42,8 +41,7 @@ class MainWindow(QMainWindow):
     DATA_HERO = 0
     DATA_TRIGGER = 1
 
-    def __init__(self, version: str, path: str, path_assets: str, path_log: str,
-                 log_queue: queue.Queue[logging.LogRecord | None]) -> None:
+    def __init__(self, version: str, path: str, path_assets: str, path_log: str) -> None:
         super().__init__()
         self.version = version
         self.path = path
@@ -55,10 +53,6 @@ class MainWindow(QMainWindow):
         self.settings = QSettings("OverStim", "OverStim")
 
         # INITIALIZE USER INTERFACE ####################################################################################
-
-        # Log window
-        self.log_text = QTextEdit()
-        self.log_text.setReadOnly(True)
 
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
@@ -140,7 +134,6 @@ class MainWindow(QMainWindow):
 
         # Widget layout
         central_layout = QVBoxLayout()
-        central_layout.addWidget(self.log_text)
         central_layout.addWidget(self.trigger_tree)
         central_layout.addWidget(self.hero_box)
         central_layout.addWidget(self.status_box)
@@ -168,11 +161,6 @@ class MainWindow(QMainWindow):
 
         # Controller thread to perform main program functions
         self.controller_thread: ControllerThread | None = None
-
-        # Log thread to monitor the log queue and update the log text field
-        self.log_thread = LogThread(log_queue)
-        self.log_thread.signal_new_entry.connect(self.slot_new_log_entry)
-        self.log_thread.start()
 
         # Start UI updates
         self.ui_update_timer = QTimer()
@@ -205,9 +193,6 @@ class MainWindow(QMainWindow):
             self.slot_control_stop_button()
             event.ignore()
             return
-        self.log_thread.stop()
-        self.log_thread.quit()
-        self.log_thread.wait()
         self.pynput_listener.stop()
         event.accept()
 
@@ -343,11 +328,6 @@ class MainWindow(QMainWindow):
             hero=hero,
             responses=responses)
 
-    def slot_new_log_entry(self, log_record: logging.LogRecord) -> None:
-        log_entry = log_record.getMessage()
-        self.log_text.append(log_entry)
-        self.log_text.ensureCursorVisible()
-
     def update_ui(self) -> None:
         # Update user interface
         current_hero = None
@@ -459,25 +439,6 @@ class ControllerThread(QThread):
         finally:
             loop.close()
         logging.info("OverStim is stopped.")
-
-
-class LogThread(QThread):
-    signal_new_entry = Signal(logging.LogRecord)
-
-    def __init__(self, log_queue: queue.Queue[logging.LogRecord | None]) -> None:
-        super().__init__()
-        self.log_queue = log_queue
-
-    def stop(self) -> None:
-        self.log_queue.put(None)
-
-    def run(self) -> None:
-        while True:
-            item = self.log_queue.get()
-            if item is None:
-                break
-            self.signal_new_entry.emit(item)
-            self.log_queue.task_done()
 
 
 class ResponseDialog(QDialog):
