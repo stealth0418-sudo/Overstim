@@ -93,13 +93,10 @@ class MainWindow(QMainWindow):
 
         # Program status
         self.status_devices_connected = QLabel()
-        self.status_current_intensity = QLabel()
         self.status_program = QLabel()
         status_layout = QGridLayout()
         status_layout.addWidget(QLabel("Devices connected:"), 0, 0)
         status_layout.addWidget(self.status_devices_connected, 0, 1)
-        status_layout.addWidget(QLabel("Current intensity:"), 1, 0)
-        status_layout.addWidget(self.status_current_intensity, 1, 1)
         status_layout.addWidget(QLabel("Program status:"), 2, 0)
         status_layout.addWidget(self.status_program, 2, 1)
         self.status_box = QGroupBox("Status")
@@ -338,19 +335,15 @@ class MainWindow(QMainWindow):
             if hero_status != self.hero_status.text():
                 new_hero = current_hero
             devices_connected = str(self.controller_thread.controller.state_device_count)
-            current_intensity = (
-                f"{self.controller_thread.controller.vibe_manager.current_intensity * 100:.0f}% current, "
-                f"{self.controller_thread.controller.vibe_manager.real_intensity * 100:.0f}% real")
             program_status = "Started"
             vibe_intensity_value = self.controller_thread.controller.vibe_manager.real_intensity
             all_intensities = self.controller_thread.controller.vibe_manager.all_intensities
         else:
-            hero_status = devices_connected = current_intensity = program_status = "Not started"
+            hero_status = devices_connected = program_status = "Not started"
             vibe_intensity_value = 0.0
             all_intensities = {}
         self.hero_status.setText(hero_status)
         self.status_devices_connected.setText(devices_connected)
-        self.status_current_intensity.setText(current_intensity)
         self.status_program.setText(program_status)
         self.vibe_intensity.setValue(round(vibe_intensity_value * 1000))
         # Update trigger tree
