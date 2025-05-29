@@ -26,9 +26,9 @@ import os
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction
 from PySide6.QtWidgets import (
-    QMainWindow, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel,
-    QDialog, QMessageBox, QProgressBar, QTreeWidget, QTreeWidgetItem, QLineEdit, QSpinBox,
-    QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox, QDialogButtonBox)
+    QMainWindow, QVBoxLayout, QWidget, QGridLayout, QComboBox, QLabel, QDialog, QMessageBox, QProgressBar, QTreeWidget,
+    QTreeWidgetItem, QLineEdit, QSpinBox, QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox,
+    QDialogButtonBox, QHBoxLayout, QSizePolicy)
 from pynput import keyboard
 
 from .controller import Controller
@@ -78,48 +78,37 @@ class MainWindow(QMainWindow):
         self.update_trigger_table()
 
         # Hero selection box
-        hero_select_items = ["Auto-detect hero"]
+        hero_select_items = ["Auto-detect"]
         hero_select_items.extend(format_enum(hero) for hero in Hero2)
         self.hero_select_combo = QComboBox()
+        self.hero_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.hero_select_combo.addItems(hero_select_items)
         self.hero_select_combo.currentIndexChanged.connect(self.update_controller)
-        self.hero_status_label = QLabel("Active hero:")
-        self.hero_status = QLabel()
-        hero_layout = QGridLayout()
-        hero_layout.addWidget(self.hero_select_combo, 0, 0, 1, 2)
-        hero_layout.addWidget(self.hero_status_label, 1, 0)
-        hero_layout.addWidget(self.hero_status, 1, 1)
-        self.hero_box = QGroupBox("Playing hero")
-        self.hero_box.setLayout(hero_layout)
-
-        # Program status
-        self.status_devices_connected = QLabel()
-        self.status_program = QLabel()
-        status_layout = QGridLayout()
-        status_layout.addWidget(QLabel("Devices connected:"), 0, 0)
-        status_layout.addWidget(self.status_devices_connected, 0, 1)
-        status_layout.addWidget(QLabel("Program status:"), 2, 0)
-        status_layout.addWidget(self.status_program, 2, 1)
-        self.status_box = QGroupBox("Status")
-        self.status_box.setLayout(status_layout)
+        hero_select = QHBoxLayout()
+        hero_select.addWidget(QLabel("Playing hero:"))
+        hero_select.addWidget(self.hero_select_combo)
 
         # Vibration progress bar
-        self.vibe_intensity = QProgressBar()
-        self.vibe_intensity.setRange(0, 1000)
+        self.vibe_intensity_bar = QProgressBar()
+        self.vibe_intensity_bar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.vibe_intensity_bar.setRange(0, 1000)
+        vibe_intensity = QHBoxLayout()
+        vibe_intensity.addWidget(QLabel("Intensity:"))
+        vibe_intensity.addWidget(self.vibe_intensity_bar)
 
         # Widget layout
         central_layout = QVBoxLayout()
+        central_layout.addLayout(hero_select)
         central_layout.addWidget(self.trigger_tree)
-        central_layout.addWidget(self.hero_box)
-        central_layout.addWidget(self.status_box)
-        central_layout.addWidget(self.vibe_intensity)
+        central_layout.addLayout(vibe_intensity)
         central_widget = QWidget()
         central_widget.setLayout(central_layout)
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim")
         self.setWindowIcon(QIcon(os.path.join(self.path_assets, "icon.ico")))
+        self.resize(420, 380)
 
-        # MENU BAR #####################################################################################################
+        # TOOL BAR #####################################################################################################
 
         tool_bar = self.addToolBar("OverStim")
         tool_bar.setMovable(False)
@@ -148,6 +137,22 @@ class MainWindow(QMainWindow):
         self.action_reset = QAction("Reset")
         self.action_reset.triggered.connect(self.slot_reset_button)
         tool_bar.addAction(self.action_reset)
+
+        # STATUS BAR ###################################################################################################
+
+        self.status_hero = QLabel()
+        self.status_program = QLabel()
+        self.status_program.setToolTip("Program status")
+        self.status_hero.setToolTip("Playing hero")
+        self.status_devices = QLabel()
+        self.status_devices.setToolTip("Connected devices")
+        self.status_fps = QLabel()
+        self.status_fps.setToolTip("Detection frames per second")
+        status_bar = self.statusBar()
+        status_bar.addPermanentWidget(self.status_program, 1)
+        status_bar.addPermanentWidget(self.status_hero, 1)
+        status_bar.addPermanentWidget(self.status_devices, 1)
+        status_bar.addPermanentWidget(self.status_fps, 1)
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
@@ -340,22 +345,27 @@ class MainWindow(QMainWindow):
         current_hero = None
         new_hero = None
         if self.controller_thread is not None:
+            vibe_intensity = self.controller_thread.controller.vibe_manager.real_intensity
+            program_status = "Started"
             current_hero = self.controller_thread.controller.player_state.hero.name
             hero_status = format_enum(current_hero)
-            if hero_status != self.hero_status.text():
+            if hero_status != self.status_hero.text():
                 new_hero = current_hero
-            devices_connected = str(self.controller_thread.controller.state_device_count)
-            program_status = "Started"
-            vibe_intensity_value = self.controller_thread.controller.vibe_manager.real_intensity
+            devices_connected = self.controller_thread.controller.state_device_count
+            fps = 0.1
             all_intensities = self.controller_thread.controller.vibe_manager.all_intensities
         else:
-            hero_status = devices_connected = program_status = "Not started"
-            vibe_intensity_value = 0.0
+            vibe_intensity = 0.0
+            program_status = "Not started"
+            hero_status = "No hero"
+            devices_connected = 0
+            fps = 0.0
             all_intensities = {}
-        self.hero_status.setText(hero_status)
-        self.status_devices_connected.setText(devices_connected)
+        self.vibe_intensity_bar.setValue(round(vibe_intensity * 1000))
         self.status_program.setText(program_status)
-        self.vibe_intensity.setValue(round(vibe_intensity_value * 1000))
+        self.status_hero.setText(hero_status)
+        self.status_devices.setText(f"{devices_connected:d} Devices")
+        self.status_fps.setText(f"{fps:.1f} FPS")
         # Update trigger tree
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
