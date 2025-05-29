@@ -87,15 +87,20 @@ class VibeManager:
 
     def _get_total_intensity(self) -> float:
         total_intensity = 0.0
+        response_type_silence = False
         self.all_intensities.clear()
         for trigger, vibes in self.vibes.items():
             for vibe in vibes:
                 intensity = vibe.get_intensity(self.current_time)
                 if intensity is None:
                     self.vibes[vibe.trigger].remove(vibe)
-                else:
-                    total_intensity += intensity
-                    self.all_intensities[trigger].append(intensity)
+                    continue
+                total_intensity += intensity
+                self.all_intensities[trigger].append(intensity)
+                if intensity == -1.0:
+                    response_type_silence = True
+        if response_type_silence:
+            return 0.0
         return total_intensity
 
     async def _update_intensity_for_devices(self, devices: Sequence[buttplug.Device]) -> None:

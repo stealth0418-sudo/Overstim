@@ -114,89 +114,83 @@ class Controller:
                 last_refresh = current_time
                 self.player_state.refresh()
 
-                # Add Vibe for Sombra Hack
-                responses = self.responses[self.player_state.hero.name]
-                trigger = Trigger.HACKED_BY_SOMBRA
-                if trigger in responses:
-                    response = responses[trigger]
-                    if self.player_state.hacked and not self.vibe_manager.vibe_exists_for_trigger(trigger):
-                        self.vibe_manager.clear_vibes()
-                        self.vibe_manager.add_vibe(trigger, response)
-
                 # Add other Vibes if not hacked
-                if not self.vibe_manager.vibe_exists_for_trigger(trigger):
-                    for trigger, response in responses.items():
-                        if not is_conditional(trigger):
+                for trigger, response in self.responses[self.player_state.hero.name].items():
+                    if not is_conditional(trigger):
 
-                            if trigger is Trigger.ELIMINATION:
-                                new_elims = self.player_state.new_notifs.get("elimination", 0)
-                                if new_elims > 0:
-                                    self.vibe_manager.add_vibe(trigger, response)
+                        if trigger is Trigger.ELIMINATION:
+                            new_elims = self.player_state.new_notifs.get("elimination", 0)
+                            if new_elims > 0:
+                                self.vibe_manager.add_vibe(trigger, response)
 
-                            elif trigger is Trigger.ASSIST:
-                                new_assists = self.player_state.new_notifs.get("assist", 0)
-                                if new_assists > 0:
-                                    self.vibe_manager.add_vibe(trigger, response)
+                        elif trigger is Trigger.ASSIST:
+                            new_assists = self.player_state.new_notifs.get("assist", 0)
+                            if new_assists > 0:
+                                self.vibe_manager.add_vibe(trigger, response)
 
-                            elif trigger is Trigger.SAVE:
-                                new_saves = self.player_state.new_notifs.get("save", 0)
-                                if new_saves > 0 and (self.player_state.hero.name is not Hero2.MERCY or
-                                                      not self.player_state.hero.resurrecting):
-                                    self.vibe_manager.add_vibe(trigger, response)
+                        elif trigger is Trigger.SAVE:
+                            new_saves = self.player_state.new_notifs.get("save", 0)
+                            if new_saves > 0 and (self.player_state.hero.name is not Hero2.MERCY or
+                                                  not self.player_state.hero.resurrecting):
+                                self.vibe_manager.add_vibe(trigger, response)
 
-                            elif trigger is Trigger.RESURRECT:
-                                if self.player_state.hero.resurrecting and \
-                                        not self.vibe_manager.vibe_for_trigger_created_within_seconds(
-                                            Trigger.RESURRECT, 3):
-                                    self.vibe_manager.add_vibe(trigger, response)
+                        elif trigger is Trigger.RESURRECT:
+                            if self.player_state.hero.resurrecting and \
+                                    not self.vibe_manager.vibe_for_trigger_created_within_seconds(
+                                        Trigger.RESURRECT, 3):
+                                self.vibe_manager.add_vibe(trigger, response)
 
-                        else:
+                        elif trigger is Trigger.HACKED_BY_SOMBRA:
+                            if self.player_state.hacked and not self.vibe_manager.vibe_exists_for_trigger(trigger):
+                                self.vibe_manager.add_vibe(trigger, response)
 
-                            if trigger is Trigger.BEAMED_BY_MERCY:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.being_beamed)
+                    else:
 
-                            elif trigger is Trigger.ORBED_BY_ZENYATTA:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.being_orbed)
+                        if trigger is Trigger.BEAMED_BY_MERCY:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.being_beamed)
 
-                            elif trigger is Trigger.GLIDE_BOOST:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.hero.glide_boost)
+                        elif trigger is Trigger.ORBED_BY_ZENYATTA:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.being_orbed)
 
-                            elif trigger is Trigger.PULSAR_TORPEDOES_LOCK:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response,
-                                    self.player_state.hero.pulsar_torpedoes and
-                                    not self.player_state.hero.pulsar_torpedoes_firing)
+                        elif trigger is Trigger.GLIDE_BOOST:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.hero.glide_boost)
 
-                            elif trigger is Trigger.PULSAR_TORPEDOES_FIRE:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.hero.pulsar_torpedoes_firing)
+                        elif trigger is Trigger.PULSAR_TORPEDOES_LOCK:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response,
+                                self.player_state.hero.pulsar_torpedoes and
+                                not self.player_state.hero.pulsar_torpedoes_firing)
 
-                            elif trigger is Trigger.HEALING_SONG:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.hero.healing_song)
+                        elif trigger is Trigger.PULSAR_TORPEDOES_FIRE:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.hero.pulsar_torpedoes_firing)
 
-                            elif trigger is Trigger.SPEED_SONG:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.hero.speed_song)
+                        elif trigger is Trigger.HEALING_SONG:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.hero.healing_song)
 
-                            elif trigger is Trigger.HEAL_BEAM:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.hero.heal_beam)
+                        elif trigger is Trigger.SPEED_SONG:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.hero.speed_song)
 
-                            elif trigger is Trigger.DAMAGE_BEAM:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.hero.damage_beam)
+                        elif trigger is Trigger.HEAL_BEAM:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.hero.heal_beam)
 
-                            elif trigger is Trigger.HARMONY_ORB:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.hero.harmony_orb)
+                        elif trigger is Trigger.DAMAGE_BEAM:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.hero.damage_beam)
 
-                            elif trigger is Trigger.DISCORD_ORB:
-                                self.vibe_manager.toggle_vibe_to_condition(
-                                    trigger, response, self.player_state.hero.discord_orb)
+                        elif trigger is Trigger.HARMONY_ORB:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.hero.harmony_orb)
+
+                        elif trigger is Trigger.DISCORD_ORB:
+                            self.vibe_manager.toggle_vibe_to_condition(
+                                trigger, response, self.player_state.hero.discord_orb)
 
                 if self.player_state.hero_auto_detect and \
                         self.player_state.detected_hero is not self.player_state.hero.name:
