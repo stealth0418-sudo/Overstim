@@ -24,7 +24,7 @@ from typing import NamedTuple
 
 import buttplug
 
-from .triggers import Response, Trigger, ResponseType
+from .triggers import Response, Trigger, is_conditional
 from .utils import clamp_value, round_value_to_nearest_step, Config, format_enum
 
 
@@ -34,38 +34,15 @@ class BuiltVibration(NamedTuple):
 
 
 class Vibe:
-    def __init__(self, response: Response, trigger: Trigger, current_time: float) -> None:
-        self.pattern = response.pattern
-        self.built_pattern = self._build_pattern(current_time)
+    def __init__(self, response: Response, trigger: Trigger, creation_time: float) -> None:
+        self.response = response
         self.trigger = trigger
-        self.current_index = 0
-        self.creation_time = current_time
-
-        if response.type is ResponseType.CONSTANT:
-            self.expiry = current_time + response.duration
-        elif response.type is ResponseType.PATTERN:
-            self.expiry = current_time + ((self.built_pattern[-1].expiry - current_time) * response.pattern_loop)
-        else:
-            self.expiry = None
-
-    def _build_pattern(self, current_time: float) -> list[BuiltVibration]:
-        built_pattern = []
-        expiry = current_time
-        for vibration in self.pattern:
-            expiry += vibration.duration
-            built_pattern.append(BuiltVibration(intensity=vibration.intensity, expiry=expiry))
-        return built_pattern
+        self.creation_time = creation_time
 
     def get_intensity(self, current_time: float) -> float | None:
-        if self.expiry is not None and current_time >= self.expiry:
-            return None
-        while current_time >= self.built_pattern[self.current_index].expiry:
-            self.current_index += 1
-            if self.current_index > len(self.built_pattern) - 1:
-                self.current_index = 0
-                # TODO: avoid rebuilding the pattern so often, it's inefficient
-                self.built_pattern = self._build_pattern(current_time)
-        return self.built_pattern[self.current_index].intensity
+        timestamp = current_time - self.creation_time
+        unlimited = is_conditional(self.trigger)
+        return self.response.get_intensity(timestamp, unlimited)
 
 
 class VibeManager:

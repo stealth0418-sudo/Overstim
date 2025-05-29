@@ -59,7 +59,6 @@ class Pattern(list[Vibration]):
             part = part.strip()
             if part:
                 pattern.append(Vibration.from_str(part))
-        assert pattern, "Pattern is empty"
         return pattern
 
     @property
@@ -69,6 +68,10 @@ class Pattern(list[Vibration]):
         if len(self) > max_items:
             text += " ..."
         return text
+
+    @property
+    def duration(self) -> float:
+        return sum(vibration.duration for vibration in self)
 
 
 class Response(NamedTuple):
@@ -90,12 +93,13 @@ class Response(NamedTuple):
         pattern = Pattern(Vibration(intensity=vibration_dict["intensity"],
                                     duration=vibration_dict["duration"])
                           for vibration_dict in response_dict["pattern"])
-        assert pattern, "Pattern is empty"
-        return cls(type=ResponseType[response_dict["type"]],
-                   intensity=response_dict["intensity"],
-                   duration=response_dict["duration"],
-                   pattern=pattern,
-                   pattern_loop=response_dict["pattern_loop"])
+        response = cls(type=ResponseType[response_dict["type"]],
+                       intensity=response_dict["intensity"],
+                       duration=response_dict["duration"],
+                       pattern=pattern,
+                       pattern_loop=response_dict["pattern_loop"])
+        response.validate()
+        return response
 
     @property
     def vibe_str(self) -> str:
@@ -114,6 +118,28 @@ class Response(NamedTuple):
         if self.type is ResponseType.PATTERN:
             return f"{self.pattern_loop} loops"
         return ""
+
+    def validate(self) -> None:
+        if self.type is ResponseType.PATTERN:
+            assert self.pattern.duration > 0.0, "The pattern is empty or too short."
+
+    def get_intensity(self, timestamp: float, unlimited: bool) -> float | None:
+        if self.type is ResponseType.CONSTANT:
+            if timestamp < self.duration or unlimited:
+                return self.intensity
+        if self.type is ResponseType.PATTERN:
+            pattern_duration = self.pattern.duration
+            repetition, position = divmod(timestamp, pattern_duration)
+            if repetition < self.pattern_loop or unlimited:
+                split = 0.0
+                for vibration in self.pattern:
+                    if split + vibration.duration > position:
+                        return vibration.intensity
+                    split += vibration.duration
+        if self.type is ResponseType.SILENCE:
+            if timestamp < self.duration or unlimited:
+                return -1.0
+        return None
 
 
 class Trigger(enum.Enum):

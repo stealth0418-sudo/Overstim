@@ -453,7 +453,7 @@ class ControllerThread(QThread):
         try:
             loop.run_until_complete(self.controller.run())
         except Exception as e:
-            self.signal_crash.emit("OverStim has crashed.", e)
+            self.signal_crash.emit("OverStim stopped with an error.", e)
         finally:
             loop.close()
         logging.info("OverStim is stopped.")
@@ -526,12 +526,13 @@ class ResponseDialog(QDialog):
         self.adjustPosition(self.parentWidget())
 
     def get_response(self) -> Response:
-        return Response(
-            type=ResponseType(self.type_combo.currentIndex() + 1),
-            intensity=float(self.intensity_spin.value()) / 100.0,
-            duration=self.duration_spin.value(),
-            pattern=Pattern.from_str(self.pattern_edit.text()),
-            pattern_loop=self.pattern_loop_spin.value())
+        response = Response(type=ResponseType(self.type_combo.currentIndex() + 1),
+                            intensity=float(self.intensity_spin.value()) / 100.0,
+                            duration=self.duration_spin.value(),
+                            pattern=Pattern.from_str(self.pattern_edit.text()),
+                            pattern_loop=self.pattern_loop_spin.value())
+        response.validate()
+        return response
 
 
 class ConfigDialog(QDialog):

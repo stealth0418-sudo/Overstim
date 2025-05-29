@@ -121,8 +121,8 @@ known bugs.
 
 You can find the official community space in
 [Furimanejo's Discord server, in the channel #overstim](https://discord.gg/anBr78dG2z). Feedback, bug reports,
-feature requests, and ideas are all encouraged and very welcome. Contributions are welcome after version 1.0 is
-released.
+feature requests, and ideas are all encouraged and very welcome. Contributions will be considered, please get in touch
+first.
 
 ### How to report a problem
 
