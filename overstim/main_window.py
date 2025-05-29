@@ -33,7 +33,7 @@ from pynput import keyboard
 
 from .controller import Controller
 from .heroes import Hero2
-from .triggers import Trigger, TRIGGERS_CONDITIONAL, hero_triggers, Response, ResponseType, Pattern, Vibration
+from .triggers import Trigger, is_conditional, hero_triggers, Response, ResponseType, Pattern, default_response
 from .utils import ConfigReader, format_enum
 
 
@@ -198,8 +198,7 @@ class MainWindow(QMainWindow):
 
     def get_settings_response(self, hero: Hero2, trigger: Trigger) -> Response:
         key = f"{hero.name}/{trigger.name}/response"
-        response = Response(type=ResponseType.CONSTANT, constant=0.1, duration=1.0,
-                            pattern=Pattern([Vibration(intensity=0.1, duration=1.0)]), pattern_loop=1)
+        response = default_response(hero, trigger)
         try:
             value = self.settings.value(key, type=str)
             if value:
@@ -256,7 +255,7 @@ class MainWindow(QMainWindow):
         if hero is None or trigger is None or response is None:
             return
         # Open response edit dialog
-        conditional = trigger in TRIGGERS_CONDITIONAL
+        conditional = is_conditional(trigger)
         dialog = ResponseDialog(self, hero, trigger, response, conditional)
         # Save updated response
         if dialog.exec() == QDialog.Accepted:
@@ -384,7 +383,7 @@ class MainWindow(QMainWindow):
                 child = item.child(index_)
                 trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
                 response = child.data(1, Qt.UserRole)
-                conditional = trigger in TRIGGERS_CONDITIONAL
+                conditional = is_conditional(trigger)
                 child.setText(1, response.vibe_str)
                 child.setText(2, "" if conditional else response.duration_str)
         self.trigger_tree.blockSignals(False)
@@ -464,12 +463,12 @@ class ResponseDialog(QDialog):
         self.type_combo.addItems([format_enum(response_type) for response_type in ResponseType])
         self.type_combo.setCurrentIndex(response.type.value - 1)
         self.type_combo.currentIndexChanged.connect(self.hide_ui)
-        self.constant_label = QLabel("Intensity:")
-        self.constant_spin = QSpinBox()
-        self.constant_spin.setRange(0, 100)
-        self.constant_spin.setSingleStep(5)
-        self.constant_spin.setSuffix("%")
-        self.constant_spin.setValue(int(response.constant * 100))
+        self.intensity_label = QLabel("Intensity:")
+        self.intensity_spin = QSpinBox()
+        self.intensity_spin.setRange(0, 100)
+        self.intensity_spin.setSingleStep(5)
+        self.intensity_spin.setSuffix("%")
+        self.intensity_spin.setValue(int(response.intensity * 100))
         self.duration_label = QLabel("Duration:")
         self.duration_spin = QDoubleSpinBox()
         self.duration_spin.setRange(0.0, 60.0)
@@ -492,8 +491,8 @@ class ResponseDialog(QDialog):
         layout = QVBoxLayout()
         layout.addWidget(self.type_label)
         layout.addWidget(self.type_combo)
-        layout.addWidget(self.constant_label)
-        layout.addWidget(self.constant_spin)
+        layout.addWidget(self.intensity_label)
+        layout.addWidget(self.intensity_spin)
         layout.addWidget(self.duration_label)
         layout.addWidget(self.duration_spin)
         layout.addWidget(self.pattern_label)
@@ -520,8 +519,8 @@ class ResponseDialog(QDialog):
 
     def hide_ui(self, type_index: int) -> None:
         response_type = ResponseType(type_index + 1)
-        self.constant_label.setVisible(response_type is ResponseType.CONSTANT)
-        self.constant_spin.setVisible(response_type is ResponseType.CONSTANT)
+        self.intensity_label.setVisible(response_type is ResponseType.CONSTANT)
+        self.intensity_spin.setVisible(response_type is ResponseType.CONSTANT)
         self.duration_label.setVisible(response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and
                                        not self.conditional)
         self.duration_spin.setVisible(response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and
@@ -536,7 +535,7 @@ class ResponseDialog(QDialog):
     def get_response(self) -> Response:
         return Response(
             type=ResponseType(self.type_combo.currentIndex() + 1),
-            constant=float(self.constant_spin.value()) / 100.0,
+            intensity=float(self.intensity_spin.value()) / 100.0,
             duration=self.duration_spin.value(),
             pattern=Pattern.from_str(self.pattern_edit.text()),
             pattern_loop=self.pattern_loop_spin.value())

@@ -25,7 +25,7 @@ from collections.abc import Mapping
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .heroes import Hero2
-from .triggers import Trigger, Response, TRIGGERS_CONDITIONAL
+from .triggers import Trigger, Response, is_conditional
 from .player_state import PlayerState
 from .utils import ConfigReader
 from .vibe import VibeManager
@@ -127,7 +127,7 @@ class Controller:
                 # Add other Vibes if not hacked
                 if not self.vibe_manager.vibe_exists_for_trigger(trigger):
                     for trigger, response in responses.items():
-                        conditional = trigger in TRIGGERS_CONDITIONAL
+                        conditional = is_conditional(trigger)
 
                         if trigger is Trigger.ELIMINATION:
                             new_elims = self.player_state.new_notifs.get("elimination", 0)

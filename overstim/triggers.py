@@ -26,76 +26,6 @@ from .heroes import Hero2
 from .utils import format_enum
 
 
-class Trigger(enum.Enum):
-    ELIMINATION = 1
-    ASSIST = 2
-    SAVE = 3
-    HACKED_BY_SOMBRA = 4
-    BEAMED_BY_MERCY = 5
-    ORBED_BY_ZENYATTA = 6
-    RESURRECT = 7
-    HEAL_BEAM = 8
-    DAMAGE_BEAM = 9
-    GLIDE_BOOST = 10
-    PULSAR_TORPEDOES_LOCK = 11
-    PULSAR_TORPEDOES_FIRE = 12
-    HEALING_SONG = 13
-    SPEED_SONG = 14
-    HARMONY_ORB = 15
-    DISCORD_ORB = 16
-
-
-TRIGGERS_GENERIC: list[Trigger] = [
-    Trigger.ELIMINATION,
-    Trigger.ASSIST,
-    Trigger.SAVE,
-    Trigger.HACKED_BY_SOMBRA,
-    Trigger.BEAMED_BY_MERCY,
-    Trigger.ORBED_BY_ZENYATTA,
-]
-
-
-TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
-    Hero2.MERCY: [
-        Trigger.RESURRECT,
-        Trigger.HEAL_BEAM,
-        Trigger.DAMAGE_BEAM,
-    ],
-    Hero2.JUNO: [
-        Trigger.GLIDE_BOOST,
-        Trigger.PULSAR_TORPEDOES_LOCK,
-        Trigger.PULSAR_TORPEDOES_FIRE,
-    ],
-    Hero2.LUCIO: [
-        Trigger.HEALING_SONG,
-        Trigger.SPEED_SONG,
-    ],
-    Hero2.ZENYATTA: [
-        Trigger.HARMONY_ORB,
-        Trigger.DISCORD_ORB,
-    ],
-}
-
-
-TRIGGERS_CONDITIONAL = {
-    Trigger.BEAMED_BY_MERCY,
-    Trigger.ORBED_BY_ZENYATTA,
-    Trigger.HEAL_BEAM,
-    Trigger.DAMAGE_BEAM,
-    Trigger.PULSAR_TORPEDOES_LOCK,
-    Trigger.PULSAR_TORPEDOES_FIRE,
-    Trigger.HEALING_SONG,
-    Trigger.SPEED_SONG,
-    Trigger.HARMONY_ORB,
-    Trigger.DISCORD_ORB,
-}
-
-
-def hero_triggers(hero: Hero2) -> Iterator[Trigger]:
-    yield from TRIGGERS_SPECIFIC.get(hero, [])
-    yield from TRIGGERS_GENERIC
-
-
 class ResponseType(enum.Enum):
     CONSTANT = 1
     PATTERN = 2
@@ -142,11 +72,11 @@ class Pattern(list[Vibration]):
 
 
 class Response(NamedTuple):
-    type: ResponseType
-    constant: float
-    duration: float
-    pattern: Pattern
-    pattern_loop: int
+    type: ResponseType = ResponseType.CONSTANT
+    intensity: float = 0.1
+    duration: float = 1.0
+    pattern: Pattern = Pattern()
+    pattern_loop: int = 1
 
     def __str__(self) -> str:
         response_dict = self._asdict()
@@ -162,7 +92,7 @@ class Response(NamedTuple):
                           for vibration_dict in response_dict["pattern"])
         assert pattern, "Pattern is empty"
         return cls(type=ResponseType[response_dict["type"]],
-                   constant=response_dict["constant"],
+                   intensity=response_dict["intensity"],
                    duration=response_dict["duration"],
                    pattern=pattern,
                    pattern_loop=response_dict["pattern_loop"])
@@ -170,7 +100,7 @@ class Response(NamedTuple):
     @property
     def vibe_str(self) -> str:
         if self.type is ResponseType.CONSTANT:
-            return f"{self.constant * 100:.0f}%"
+            return f"{self.intensity * 100:.0f}%"
         if self.type is ResponseType.PATTERN:
             return self.pattern.short_str
         if self.type is ResponseType.SILENCE:
@@ -184,3 +114,99 @@ class Response(NamedTuple):
         if self.type is ResponseType.PATTERN:
             return f"{self.pattern_loop} loops"
         return ""
+
+
+class Trigger(enum.Enum):
+    ELIMINATION = 1
+    ASSIST = 2
+    SAVE = 3
+    HACKED_BY_SOMBRA = 4
+    BEAMED_BY_MERCY = 5
+    ORBED_BY_ZENYATTA = 6
+    RESURRECT = 7
+    HEAL_BEAM = 8
+    DAMAGE_BEAM = 9
+    GLIDE_BOOST = 10
+    PULSAR_TORPEDOES_LOCK = 11
+    PULSAR_TORPEDOES_FIRE = 12
+    HEALING_SONG = 13
+    SPEED_SONG = 14
+    HARMONY_ORB = 15
+    DISCORD_ORB = 16
+
+
+TRIGGERS_GENERIC: dict[Trigger, Response] = {
+    Trigger.ELIMINATION: Response(type=ResponseType.CONSTANT, intensity=0.3, duration=6.0),
+    Trigger.ASSIST: Response(type=ResponseType.CONSTANT, intensity=0.15, duration=3.0),
+    Trigger.SAVE: Response(type=ResponseType.CONSTANT, intensity=0.5, duration=4.0),
+    Trigger.HACKED_BY_SOMBRA: Response(
+        type=ResponseType.SILENCE, duration=6.0,
+        pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.3, 0.5), Vibration(0.6, 0.5), Vibration(0.3, 0.25),
+                         Vibration(1.0, 0.75), Vibration(0.0, 0.25), Vibration(1.0, 0.5), Vibration(0.0, 0.25),
+                         Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)])),
+    Trigger.BEAMED_BY_MERCY: Response(type=ResponseType.CONSTANT, intensity=0.3),
+    Trigger.ORBED_BY_ZENYATTA: Response(type=ResponseType.CONSTANT, intensity=0.3),
+}
+
+
+TRIGGERS_SPECIFIC: dict[Hero2, dict[Trigger, Response]] = {
+    Hero2.MERCY: {
+        Trigger.RESURRECT: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=4.0),
+        Trigger.HEAL_BEAM: Response(type=ResponseType.CONSTANT, intensity=0.1),
+        Trigger.DAMAGE_BEAM: Response(type=ResponseType.CONSTANT, intensity=0.3),
+    },
+    Hero2.JUNO: {
+        Trigger.GLIDE_BOOST: Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(0.10, 1.0), Vibration(0.15, 1.0), Vibration(0.20, 1.0), Vibration(0.25, 1.0)])),
+        Trigger.PULSAR_TORPEDOES_LOCK: Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
+                             Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5), Vibration(0.50, 0.5)])),
+        Trigger.PULSAR_TORPEDOES_FIRE: Response(type=ResponseType.CONSTANT, intensity=1.0),
+    },
+    Hero2.LUCIO: {
+        Trigger.HEALING_SONG: Response(type=ResponseType.CONSTANT, intensity=0.15),
+        Trigger.SPEED_SONG: Response(type=ResponseType.CONSTANT, intensity=0.3),
+    },
+    Hero2.ZENYATTA: {
+        Trigger.HARMONY_ORB: Response(type=ResponseType.CONSTANT, intensity=0.15),
+        Trigger.DISCORD_ORB: Response(type=ResponseType.CONSTANT, intensity=0.2),
+    },
+}
+
+
+def hero_triggers(hero: Hero2) -> Iterator[Trigger]:
+    yield from TRIGGERS_SPECIFIC.get(hero, {}).keys()
+    yield from TRIGGERS_GENERIC.keys()
+
+
+TRIGGERS_CONDITIONAL = {
+    Trigger.BEAMED_BY_MERCY,
+    Trigger.ORBED_BY_ZENYATTA,
+    Trigger.HEAL_BEAM,
+    Trigger.DAMAGE_BEAM,
+    Trigger.GLIDE_BOOST,
+    Trigger.PULSAR_TORPEDOES_LOCK,
+    Trigger.PULSAR_TORPEDOES_FIRE,
+    Trigger.HEALING_SONG,
+    Trigger.SPEED_SONG,
+    Trigger.HARMONY_ORB,
+    Trigger.DISCORD_ORB,
+}
+
+
+def is_conditional(trigger: Trigger) -> bool:
+    return trigger in TRIGGERS_CONDITIONAL
+
+
+def default_response(hero: Hero2, trigger: Trigger) -> Response:
+    try:
+        return TRIGGERS_GENERIC[trigger]
+    except KeyError:
+        pass
+    try:
+        return TRIGGERS_SPECIFIC[hero][trigger]
+    except KeyError:
+        pass
+    return Response()
