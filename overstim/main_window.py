@@ -24,9 +24,9 @@ import logging
 import os
 
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
-from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
+from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction
 from PySide6.QtWidgets import (
-    QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel,
+    QMainWindow, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel,
     QDialog, QMessageBox, QProgressBar, QTreeWidget, QTreeWidgetItem, QLineEdit, QSpinBox,
     QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox, QDialogButtonBox)
 from pynput import keyboard
@@ -107,44 +107,46 @@ class MainWindow(QMainWindow):
         self.vibe_intensity = QProgressBar()
         self.vibe_intensity.setRange(0, 1000)
 
-        # Start and Stop buttons
-        self.control_about_button = QPushButton("About")
-        self.control_about_button.clicked.connect(self.slot_about_dialog)
-        self.control_settings_button = QPushButton("Settings")
-        self.control_settings_button.clicked.connect(self.slot_settings_dialog)
-        self.control_reset_button = QPushButton("Reset")
-        self.control_reset_button.clicked.connect(self.slot_reset_button)
-        self.control_log_button = QPushButton("Log")
-        self.control_log_button.clicked.connect(functools.partial(os.startfile, self.path_log))
-        self.control_start_button = QPushButton("Start")
-        self.control_start_button.clicked.connect(self.slot_control_start_button)
-        self.control_stop_button = QPushButton("Stop")
-        self.control_stop_button.clicked.connect(self.slot_control_stop_button)
-        self.control_stop_button.setEnabled(False)
-        control_layout = QHBoxLayout()
-        control_layout.setContentsMargins(0, 0, 0, 0)
-        control_layout.addWidget(self.control_about_button)
-        control_layout.addWidget(self.control_settings_button)
-        control_layout.addWidget(self.control_reset_button)
-        control_layout.addWidget(self.control_log_button)
-        control_layout.addStretch()
-        control_layout.addWidget(self.control_start_button)
-        control_layout.addWidget(self.control_stop_button)
-        self.control_buttons = QWidget()
-        self.control_buttons.setLayout(control_layout)
-
         # Widget layout
         central_layout = QVBoxLayout()
         central_layout.addWidget(self.trigger_tree)
         central_layout.addWidget(self.hero_box)
         central_layout.addWidget(self.status_box)
         central_layout.addWidget(self.vibe_intensity)
-        central_layout.addWidget(self.control_buttons)
         central_widget = QWidget()
         central_widget.setLayout(central_layout)
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim")
         self.setWindowIcon(QIcon(os.path.join(self.path_assets, "icon.ico")))
+
+        # MENU BAR #####################################################################################################
+
+        menu_bar = self.menuBar()
+
+        self.action_start = QAction("Start")
+        self.action_start.triggered.connect(self.slot_control_start_button)
+        menu_bar.addAction(self.action_start)
+
+        self.action_stop = QAction("Stop")
+        self.action_stop.setEnabled(False)
+        self.action_stop.triggered.connect(self.slot_control_stop_button)
+        menu_bar.addAction(self.action_stop)
+
+        self.action_config = QAction("Settings")
+        self.action_config.triggered.connect(self.slot_settings_dialog)
+        menu_bar.addAction(self.action_config)
+
+        self.action_reset = QAction("Reset")
+        self.action_reset.triggered.connect(self.slot_reset_button)
+        menu_bar.addAction(self.action_reset)
+
+        self.action_log = QAction("Log")
+        self.action_log.triggered.connect(functools.partial(os.startfile, self.path_log))
+        menu_bar.addAction(self.action_log)
+
+        self.action_about = QAction("About")
+        self.action_about.triggered.connect(self.slot_about_dialog)
+        menu_bar.addAction(self.action_about)
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
@@ -281,8 +283,8 @@ class MainWindow(QMainWindow):
         except Exception as e:
             self.slot_crash_dialog("Failed to start the controller thread.", e)
             return
-        self.control_start_button.setEnabled(False)
-        self.control_stop_button.setEnabled(True)
+        self.action_start.setEnabled(False)
+        self.action_stop.setEnabled(True)
         self.controller_thread.signal_crash.connect(self.slot_crash_dialog)
         self.controller_thread.finished.connect(self.slot_controller_finished)
         self.controller_thread.start()
@@ -292,8 +294,8 @@ class MainWindow(QMainWindow):
     def slot_controller_finished(self) -> None:
         if self.controller_thread is None:
             return
-        self.control_start_button.setEnabled(True)
-        self.control_stop_button.setEnabled(False)
+        self.action_start.setEnabled(True)
+        self.action_stop.setEnabled(False)
         self.controller_thread.quit()
         self.controller_thread.wait()
         self.controller_thread = None
@@ -301,7 +303,7 @@ class MainWindow(QMainWindow):
     def slot_control_stop_button(self) -> None:
         if self.controller_thread is None:
             return
-        self.control_stop_button.setEnabled(False)
+        self.action_stop.setEnabled(False)
         self.controller_thread.stop()
 
     def update_controller(self) -> None:
