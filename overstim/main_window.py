@@ -466,42 +466,37 @@ class ResponseDialog(QDialog):
         self.setWindowTitle(f"{format_enum(hero)} / {format_enum(trigger)}")
 
         # Create widgets
-        self.type_label = QLabel("Type:")
         self.type_combo = QComboBox()
         self.type_combo.addItems([format_enum(response_type) for response_type in ResponseType])
         self.type_combo.setCurrentIndex(response.type.value - 1)
         self.type_combo.currentIndexChanged.connect(self.hide_ui)
-        self.intensity_label = QLabel("Intensity:")
         self.intensity_spin = QSpinBox()
         self.intensity_spin.setRange(0, 100)
         self.intensity_spin.setSingleStep(5)
         self.intensity_spin.setSuffix("%")
         self.intensity_spin.setValue(int(response.intensity * 100))
-        self.duration_label = QLabel("Duration:")
         self.duration_spin = QDoubleSpinBox()
         self.duration_spin.setRange(0.0, 60.0)
         self.duration_spin.setDecimals(1)
         self.duration_spin.setSingleStep(1.0)
         self.duration_spin.setSuffix("s")
         self.duration_spin.setValue(response.duration)
-        self.pattern_label = QLabel("Pattern:\n"
-                                    "List of intensity and duration pairs.\n"
-                                    "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
-                                    "Equivalent: 20 2.5, 65 1, 5 4")
         self.pattern_edit = QLineEdit(str(response.pattern))
-        self.pattern_loop_label = QLabel("Loop count:\n"
-                                         "How often the pattern is repeated.")
+        self.pattern_edit.setToolTip("List of intensity and duration pairs.\n"
+                                     "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
+                                     "Equivalent: 20 2.5, 65 1, 5 4")
         self.pattern_loop_spin = QSpinBox()
         self.pattern_loop_spin.setRange(1, 1000)
         self.pattern_loop_spin.setValue(response.pattern_loop)
+        self.pattern_loop_spin.setToolTip("How often the pattern is repeated.")
 
         # Form layout
         self.form_layout = QFormLayout()
-        self.form_layout.addRow(self.type_label, self.type_combo)
-        self.form_layout.addRow(self.intensity_label, self.intensity_spin)
-        self.form_layout.addRow(self.duration_label, self.duration_spin)
-        self.form_layout.addRow(self.pattern_label, self.pattern_edit)
-        self.form_layout.addRow(self.pattern_loop_label, self.pattern_loop_spin)
+        self.form_layout.addRow(QLabel("Type:"), self.type_combo)
+        self.form_layout.addRow(QLabel("Intensity:"), self.intensity_spin)
+        self.form_layout.addRow(QLabel("Duration:"), self.duration_spin)
+        self.form_layout.addRow(QLabel("Pattern:"), self.pattern_edit)
+        self.form_layout.addRow(QLabel("Loop count:"), self.pattern_loop_spin)
 
         # Buttons
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
