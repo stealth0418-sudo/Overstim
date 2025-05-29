@@ -19,6 +19,7 @@
 
 import enum
 import logging
+import time
 from typing import NamedTuple
 
 
@@ -56,3 +57,25 @@ def round_value_to_nearest_step(value: float, step: float) -> float:
 
 def format_enum(enum_: enum.Enum) -> str:
     return " ".join(word.capitalize() for word in enum_.name.split("_"))
+
+
+class FPSCalculator:
+    def __init__(self, window_duration: float) -> None:
+        self.window_duration = window_duration
+        self.frame_times = []
+
+    def update(self, current_time: float) -> None:
+        """Call this method each time a frame occurs."""
+
+        # Add the current frame time
+        self.frame_times.append(current_time)
+
+        # Remove frame times that are older than the window duration
+        while self.frame_times and self.frame_times[0] < current_time - self.window_duration:
+            del self.frame_times[0]
+
+    def get_fps(self) -> float:
+        """Returns the current FPS based on the frame times within the window."""
+
+        # FPS is the number of frames divided by the duration
+        return len(self.frame_times) / self.window_duration

@@ -27,7 +27,7 @@ from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 from .heroes import Hero2
 from .triggers import Trigger, Response, is_conditional
 from .player_state import PlayerState
-from .utils import Config
+from .utils import Config, FPSCalculator
 from .vibe import VibeManager
 
 
@@ -48,6 +48,7 @@ class Controller:
             asset_path=asset_path)
 
         # Program state
+        self.fps_calculator = FPSCalculator(window_duration=5.0)
         self.state_device_count = 0
 
     async def run(self) -> None:
@@ -113,6 +114,7 @@ class Controller:
                     current_time >= last_refresh + (1 / float(self.config.dead_refresh_rate))):
                 last_refresh = current_time
                 self.player_state.refresh()
+                self.fps_calculator.update(current_time)
 
                 # Add other Vibes if not hacked
                 for trigger, response in self.responses[self.player_state.hero.name].items():
@@ -225,3 +227,6 @@ class Controller:
     ) -> None:
         self.player_state.switch_hero(hero_auto_detect, hero)
         self.responses = responses
+
+    def get_fps(self) -> float:
+        return self.fps_calculator.get_fps()

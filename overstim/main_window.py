@@ -352,7 +352,7 @@ class MainWindow(QMainWindow):
             if hero_status != self.status_hero.text():
                 new_hero = current_hero
             devices_connected = self.controller_thread.controller.state_device_count
-            fps = 0.1
+            fps = self.controller_thread.controller.get_fps()
             all_intensities = self.controller_thread.controller.vibe_manager.all_intensities
         else:
             vibe_intensity = 0.0
