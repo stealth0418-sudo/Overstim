@@ -19,7 +19,7 @@
 
 import logging
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import NamedTuple
 
 import buttplug
@@ -54,36 +54,19 @@ class VibeManager:
         self.real_intensity = 0.0
         self.all_intensities: dict[Trigger, list[float]] = defaultdict(list)
 
-    def _add_vibe(self, vibe: Vibe) -> None:
-        self.vibes[vibe.trigger].append(vibe)
-
     def add_vibe(self, trigger: Trigger, response: Response) -> None:
-        self._add_vibe(Vibe(response, trigger, self.current_time))
-
-    def _remove_vibe(self, vibe: Vibe) -> None:
-        self.vibes[vibe.trigger].remove(vibe)
-        if not self.vibes[vibe.trigger]:
-            del self.vibes[vibe.trigger]
-
-    def remove_vibe_by_trigger(self, trigger: Trigger) -> None:
-        try:
-            del self.vibes[trigger][0]
-        except IndexError:
-            pass
+        vibe = Vibe(response, trigger, self.current_time)
+        self.vibes[trigger].append(vibe)
 
     def toggle_vibe_to_condition(self, trigger: Trigger, response: Response, condition: bool) -> None:
         vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger)
         if condition and not vibe_exists_for_trigger:
             self.add_vibe(trigger, response)
         elif not condition and vibe_exists_for_trigger:
-            self.remove_vibe_by_trigger(trigger)
+            del self.vibes[trigger]
 
-    def clear_vibes(self, triggers: Iterable[Trigger] | None = None) -> None:
-        if triggers is None:
-            self.vibes.clear()
-        else:
-            for trigger in triggers:
-                del self.vibes[trigger]
+    def clear_vibes(self) -> None:
+        self.vibes.clear()
 
     async def stop_all_devices(self, devices: Sequence[buttplug.Device]) -> None:
         self.clear_vibes()
@@ -102,9 +85,6 @@ class VibeManager:
                 return True
         return False
 
-    def count_vibes_for_trigger(self, trigger: Trigger) -> int:
-        return len(self.vibes[trigger])
-
     def _get_total_intensity(self) -> float:
         total_intensity = 0.0
         self.all_intensities.clear()
@@ -112,7 +92,7 @@ class VibeManager:
             for vibe in vibes:
                 intensity = vibe.get_intensity(self.current_time)
                 if intensity is None:
-                    self._remove_vibe(vibe)
+                    self.vibes[vibe.trigger].remove(vibe)
                 else:
                     total_intensity += intensity
                     self.all_intensities[trigger].append(intensity)
