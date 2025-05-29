@@ -136,17 +136,17 @@ class MainWindow(QMainWindow):
         self.action_config.triggered.connect(self.slot_settings_dialog)
         menu_bar.addAction(self.action_config)
 
-        self.action_reset = QAction("Reset")
-        self.action_reset.triggered.connect(self.slot_reset_button)
-        menu_bar.addAction(self.action_reset)
+        self.action_about = QAction("About")
+        self.action_about.triggered.connect(self.slot_about_dialog)
+        menu_bar.addAction(self.action_about)
 
         self.action_log = QAction("Log")
         self.action_log.triggered.connect(functools.partial(os.startfile, self.path_log))
         menu_bar.addAction(self.action_log)
 
-        self.action_about = QAction("About")
-        self.action_about.triggered.connect(self.slot_about_dialog)
-        menu_bar.addAction(self.action_about)
+        self.action_reset = QAction("Reset")
+        self.action_reset.triggered.connect(self.slot_reset_button)
+        menu_bar.addAction(self.action_reset)
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
