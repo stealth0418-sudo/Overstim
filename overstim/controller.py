@@ -27,12 +27,12 @@ from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 from .heroes import Hero2
 from .triggers import Trigger, Response, is_conditional
 from .player_state import PlayerState
-from .utils import ConfigReader
+from .utils import Config
 from .vibe import VibeManager
 
 
 class Controller:
-    def __init__(self, config: ConfigReader, asset_path: str) -> None:
+    def __init__(self, config: Config, asset_path: str) -> None:
         self.config = config
 
         # Input attributes
@@ -43,8 +43,8 @@ class Controller:
         self.client = Client("OverStim", ProtocolSpec.v3)
         self.vibe_manager = VibeManager(self.config)
         self.player_state = PlayerState(
-            gpu_id=self.config.GPU_ID,
-            monitor_id=self.config.MONITOR_ID,
+            gpu_id=self.config.gpu_id,
+            monitor_id=self.config.monitor_id,
             asset_path=asset_path)
 
         # Program state
@@ -55,16 +55,15 @@ class Controller:
         try:
 
             # Connect to Intiface
-            if self.config.USING_INTIFACE:
-                connector = WebsocketConnector(f"{self.config.WEBSOCKET_ADDRESS}:{self.config.WEBSOCKET_PORT}",
-                                               logger=self.client.logger)
+            if self.config.using_intiface:
+                connector = WebsocketConnector(self.config.websocket_address, logger=self.client.logger)
                 await self.client.connect(connector)
                 logging.info("Connected to Intiface")
 
                 if self.client.connected:
                     await self.client.start_scanning()
                     scanning = True
-                    if not self.config.CONTINUOUS_SCANNING:
+                    if not self.config.continuous_scanning:
                         await asyncio.sleep(0.2)
                         await self.client.stop_scanning()
                         scanning = False
@@ -76,7 +75,7 @@ class Controller:
         finally:
             await self.vibe_manager.stop_all_devices(self.get_devices())
             self.player_state.stop_tracking()
-            if self.config.USING_INTIFACE and self.client.connected:
+            if self.config.using_intiface and self.client.connected:
                 if scanning:
                     await self.client.stop_scanning()
                 await self.client.disconnect()
@@ -85,12 +84,12 @@ class Controller:
     async def loop(self) -> None:
         # Initialize player state
         self.player_state.supported_heroes[Hero2.LUCIO].crossfade_buffer_size = \
-            self.config.LUCIO_CROSSFADE_BUFFER
+            self.config.lucio_crossfade_buffer
         self.player_state.supported_heroes[Hero2.MERCY].beam_disconnect_buffer_size = \
-            self.config.MERCY_BEAM_DISCONNECT_BUFFER
+            self.config.mercy_beam_disconnect_buffer
         self.player_state.supported_heroes[Hero2.ZENYATTA].orb_disconnect_buffer_size = \
-            self.config.ZEN_ORB_DISCONNECT_BUFFER
-        self.player_state.start_tracking(self.config.MAX_REFRESH_RATE)
+            self.config.zen_orb_disconnect_buffer
+        self.player_state.start_tracking(self.config.max_refresh_rate)
 
         # Initialize variables
         last_refresh = 0
@@ -101,7 +100,7 @@ class Controller:
 
         while not self.stop_request:
 
-            if self.config.USING_INTIFACE:
+            if self.config.using_intiface:
                 assert self.client.connected, "Lost connection to Intiface."
 
             counter += 1
@@ -111,7 +110,7 @@ class Controller:
 
             if not self.player_state.is_dead or (
                     self.player_state.is_dead and
-                    current_time >= last_refresh + (1 / float(self.config.DEAD_REFRESH_RATE))):
+                    current_time >= last_refresh + (1 / float(self.config.dead_refresh_rate))):
                 last_refresh = current_time
                 self.player_state.refresh()
 
@@ -214,7 +213,7 @@ class Controller:
 
     def get_devices(self) -> list[Device]:
         return [device for device in self.client.devices.values()
-                if device.name not in self.config.EXCLUDED_DEVICE_NAMES]
+                if device.name not in self.config.excluded_device_names]
 
     def update_device_count(self, last_device_count: int) -> int:
         current_device_count = len(self.get_devices())

@@ -106,7 +106,7 @@ class Juno(Hero):
 class Lucio(Hero):
     def __init__(self) -> None:
         super().__init__(name=Hero2.LUCIO, role="Support")
-        self.crossfade_buffer_size = 6  # Overridden by config.ini
+        self.crossfade_buffer_size = 6  # Overridden by config
         self.healing_song = False
         self.speed_song = False
         self.healing_song_buffer = 0
@@ -151,7 +151,7 @@ class Mercy(Hero):
             "mercy_pistol",
             "mercy_pistol_ult",
         ])
-        self.beam_disconnect_buffer_size = 8  # Overridden by config.ini
+        self.beam_disconnect_buffer_size = 8  # Overridden by config
         self.heal_beam = False
         self.damage_beam = False
         self.resurrecting = False
@@ -195,7 +195,7 @@ class Zenyatta(Hero):
     def __init__(self) -> None:
         super().__init__(name=Hero2.ZENYATTA, role="Support")
         # Orbs take up to 0.8s to switch targets at max range (w/ ~40ms RTT)
-        self.orb_disconnect_buffer_size = 30  # Overridden by config.ini
+        self.orb_disconnect_buffer_size = 30  # Overridden by config
         self.harmony_orb = False
         self.discord_orb = False
         self.harmony_orb_buffer = 0

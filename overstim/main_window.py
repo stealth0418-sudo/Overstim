@@ -28,13 +28,13 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QIcon
 from PySide6.QtWidgets import (
     QMainWindow, QPushButton, QHBoxLayout, QVBoxLayout, QWidget, QGroupBox, QGridLayout, QComboBox, QLabel,
     QDialog, QMessageBox, QProgressBar, QTreeWidget, QTreeWidgetItem, QLineEdit, QSpinBox,
-    QDoubleSpinBox, QAbstractItemView, QHeaderView)
+    QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox, QDialogButtonBox)
 from pynput import keyboard
 
 from .controller import Controller
 from .heroes import Hero2
 from .triggers import Trigger, is_conditional, hero_triggers, Response, ResponseType, Pattern, default_response
-from .utils import ConfigReader, format_enum
+from .utils import Config, format_enum
 
 
 class MainWindow(QMainWindow):
@@ -51,6 +51,7 @@ class MainWindow(QMainWindow):
         # INITIALIZE SETTINGS ##########################################################################################
 
         self.settings = QSettings("OverStim", "OverStim")
+        self.config = self.get_settings_config()
 
         # INITIALIZE USER INTERFACE ####################################################################################
 
@@ -109,8 +110,8 @@ class MainWindow(QMainWindow):
         # Start and Stop buttons
         self.control_about_button = QPushButton("About")
         self.control_about_button.clicked.connect(self.slot_about_dialog)
-        self.control_options_button = QPushButton("Options")
-        self.control_options_button.clicked.connect(self.slot_options_button)
+        self.control_settings_button = QPushButton("Settings")
+        self.control_settings_button.clicked.connect(self.slot_settings_dialog)
         self.control_reset_button = QPushButton("Reset")
         self.control_reset_button.clicked.connect(self.slot_reset_button)
         self.control_log_button = QPushButton("Log")
@@ -123,7 +124,7 @@ class MainWindow(QMainWindow):
         control_layout = QHBoxLayout()
         control_layout.setContentsMargins(0, 0, 0, 0)
         control_layout.addWidget(self.control_about_button)
-        control_layout.addWidget(self.control_options_button)
+        control_layout.addWidget(self.control_settings_button)
         control_layout.addWidget(self.control_reset_button)
         control_layout.addWidget(self.control_log_button)
         control_layout.addStretch()
@@ -147,18 +148,6 @@ class MainWindow(QMainWindow):
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
-        # Read the config file
-        path_config = os.path.join(self.path, "config.ini")
-        path_config_default = os.path.join(self.path, "config_default.ini")
-        self.config = ConfigReader(path_config, path_config_default)
-        if self.config.exception is not None:
-            QMessageBox.critical(
-                self, "Invalid config file",
-                "Your config file contains an error, so OverStim will now launch with default options instead.\n\n"
-                f"The error:\n{self.config.exception}\n\n"
-                f"Your config.ini:\n{path_config}\n\n"
-                f"Original config.ini for comparison:\n{path_config_default}")
-
         # Controller thread to perform main program functions
         self.controller_thread: ControllerThread | None = None
 
@@ -173,7 +162,7 @@ class MainWindow(QMainWindow):
 
         # Set up global keyboard hotkey using pynput for emergency stops
         self.pynput_hotkey = keyboard.HotKey(
-            keys=keyboard.HotKey.parse(self.config.EMERGENCY_STOP_KEY_COMBO),
+            keys=keyboard.HotKey.parse(self.config.emergency_stop_key_combo),
             on_activate=self.pynput_on_activate)
         self.pynput_listener = keyboard.Listener(
             on_press=self.pynput_for_canonical(self.pynput_hotkey.press),
@@ -219,6 +208,16 @@ class MainWindow(QMainWindow):
             logging.error("Failed to load setting; using default.", exc_info=e)
         return enabled
 
+    def get_settings_config(self) -> Config:
+        default_config = Config()
+        new_values = {}
+        for name, default_value in default_config._asdict().items():
+            key = f"config/{name}"
+            value = self.settings.value(key, default_value, type=type(default_value))
+            logging.info(f"Setting load: {key}={value}")
+            new_values[name] = value
+        return Config(**new_values)
+
     def set_settings_response(self, hero: Hero2, trigger: Trigger, response: Response) -> None:
         key = f"{hero.name}/{trigger.name}/response"
         value = str(response)
@@ -230,6 +229,12 @@ class MainWindow(QMainWindow):
         value = enabled
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
+
+    def set_settings_config(self, config: Config) -> None:
+        for name, value in config._asdict().items():
+            key = f"config/{name}"
+            logging.info(f"Setting update: {key}={value}")
+            self.settings.setValue(key, value)
 
     def slot_trigger_changed(self, item: QTreeWidgetItem, column: int) -> None:
         if column != 1:
@@ -392,24 +397,25 @@ class MainWindow(QMainWindow):
         about_dialog = AboutDialog(self, self.version, self.path_assets)
         about_dialog.exec()
 
-    def slot_options_button(self) -> None:
-        QMessageBox.information(
-            self, "Options",
-            "The configuration file will be opened. "
-            "Please be sure to save it after making changes. "
-            "You need to close and reopen OverStim to apply the changes.")
-        try:
-            os.startfile(os.path.join(self.path, "config.ini"))
-        except Exception as e:
-            self.slot_crash_dialog("Failed to open the config file.", e)
+    def slot_settings_dialog(self) -> None:
+        # Open the settings dialog
+        dialog = ConfigDialog(self, self.config)
+        # Save updated settings
+        if dialog.exec() == QDialog.Accepted:
+            try:
+                self.config = dialog.get_config()
+            except Exception as e:
+                self.slot_crash_dialog("Invalid input.", e)
+            else:
+                self.set_settings_config(self.config)
 
     def slot_reset_button(self) -> None:
         message_box = QMessageBox(self)
         message_box.setIcon(QMessageBox.Icon.Warning)
         message_box.setWindowTitle("Reset")
         message_box.setText("Are you sure you want to reset the vibration customization for all triggers, "
-            "as well as all advanced settings, to the default values?\n"
-            "If you press Yes, you have to restart OverStim.")
+                            "as well as all settings, to the default values?\n"
+                            "If you press Yes, you have to restart OverStim.")
         message_box.setStandardButtons(QMessageBox.Yes | QMessageBox.Cancel)
         message_box.setDefaultButton(QMessageBox.Cancel)
         result = message_box.exec()
@@ -430,7 +436,7 @@ class MainWindow(QMainWindow):
 class ControllerThread(QThread):
     signal_crash = Signal(str, BaseException)
 
-    def __init__(self, config: ConfigReader, path_assets: str) -> None:
+    def __init__(self, config: Config, path_assets: str) -> None:
         super().__init__()
         self.controller = Controller(config, path_assets)
 
@@ -487,48 +493,38 @@ class ResponseDialog(QDialog):
         self.pattern_loop_spin.setRange(1, 1000)
         self.pattern_loop_spin.setValue(response.pattern_loop)
 
-        # Layout
-        layout = QVBoxLayout()
-        layout.addWidget(self.type_label)
-        layout.addWidget(self.type_combo)
-        layout.addWidget(self.intensity_label)
-        layout.addWidget(self.intensity_spin)
-        layout.addWidget(self.duration_label)
-        layout.addWidget(self.duration_spin)
-        layout.addWidget(self.pattern_label)
-        layout.addWidget(self.pattern_edit)
-        layout.addWidget(self.pattern_loop_label)
-        layout.addWidget(self.pattern_loop_spin)
+        # Form layout
+        self.form_layout = QFormLayout()
+        self.form_layout.addRow(self.type_label, self.type_combo)
+        self.form_layout.addRow(self.intensity_label, self.intensity_spin)
+        self.form_layout.addRow(self.duration_label, self.duration_spin)
+        self.form_layout.addRow(self.pattern_label, self.pattern_edit)
+        self.form_layout.addRow(self.pattern_loop_label, self.pattern_loop_spin)
 
         # Buttons
-        ok_button = QPushButton("OK")
-        cancel_button = QPushButton("Cancel")
-        button_layout = QHBoxLayout()
-        button_layout.addStretch()
-        button_layout.addWidget(ok_button)
-        button_layout.addWidget(cancel_button)
-        layout.addLayout(button_layout)
+        button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        button_box.accepted.connect(self.accept)
+        button_box.rejected.connect(self.reject)
+
+        # Set the main layout
+        layout = QVBoxLayout()
+        layout.addLayout(self.form_layout)
+        layout.addWidget(button_box)
         self.setLayout(layout)
 
         # Initiate UI hiding state
         self.hide_ui(self.type_combo.currentIndex())
 
-        # Connect signals
-        ok_button.clicked.connect(self.accept)
-        cancel_button.clicked.connect(self.reject)
-
     def hide_ui(self, type_index: int) -> None:
         response_type = ResponseType(type_index + 1)
-        self.intensity_label.setVisible(response_type is ResponseType.CONSTANT)
-        self.intensity_spin.setVisible(response_type is ResponseType.CONSTANT)
-        self.duration_label.setVisible(response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and
-                                       not self.conditional)
-        self.duration_spin.setVisible(response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and
-                                      not self.conditional)
-        self.pattern_label.setVisible(response_type is ResponseType.PATTERN)
-        self.pattern_edit.setVisible(response_type is ResponseType.PATTERN)
-        self.pattern_loop_label.setVisible(response_type is ResponseType.PATTERN and not self.conditional)
-        self.pattern_loop_spin.setVisible(response_type is ResponseType.PATTERN and not self.conditional)
+        self.form_layout.setRowVisible(
+            self.intensity_spin, response_type is ResponseType.CONSTANT)
+        self.form_layout.setRowVisible(
+            self.duration_spin, response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and not self.conditional)
+        self.form_layout.setRowVisible(
+            self.pattern_edit, response_type is ResponseType.PATTERN)
+        self.form_layout.setRowVisible(
+            self.pattern_loop_spin, response_type is ResponseType.PATTERN and not self.conditional)
         self.adjustSize()
         self.adjustPosition(self.parentWidget())
 
@@ -541,17 +537,162 @@ class ResponseDialog(QDialog):
             pattern_loop=self.pattern_loop_spin.value())
 
 
+class ConfigDialog(QDialog):
+    def __init__(self, parent: QWidget, config: Config) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("Settings")
+
+        # Create a form layout for the settings
+        form_layout = QFormLayout()
+
+        # MAX_VIBE_INTENSITY
+        self.max_vibe_intensity = QDoubleSpinBox()
+        self.max_vibe_intensity.setRange(0.0, 1.0)
+        self.max_vibe_intensity.setSingleStep(0.1)
+        self.max_vibe_intensity.setValue(config.max_vibe_intensity)
+        self.max_vibe_intensity.setToolTip(
+            "Allows you to limit the maximum vibration intensity. Cannot be less than 0 or greater than 1.")
+        form_layout.addRow(QLabel("Max Vibe Intensity:"), self.max_vibe_intensity)
+
+        # EMERGENCY_STOP_KEY_COMBO
+        self.emergency_stop_key_combo = QLineEdit(config.emergency_stop_key_combo)
+        self.emergency_stop_key_combo.setToolTip(
+            "Defines the key combination to trigger an emergency stop. A maximum of three keys can be included. Key "
+            "names can be found here: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
+        form_layout.addRow(QLabel("Emergency Stop Key Combo:"), self.emergency_stop_key_combo)
+
+        # SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY
+        self.scale_all_intensities = QCheckBox()
+        self.scale_all_intensities.setChecked(config.scale_all_intensities_by_max_intensity)
+        self.scale_all_intensities.setToolTip(
+            "#Multiplies all intensities by MAX_VIBE_INTENSITY e.g. if MAX_VIBE_INTENSITY is 0.5 then all vibration "
+            "triggers will be half as intense. Recommended True. When false, intensity is capped by MAX_INTENSITY but "
+            "not scaled by it. May cause added intensities to vary by one vibration step due to rounding, depending on "
+            "how many vibration steps your device supports.")
+        form_layout.addRow(QLabel("Scale All Intensities by Max Intensity:"), self.scale_all_intensities)
+
+        # CONTINUOUS_SCANNING
+        self.continuous_scanning = QCheckBox()
+        self.continuous_scanning.setChecked(config.continuous_scanning)
+        self.continuous_scanning.setToolTip("Keep scanning for new devices until program closes.")
+        form_layout.addRow(QLabel("Continuous Scanning:"), self.continuous_scanning)
+
+        # EXCLUDED_DEVICE_NAMES
+        self.excluded_device_names = QLineEdit("; ".join(config.excluded_device_names))
+        self.excluded_device_names.setToolTip(
+            "Exclude devices from having their vibration controlled. Separate entries with a semicolon (;).")
+        form_layout.addRow(QLabel("Excluded Device Names:"), self.excluded_device_names)
+
+        # USING_INTIFACE
+        self.using_intiface = QCheckBox()
+        self.using_intiface.setChecked(config.using_intiface)
+        self.using_intiface.setToolTip("Disable if you want to test without Intiface.")
+        form_layout.addRow(QLabel("Using Intiface:"), self.using_intiface)
+
+        # WEBSOCKET_ADDRESS
+        self.websocket_address = QLineEdit(config.websocket_address)
+        self.websocket_address.setToolTip("Must match whatever is set in Intiface.")
+        form_layout.addRow(QLabel("WebSocket Address:"), self.websocket_address)
+
+        # GPU_ID
+        self.gpu_id = QSpinBox()
+        self.gpu_id.setRange(0, 10)
+        self.gpu_id.setValue(config.gpu_id)
+        self.gpu_id.setToolTip("Select the GPU that Overwatch is running on, starting count at 0.")
+        form_layout.addRow(QLabel("GPU ID:"), self.gpu_id)
+
+        # MONITOR_ID
+        self.monitor_id = QSpinBox()
+        self.monitor_id.setRange(0, 10)
+        self.monitor_id.setValue(config.monitor_id)
+        self.monitor_id.setToolTip("Select the Monitor that Overwatch is running on, starting count at 0.")
+        form_layout.addRow(QLabel("Monitor ID:"), self.monitor_id)
+
+        # MAX_REFRESH_RATE
+        self.max_refresh_rate = QSpinBox()
+        self.max_refresh_rate.setRange(1, 160)
+        self.max_refresh_rate.setValue(config.max_refresh_rate)
+        self.max_refresh_rate.setToolTip(
+            "How many times per second OverStim should check the screen. Higher values require a larger "
+            "BEAM_DISCONNECT_BUFFER, to prevent minor issues with Mercy's beam detection.")
+        form_layout.addRow(QLabel("Max Refresh Rate:"), self.max_refresh_rate)
+
+        # DEAD_REFRESH_RATE
+        self.dead_refresh_rate = QSpinBox()
+        self.dead_refresh_rate.setRange(1, 160)
+        self.dead_refresh_rate.setValue(config.dead_refresh_rate)
+        self.dead_refresh_rate.setToolTip(
+            "How many times per second OverStim should check the screen when the player is dead.")
+        form_layout.addRow(QLabel("Dead Refresh Rate:"), self.dead_refresh_rate)
+
+        # LUCIO_CROSSFADE_BUFFER
+        self.lucio_crossfade_buffer = QSpinBox()
+        self.lucio_crossfade_buffer.setRange(0, 100)
+        self.lucio_crossfade_buffer.setValue(config.lucio_crossfade_buffer)
+        self.lucio_crossfade_buffer.setToolTip(
+            "Prevents pause in vibration while switching song. See comment on MERCY_BEAM_DISCONNECT_BUFFER. Unsure if "
+            "latency affects this one.")
+        form_layout.addRow(QLabel("Lucio Crossfade Buffer:"), self.lucio_crossfade_buffer)
+
+        # MERCY_BEAM_DISCONNECT_BUFFER
+        self.mercy_beam_disconnect_buffer = QSpinBox()
+        self.mercy_beam_disconnect_buffer.setRange(0, 100)
+        self.mercy_beam_disconnect_buffer.setValue(config.mercy_beam_disconnect_buffer)
+        self.mercy_beam_disconnect_buffer.setToolTip(
+            "#Amount of confirmations needed to confirm that Mercy's beam has truly disconnected. Affected by in-game "
+            "latency and MAX_REFRESH_RATE. Higher in-game latency requires a larger buffer. 9 seemed to work for me on "
+            "around 40ms latency, YMMV.")
+        form_layout.addRow(QLabel("Mercy Beam Disconnect Buffer:"), self.mercy_beam_disconnect_buffer)
+
+        # ZEN_ORB_DISCONNECT_BUFFER
+        self.zen_orb_disconnect_buffer = QSpinBox()
+        self.zen_orb_disconnect_buffer.setRange(0, 100)
+        self.zen_orb_disconnect_buffer.setValue(config.zen_orb_disconnect_buffer)
+        self.zen_orb_disconnect_buffer.setToolTip(
+            "Prevents pause in vibration while switching orb target. See comment on MERCY_BEAM_DISCONNECT_BUFFER. "
+            "Unsure if latency affects this one, but distance from target does.")
+        form_layout.addRow(QLabel("Zen Orb Disconnect Buffer:"), self.zen_orb_disconnect_buffer)
+
+        # Add OK and Cancel buttons
+        button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        button_box.accepted.connect(self.accept)
+        button_box.rejected.connect(self.reject)
+
+        # Set the main layout
+        layout = QVBoxLayout()
+        layout.addLayout(form_layout)
+        layout.addWidget(button_box)
+        self.setLayout(layout)
+
+    def get_config(self) -> Config:
+        return Config(
+            max_vibe_intensity=self.max_vibe_intensity.value(),
+            emergency_stop_key_combo=self.emergency_stop_key_combo.text(),
+            scale_all_intensities_by_max_intensity=self.scale_all_intensities.isChecked(),
+            continuous_scanning=self.continuous_scanning.isChecked(),
+            excluded_device_names=[name.strip() for name in self.excluded_device_names.text().split(';')],
+            using_intiface=self.using_intiface.isChecked(),
+            websocket_address=self.websocket_address.text(),
+            gpu_id=self.gpu_id.value(),
+            monitor_id=self.monitor_id.value(),
+            max_refresh_rate=self.max_refresh_rate.value(),
+            dead_refresh_rate=self.dead_refresh_rate.value(),
+            lucio_crossfade_buffer=self.lucio_crossfade_buffer.value(),
+            mercy_beam_disconnect_buffer=self.mercy_beam_disconnect_buffer.value(),
+            zen_orb_disconnect_buffer=self.zen_orb_disconnect_buffer.value())
+
+
 class AboutDialog(QDialog):
     PROGRAM_TEXT = """
         <p><b>OverStim {}</b><br>
         Controls sex toys based on the game Overwatch 2</p>
-        
+
         <p>Copyright © 2023-2025 cryo-es<br>
         Copyright © 2024-2025 Pharmercy69</p>
-        
+
         <p>To find usage instructions, contact info, a Discord invite, and the source code, visit the homepage at
         <a href="https://codeberg.org/pharmercy/OverStim">https://codeberg.org/pharmercy/OverStim</a>.</p>
-        
+
         <p>Have fun &hearts;</p>
         """
     LICENSE_TEXT = """
@@ -559,12 +700,12 @@ class AboutDialog(QDialog):
         it under the terms of the GNU Affero General Public License as
         published by the Free Software Foundation, either version 3 of the
         License, or (at your option) any later version.</p>
-        
+
         <p>This program is distributed in the hope that it will be useful,
         but WITHOUT ANY WARRANTY; without even the implied warranty of
         MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
         GNU Affero General Public License for more details.</p>
-        
+
         <p>You should have received a copy of the GNU Affero General Public License
         along with this program.  If not, see 
         <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>

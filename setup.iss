@@ -16,8 +16,6 @@ SetupIconFile="{#MyAppIcon}"
 [Files]
 Source: "dist\OverStim\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "overstim\version.txt"; DestDir: "{app}\overstim"; Flags: ignoreversion
-Source: "config.ini"; DestDir: "{app}"; Flags: onlyifdoesntexist
-Source: "config_default.ini"; DestDir: "{app}"; Flags: ignoreversion
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"
@@ -26,8 +24,8 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename:"{app}\{#MyAppIcon}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename:"{app}\{#MyAppIcon}"; Tasks: desktopicon
 
-; [InstallDelete]
-; Type: filesandordirs; Name: "{app}\*"
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\*"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Run {#MyAppName}"; Flags: nowait postinstall skipifsilent

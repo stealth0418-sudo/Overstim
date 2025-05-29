@@ -25,7 +25,7 @@ from typing import NamedTuple
 import buttplug
 
 from .triggers import Response, Trigger, ResponseType
-from .utils import clamp_value, round_value_to_nearest_step, ConfigReader, format_enum
+from .utils import clamp_value, round_value_to_nearest_step, Config, format_enum
 
 
 class BuiltVibration(NamedTuple):
@@ -69,7 +69,7 @@ class Vibe:
 
 
 class VibeManager:
-    def __init__(self, config: ConfigReader) -> None:
+    def __init__(self, config: Config) -> None:
         self.config = config
         self.current_time = 0.0
         self.vibes: dict[Trigger, list[Vibe]] = defaultdict(list)
@@ -151,9 +151,9 @@ class VibeManager:
                     # Set actuator intensity to the closest step supported by that actuator, and limit it to the
                     # user-defined max intensity
                     actuator_min_intensity_step = 1 / actuator.step_count
-                    actuator_max_intensity = round_value_to_nearest_step(self.config.MAX_VIBE_INTENSITY,
+                    actuator_max_intensity = round_value_to_nearest_step(self.config.max_vibe_intensity,
                                                                          actuator_min_intensity_step)
-                    while actuator_max_intensity > self.config.MAX_VIBE_INTENSITY:
+                    while actuator_max_intensity > self.config.max_vibe_intensity:
                         actuator_max_intensity -= actuator_min_intensity_step
                     actuator_intensity = clamp_value(
                         round_value_to_nearest_step(self.real_intensity, actuator_min_intensity_step),
@@ -184,12 +184,12 @@ class VibeManager:
     async def update(self, devices: Sequence[buttplug.Device], current_time: float) -> None:
         self.current_time = current_time
         latest_intensity = self._get_total_intensity()
-        if self.config.SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY:
-            latest_intensity *= self.config.MAX_VIBE_INTENSITY
+        if self.config.scale_all_intensities_by_max_intensity:
+            latest_intensity *= self.config.max_vibe_intensity
         latest_intensity = abs(round(latest_intensity, 4))
         if self.current_intensity != latest_intensity:
             self.current_intensity = latest_intensity
-            latest_clamped_intensity = clamp_value(self.current_intensity, self.config.MAX_VIBE_INTENSITY,
+            latest_clamped_intensity = clamp_value(self.current_intensity, self.config.max_vibe_intensity,
                                                    value_name="intensity")
             logging.info(f"Updated intensity: {self.current_intensity * 100:.0f}%" + (
                 "" if self.current_intensity == latest_clamped_intensity else f" ({latest_clamped_intensity})"))
