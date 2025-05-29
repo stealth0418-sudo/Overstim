@@ -121,32 +121,33 @@ class MainWindow(QMainWindow):
 
         # MENU BAR #####################################################################################################
 
-        menu_bar = self.menuBar()
+        tool_bar = self.addToolBar("OverStim")
+        tool_bar.setMovable(False)
 
         self.action_start = QAction("Start")
         self.action_start.triggered.connect(self.slot_control_start_button)
-        menu_bar.addAction(self.action_start)
+        tool_bar.addAction(self.action_start)
 
         self.action_stop = QAction("Stop")
         self.action_stop.setEnabled(False)
         self.action_stop.triggered.connect(self.slot_control_stop_button)
-        menu_bar.addAction(self.action_stop)
+        tool_bar.addAction(self.action_stop)
 
         self.action_config = QAction("Settings")
         self.action_config.triggered.connect(self.slot_settings_dialog)
-        menu_bar.addAction(self.action_config)
+        tool_bar.addAction(self.action_config)
 
         self.action_about = QAction("About")
         self.action_about.triggered.connect(self.slot_about_dialog)
-        menu_bar.addAction(self.action_about)
+        tool_bar.addAction(self.action_about)
 
         self.action_log = QAction("Log")
         self.action_log.triggered.connect(functools.partial(os.startfile, self.path_log))
-        menu_bar.addAction(self.action_log)
+        tool_bar.addAction(self.action_log)
 
         self.action_reset = QAction("Reset")
         self.action_reset.triggered.connect(self.slot_reset_button)
-        menu_bar.addAction(self.action_reset)
+        tool_bar.addAction(self.action_reset)
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
