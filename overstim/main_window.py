@@ -49,6 +49,7 @@ class MainWindow(QMainWindow):
         self.path_log = path_log
         self.color_default = self.palette().color(QPalette.WindowText)
         self.color_highlight = QColor('#FE0080')
+        self.current_hero: Hero2 | None = None
 
         # INITIALIZE SETTINGS ##########################################################################################
 
@@ -142,10 +143,8 @@ class MainWindow(QMainWindow):
 
         # STATUS BAR ###################################################################################################
 
-        self.status_hero = QLabel()
         self.status_program = QLabel()
         self.status_program.setToolTip("Program status")
-        self.status_hero.setToolTip("Playing hero")
         self.status_devices = QLabel()
         self.status_devices.setToolTip("Connected devices")
         self.status_fps = QLabel()
@@ -154,7 +153,6 @@ class MainWindow(QMainWindow):
         self.status_calculation_time.setToolTip("Calculation time per frame")
         status_bar = self.statusBar()
         status_bar.addPermanentWidget(self.status_program, 1)
-        status_bar.addPermanentWidget(self.status_hero, 1)
         status_bar.addPermanentWidget(self.status_devices, 1)
         status_bar.addPermanentWidget(self.status_fps, 1)
         status_bar.addPermanentWidget(self.status_calculation_time, 1)
@@ -354,17 +352,16 @@ class MainWindow(QMainWindow):
         # Get status texts
         if controller_info is not None:
             program_status = "Started"
-            hero_status = format_enum(controller_info.current_hero)
-            hero_changed = hero_status != self.status_hero.text()
+            hero_changed = controller_info.current_hero is not self.current_hero
+            self.current_hero = controller_info.current_hero
         else:
             controller_info = ControllerInfo()
             program_status = "Not started"
-            hero_status = "No hero"
             hero_changed = False
+            self.current_hero = None
         # Update status bar
         self.vibe_intensity_bar.setValue(round(controller_info.vibe_intensity * 1000))
         self.status_program.setText(program_status)
-        self.status_hero.setText(hero_status)
         self.status_devices.setText(f"{controller_info.devices_connected:d} Devices")
         self.status_fps.setText(f"{controller_info.fps:d} FPS")
         self.status_calculation_time.setText(f"{controller_info.calculation_time * 1000:.0f} ms")
