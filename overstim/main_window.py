@@ -24,7 +24,7 @@ import logging
 import os
 
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
-from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction
+from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
 from PySide6.QtWidgets import (
     QMainWindow, QVBoxLayout, QWidget, QGridLayout, QComboBox, QLabel, QDialog, QMessageBox, QProgressBar, QTreeWidget,
     QTreeWidgetItem, QLineEdit, QSpinBox, QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox,
@@ -47,6 +47,8 @@ class MainWindow(QMainWindow):
         self.path = path
         self.path_assets = path_assets
         self.path_log = path_log
+        self.color_default = self.palette().color(QPalette.WindowText)
+        self.color_highlight = QColor('#FE0080')
 
         # INITIALIZE SETTINGS ##########################################################################################
 
@@ -351,18 +353,14 @@ class MainWindow(QMainWindow):
     def update_controller_info(self, controller_info: ControllerInfo | None = None) -> None:
         # Get status texts
         if controller_info is not None:
-            started = True
             program_status = "Started"
             hero_status = format_enum(controller_info.current_hero)
+            hero_changed = hero_status != self.status_hero.text()
         else:
-            started = False
             controller_info = ControllerInfo()
             program_status = "Not started"
             hero_status = "No hero"
-        # Get hero changed
-        new_hero = None
-        if hero_status != self.status_hero.text() and started:
-            new_hero = controller_info.current_hero
+            hero_changed = False
         # Update status bar
         self.vibe_intensity_bar.setValue(round(controller_info.vibe_intensity * 1000))
         self.status_program.setText(program_status)
@@ -374,6 +372,14 @@ class MainWindow(QMainWindow):
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
             hero = item.data(0, Qt.UserRole + self.DATA_HERO)
+            # Update active hero
+            if hero is controller_info.current_hero:
+                item.setForeground(0, self.color_highlight)
+                if hero_changed:
+                    self.trigger_tree.expandItem(item)
+                    self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
+            else:
+                item.setForeground(0, self.color_default)
             # Update active triggers
             for index_ in range(item.childCount()):
                 child = item.child(index_)
@@ -382,17 +388,16 @@ class MainWindow(QMainWindow):
                     intensities = controller_info.all_intensities.get(trigger, [])
                 else:
                     intensities = []
-                if not intensities:
-                    intensities_str = ""
-                elif len(intensities) == 1:
-                    intensities_str = f"{sum(intensities) * 100:+.0f}%"
+                if intensities:
+                    child.setForeground(0, self.color_highlight)
+                    if len(intensities) == 1:
+                        intensities_str = f"{sum(intensities) * 100:+.0f}%"
+                    else:
+                        intensities_str = f"{sum(intensities) * 100:+.0f}% ({len(intensities)}x)"
                 else:
-                    intensities_str = f"{sum(intensities) * 100:+.0f}% ({len(intensities)}x)"
+                    child.setForeground(0, self.color_default)
+                    intensities_str = ""
                 child.setText(3, intensities_str)
-            # Automatic expand and scroll
-            if new_hero is not None and hero is new_hero:
-                self.trigger_tree.expandItem(item)
-                self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
 
     def update_trigger_table(self) -> None:
         self.trigger_tree.blockSignals(True)
