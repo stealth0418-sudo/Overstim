@@ -370,7 +370,7 @@ class MainWindow(QMainWindow):
             item = self.trigger_tree.topLevelItem(index)
             hero = item.data(0, Qt.UserRole + self.DATA_HERO)
             # Update active hero
-            if hero is controller_info.current_hero:
+            if hero is self.current_hero:
                 item.setForeground(0, self.color_highlight)
                 if hero_changed:
                     self.trigger_tree.expandItem(item)
@@ -380,7 +380,7 @@ class MainWindow(QMainWindow):
             # Update active triggers
             for index_ in range(item.childCount()):
                 child = item.child(index_)
-                if controller_info.current_hero is not None and hero is controller_info.current_hero:
+                if hero is self.current_hero:
                     trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
                     intensities = controller_info.all_intensities.get(trigger, [])
                 else:

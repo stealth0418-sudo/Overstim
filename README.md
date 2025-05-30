@@ -16,31 +16,29 @@ new.
 ![Screenshot](assets/screenshot.png)
 
 ## Features
-### Default settings
 
-All triggers can be disabled or have their intensities/durations changed in the config.
+ The vibration response can be customized by selecting a constant vibration value, a vibration pattern, or a punishing
+ silence that disables all vibration. Each trigger can also be disabled individually. These are the available triggers
+ and the default settings:
 
-- **Elimination:** +30% intensity for 6 seconds
-- **Assist:** +15% intensity for 3 seconds
-- **Lucio:**
-  - **Healing song:** +15% intensity (or custom pattern) while active
-  - **Speed song:** +30% intensity (or custom pattern) while active
-- **Mercy:**
-  - **Resurrect:** +100% intensity for 4 seconds
-  - **Heal beam:** +10% intensity while active
-  - **Damage boost beam:** +30% intensity while active
-- **Zenyatta:**
-  - **Harmony orb:** +15% intensity while active
-  - **Discord orb:** +20% intensity while active
-- **Hacked by Sombra:** Disable all vibration (optionally, let Sombra control the intensity with a preset pattern)
-
-### Optional settings
-
-These are all disabled by default.
-
-- **Saved someone:** +50% intensity for 4 seconds
-- **Being beamed by Mercy:** +30% intensity while active
-- **Being orbed by Zenyatta:** +30% intensity while active
+| Hero     | Trigger               | Vibe    | Duration |
+|----------|-----------------------|---------|----------|
+| Mercy    | Resurrect             | 100%    | 4 secs   |
+| Mercy    | Heal Beam             | 10%     |          |
+| Mercy    | Damage Beam           | 30%     |          |
+| Juno     | Glide Boost           | Pattern |          |
+| Juno     | Pulsar Torpedoes Lock | Pattern |          |
+| Juno     | Pulsar Torpedoes Fire | 100%    |          |
+| Lucio    | Healing Song          | 15%     |          |
+| Lucio    | Speed Song            | 30%     |          |
+| Zenyatta | Harmony Orb           | 15%     |          |
+| Zenyatta | Discord Orb           | 20%     |          |
+| All      | Elimination           | 30%     | 6 secs   |
+| All      | Assist                | 15%     | 3 secs   |
+| All      | Save                  | 50%     | 4 secs   |
+| All      | Hacked By Sombra      | Silence | 6 secs   |
+| All      | Beamed By Mercy       | 30%     |          |
+| All      | Orbed By Zenyatta     | 30%     |          |
 
 ### Known issues
 
@@ -81,26 +79,26 @@ The emergency stop key combo is Ctrl-Shift-Windows. For most people, these are t
 keyboard. If you panic, just smack that corner of your keyboard. **Please test the emergency stop to make sure it works
 on your computer before relying on it.**
 
-### Configuration file
+### Customizing the vibration
 
-Before running OverStim for the first time, you should open the config file to see what's inside. OverStim is highly
-customizable. Some features come disabled by default, and all features can be tweaked as per your preferences. Settings
-you might want to change:
+To customize the vibration for a trigger, double-click on the entry in the list. Here you can choose between a constant
+vibration or a pattern, and change the intensity. You can also select a punishing silence that disables all vibration.
+The checkboxes disable the corresponding triggers.
 
-`MAX_VIBE_INTENSITY`: If you have a powerful toy, 100% intensity might be too much. You can use this setting to limit
-the maximum vibration intensity. The example below shows how to limit it to 80%. Remember to change it in the config
-file, not here.
+The pattern is a list of intensity and duration pairs and currently must be entered in a text field.  
+Example: 20% 2.5s, 65% 1s, 5% 4s  
+Equivalent short notation: 20 2.5, 65 1, 5 4
 
-```ini
-MAX_VIBE_INTENSITY = 0.8
-```
+Finally, there are more advanced settings behind the "Settings" button at the top. The most important one is the **Max
+Vibe Intensity**, in case your toy is too powerful and 100% intensity is too much. You can use this setting to limit
+the maximum vibration intensity.
 
 ### Anticheat
 
 To our best knowledge, OverStim will _not_ be falsely detected as cheat software by Blizzard. It does not hook into
 memory or the game code. It does not modify game files. It does not automatically generate any input to the game. It
-watches the screen (like Discord screenshare and OBS do) and uses image recognition to detect what's happening in the
-game.
+does not give you a competitive advantage. It only watches the screen (like Discord screenshare and OBS do) and uses
+image recognition to detect what's happening in the game.
 
 ### Antivirus
 
@@ -110,8 +108,8 @@ expected can be skipped by clicking "More Info" and then "Run Anyway".
 There are no known cases of OverStim getting flagged as malware. If you experience this, it is recommended to
 double-check with a developer or the community.
 
-The source code is publicly viewable. If you are familiar with Python and want to know exactly what OverStim does, feel
-free to have a look inside and learn [how to run the program from source](#how-to-run-the-program-from-source).
+The source code is publicly available. If you are familiar with Python programming and want to know exactly what
+OverStim does, feel free to have a look inside and learn [how to run the program from source](#how-to-run-the-program-from-source).
 
 ## Contact and Community
 
@@ -126,16 +124,15 @@ first.
 
 ### How to report a problem
 
-Check if your problem is listed in the [known issues](#known-issues) section. Please feel free to always report a
-problem anyway, so bug fixes can be prioritized. You can report a problem in the community space mentioned above, or by
-creating a new issue. In any case, make sure to include the following information:
+Check if your problem is listed in the [known issues](#contact-and-community) section. Please feel free to always report
+a problem anyway, so bug fixes can be prioritized. You can report a problem in the community space mentioned above, or
+by creating a new issue. In any case, make sure to include the following information:
 
 - Screenshot of Overwatch video settings
 - Screenshot of Overwatch in-game where you experience the problem
-- OverStim log files
-  - Click the "Logs" button to see them
-  - The log files will contain your Windows account username. You can redact it with the Replace function of your text
-    editor before sending them.
+- OverStim log files (click the "Log" button to see them)  
+  The log files will contain your Windows account username. You can redact it with the Replace function of your text
+  editor before sending them.
 
 ## Developer notes
 ### How to run the program from source

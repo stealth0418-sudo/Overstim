@@ -23,7 +23,7 @@ from collections.abc import Iterator
 from typing import NamedTuple
 
 from .heroes import Hero2
-from .utils import format_enum
+from .utils import format_enum, format_float
 
 
 class ResponseType(enum.Enum):
@@ -37,7 +37,7 @@ class Vibration(NamedTuple):
     duration: float
 
     def __str__(self) -> str:
-        return f"{self.intensity * 100:.0f}% {self.duration:.1f}s"
+        return f"{self.intensity * 100:.0f}% {format_float(self.duration)}s"
 
     @classmethod
     def from_str(cls, value: str) -> "Vibration":
@@ -114,7 +114,7 @@ class Response(NamedTuple):
     @property
     def duration_str(self) -> str:
         if self.type in [ResponseType.CONSTANT, ResponseType.SILENCE]:
-            return f"{self.duration:.1f} secs"
+            return f"{format_float(self.duration)} secs"
         if self.type is ResponseType.PATTERN:
             return f"{self.pattern_loop} loops"
         return ""

@@ -59,6 +59,12 @@ def format_enum(enum_: enum.Enum) -> str:
     return " ".join(word.capitalize() for word in enum_.name.split("_"))
 
 
+def format_float(number: float) -> str:
+    num_str = f"{number:.1f}"
+    num_str = num_str.rstrip("0").rstrip(".")
+    return num_str
+
+
 class FPSCalculator:
     def __init__(self) -> None:
         self.frame_times = []
