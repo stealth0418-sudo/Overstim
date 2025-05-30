@@ -368,7 +368,7 @@ class MainWindow(QMainWindow):
         self.status_program.setText(program_status)
         self.status_hero.setText(hero_status)
         self.status_devices.setText(f"{controller_info.devices_connected:d} Devices")
-        self.status_fps.setText(f"{controller_info.fps:.1f} FPS")
+        self.status_fps.setText(f"{controller_info.fps:d} FPS")
         self.status_calculation_time.setText(f"{controller_info.calculation_time * 1000:.0f} ms")
         # Update trigger tree
         for index in range(self.trigger_tree.topLevelItemCount()):

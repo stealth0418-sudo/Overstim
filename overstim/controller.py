@@ -36,7 +36,7 @@ class ControllerInfo(NamedTuple):
     vibe_intensity: float = 0.0
     current_hero: Hero2 = Hero2.OTHER
     devices_connected: int = 0
-    fps: float = 0.0
+    fps: int = 0
     calculation_time: float = 0.0
     all_intensities: dict[Trigger, list[float]] = {}
 
@@ -59,7 +59,7 @@ class Controller:
             asset_path=asset_path)
 
         # Program state
-        self.fps_calculator = FPSCalculator(window_duration=5.0)
+        self.fps_calculator = FPSCalculator()
         self.state_device_count = 0
 
     async def run(self) -> None:

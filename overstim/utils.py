@@ -60,15 +60,14 @@ def format_enum(enum_: enum.Enum) -> str:
 
 
 class FPSCalculator:
-    def __init__(self, window_duration: float) -> None:
-        self.window_duration = window_duration
+    def __init__(self) -> None:
         self.frame_times = []
 
-    def update(self, current_time: float) -> float:
+    def update(self, current_time: float) -> int:
         # Add the current frame time
         self.frame_times.append(current_time)
         # Remove frame times that are older than the window duration
-        while self.frame_times and self.frame_times[0] < current_time - self.window_duration:
+        while self.frame_times and self.frame_times[0] < current_time - 1.0:
             del self.frame_times[0]
         # FPS is the number of frames divided by the duration
-        return len(self.frame_times) / self.window_duration
+        return len(self.frame_times)
