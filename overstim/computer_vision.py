@@ -124,8 +124,10 @@ class ComputerVision:
         self.camera.stop()
         self.camera.release()
 
-    def capture_frame(self) -> None:
+    def wait_for_frame(self) -> None:
         self.frame = self.camera.get_latest_frame()
+
+    def capture_frame(self) -> None:
         if self.horizontal_padding is not None:
             self.frame = self.frame[:, self.horizontal_padding:-self.horizontal_padding]
         elif self.vertical_padding is not None:

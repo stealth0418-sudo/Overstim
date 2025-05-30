@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox, QHBoxLayout, QSizePolicy)
 from pynput import keyboard
 
-from .controller import Controller
+from .controller import Controller, ControllerInfo
 from .heroes import Hero2
 from .triggers import Trigger, is_conditional, hero_triggers, Response, ResponseType, Pattern, default_response
 from .utils import Config, format_enum
@@ -148,25 +148,27 @@ class MainWindow(QMainWindow):
         self.status_devices.setToolTip("Connected devices")
         self.status_fps = QLabel()
         self.status_fps.setToolTip("Detection frames per second")
+        self.status_calculation_time = QLabel()
+        self.status_calculation_time.setToolTip("Calculation time per frame")
         status_bar = self.statusBar()
         status_bar.addPermanentWidget(self.status_program, 1)
         status_bar.addPermanentWidget(self.status_hero, 1)
         status_bar.addPermanentWidget(self.status_devices, 1)
         status_bar.addPermanentWidget(self.status_fps, 1)
+        status_bar.addPermanentWidget(self.status_calculation_time, 1)
+        self.update_controller_info()
 
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
         # Controller thread to perform main program functions
         self.controller_thread: ControllerThread | None = None
 
-        # Start UI updates
-        self.ui_update_timer = QTimer()
-        self.ui_update_timer.timeout.connect(self.update_ui)
-        self.ui_update_timer.setInterval(500)
-        self.ui_update_timer.start(500)
-
         # Close the application after the controller thread is stopped
         self.stop_request = False
+        self.stop_request_timer = QTimer()
+        self.stop_request_timer.timeout.connect(self.check_stop_request)
+        self.stop_request_timer.setInterval(500)
+        self.stop_request_timer.start(500)
 
         # Set up global keyboard hotkey using pynput for emergency stops
         self.pynput_hotkey = keyboard.HotKey(
@@ -183,6 +185,10 @@ class MainWindow(QMainWindow):
     def pynput_on_activate(self) -> None:
         logging.info("Global hotkey for emergency stop activated")
         self.stop_request = True
+
+    def check_stop_request(self) -> None:
+        if self.stop_request:
+            self.close()
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.controller_thread is not None:
@@ -292,6 +298,7 @@ class MainWindow(QMainWindow):
         self.action_start.setEnabled(False)
         self.action_stop.setEnabled(True)
         self.controller_thread.signal_crash.connect(self.slot_crash_dialog)
+        self.controller_thread.signal_update_info.connect(self.update_controller_info)
         self.controller_thread.finished.connect(self.slot_controller_finished)
         self.controller_thread.start()
         # Apply current user settings
@@ -305,6 +312,7 @@ class MainWindow(QMainWindow):
         self.controller_thread.quit()
         self.controller_thread.wait()
         self.controller_thread = None
+        self.update_controller_info()
 
     def slot_control_stop_button(self) -> None:
         if self.controller_thread is None:
@@ -340,32 +348,28 @@ class MainWindow(QMainWindow):
             hero=hero,
             responses=responses)
 
-    def update_ui(self) -> None:
-        # Update user interface
-        current_hero = None
-        new_hero = None
-        if self.controller_thread is not None:
-            vibe_intensity = self.controller_thread.controller.vibe_manager.real_intensity
+    def update_controller_info(self, controller_info: ControllerInfo | None = None) -> None:
+        # Get status texts
+        if controller_info is not None:
+            started = True
             program_status = "Started"
-            current_hero = self.controller_thread.controller.player_state.hero.name
-            hero_status = format_enum(current_hero)
-            if hero_status != self.status_hero.text():
-                new_hero = current_hero
-            devices_connected = self.controller_thread.controller.state_device_count
-            fps = self.controller_thread.controller.get_fps()
-            all_intensities = self.controller_thread.controller.vibe_manager.all_intensities
+            hero_status = format_enum(controller_info.current_hero)
         else:
-            vibe_intensity = 0.0
+            started = False
+            controller_info = ControllerInfo()
             program_status = "Not started"
             hero_status = "No hero"
-            devices_connected = 0
-            fps = 0.0
-            all_intensities = {}
-        self.vibe_intensity_bar.setValue(round(vibe_intensity * 1000))
+        # Get hero changed
+        new_hero = None
+        if hero_status != self.status_hero.text() and started:
+            new_hero = controller_info.current_hero
+        # Update status bar
+        self.vibe_intensity_bar.setValue(round(controller_info.vibe_intensity * 1000))
         self.status_program.setText(program_status)
         self.status_hero.setText(hero_status)
-        self.status_devices.setText(f"{devices_connected:d} Devices")
-        self.status_fps.setText(f"{fps:.1f} FPS")
+        self.status_devices.setText(f"{controller_info.devices_connected:d} Devices")
+        self.status_fps.setText(f"{controller_info.fps:.1f} FPS")
+        self.status_calculation_time.setText(f"{controller_info.calculation_time * 1000:.0f} ms")
         # Update trigger tree
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
@@ -373,9 +377,9 @@ class MainWindow(QMainWindow):
             # Update active triggers
             for index_ in range(item.childCount()):
                 child = item.child(index_)
-                if current_hero is not None and hero is current_hero:
+                if controller_info.current_hero is not None and hero is controller_info.current_hero:
                     trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
-                    intensities = all_intensities[trigger]
+                    intensities = controller_info.all_intensities.get(trigger, [])
                 else:
                     intensities = []
                 if not intensities:
@@ -389,9 +393,6 @@ class MainWindow(QMainWindow):
             if new_hero is not None and hero is new_hero:
                 self.trigger_tree.expandItem(item)
                 self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
-        # Check for close request
-        if self.stop_request:
-            self.close()
 
     def update_trigger_table(self) -> None:
         self.trigger_tree.blockSignals(True)
@@ -448,10 +449,11 @@ class MainWindow(QMainWindow):
 
 class ControllerThread(QThread):
     signal_crash = Signal(str, BaseException)
+    signal_update_info = Signal(ControllerInfo)
 
     def __init__(self, config: Config, path_assets: str) -> None:
         super().__init__()
-        self.controller = Controller(config, path_assets)
+        self.controller = Controller(config, path_assets, self.signal_update_info.emit)
 
     def stop(self) -> None:
         logging.info("Waiting for OverStim to stop ...")

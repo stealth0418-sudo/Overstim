@@ -20,7 +20,8 @@
 import asyncio
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Callable
+from typing import NamedTuple
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
@@ -31,9 +32,19 @@ from .utils import Config, FPSCalculator
 from .vibe import VibeManager
 
 
+class ControllerInfo(NamedTuple):
+    vibe_intensity: float = 0.0
+    current_hero: Hero2 = Hero2.OTHER
+    devices_connected: int = 0
+    fps: float = 0.0
+    calculation_time: float = 0.0
+    all_intensities: dict[Trigger, list[float]] = {}
+
+
 class Controller:
-    def __init__(self, config: Config, asset_path: str) -> None:
+    def __init__(self, config: Config, asset_path: str, update_info: Callable[[ControllerInfo], None]) -> None:
         self.config = config
+        self.update_info = update_info
 
         # Input attributes
         self.responses: Mapping[Hero2, Mapping[Trigger, Response]] = {}
@@ -94,8 +105,6 @@ class Controller:
 
         # Initialize variables
         last_refresh = 0
-        device_count = 0
-        device_count = self.update_device_count(device_count)
         counter = 0
         start_time = time.time()
 
@@ -105,16 +114,17 @@ class Controller:
                 assert self.client.connected, "Lost connection to Intiface."
 
             counter += 1
-            device_count = self.update_device_count(device_count)
+            devices = self.get_devices()
             current_time = time.time()
-            await self.vibe_manager.update(self.get_devices(), current_time)
+            await self.vibe_manager.update(devices, current_time)
 
             if not self.player_state.is_dead or (
                     self.player_state.is_dead and
                     current_time >= last_refresh + (1 / float(self.config.dead_refresh_rate))):
                 last_refresh = current_time
+                self.player_state.wait_for_frame()
+                processing_time_start = time.time()
                 self.player_state.refresh()
-                self.fps_calculator.update(current_time)
 
                 # Add other Vibes if not hacked
                 for trigger, response in self.responses[self.player_state.hero.name].items():
@@ -200,6 +210,15 @@ class Controller:
                     self.vibe_manager.clear_vibes()
                     self.player_state.switch_hero(self.player_state.hero_auto_detect, self.player_state.detected_hero)
 
+                processing_time_end = time.time()
+                self.update_info(ControllerInfo(
+                    vibe_intensity=self.vibe_manager.real_intensity,
+                    current_hero=self.player_state.hero.name,
+                    devices_connected=len(devices),
+                    fps=self.fps_calculator.update(current_time),
+                    calculation_time=processing_time_end - processing_time_start,
+                    all_intensities=self.vibe_manager.all_intensities))
+
         await self.vibe_manager.stop_all_devices(self.get_devices())
         logging.info("Stopped.")
 
@@ -213,12 +232,6 @@ class Controller:
         return [device for device in self.client.devices.values()
                 if device.name not in self.config.excluded_device_names]
 
-    def update_device_count(self, last_device_count: int) -> int:
-        current_device_count = len(self.get_devices())
-        if current_device_count != last_device_count:
-            self.state_device_count = current_device_count
-        return current_device_count
-
     def update_user_settings(
             self,
             hero_auto_detect: bool,
@@ -227,6 +240,3 @@ class Controller:
     ) -> None:
         self.player_state.switch_hero(hero_auto_detect, hero)
         self.responses = responses
-
-    def get_fps(self) -> float:
-        return self.fps_calculator.get_fps()

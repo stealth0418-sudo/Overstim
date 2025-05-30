@@ -54,10 +54,11 @@ class PlayerState:
         self.being_orbed = False
         self.hacked = False
 
-    def refresh(self, capture_frame_only: bool = False) -> None:
+    def wait_for_frame(self) -> None:
+        self.computer_vision.wait_for_frame()
+
+    def refresh(self) -> None:
         self.computer_vision.capture_frame()
-        if capture_frame_only:
-            return
 
         # TODO: Shouldn't check for things that aren't enabled in the config
         self.current_time = time.time()
