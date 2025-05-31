@@ -189,7 +189,7 @@ TRIGGERS_SPECIFIC: dict[Hero2, dict[Trigger, Response]] = {
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
                              Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5), Vibration(0.50, 0.5)])),
-        Trigger.PULSAR_TORPEDOES_FIRE: Response(type=ResponseType.CONSTANT, intensity=1.0),
+        Trigger.PULSAR_TORPEDOES_FIRE: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=1.3),
     },
     Hero2.LUCIO: {
         Trigger.HEALING_SONG: Response(type=ResponseType.CONSTANT, intensity=0.15),
@@ -213,7 +213,6 @@ TRIGGERS_CONDITIONAL = {
     Trigger.HEAL_BEAM,
     Trigger.DAMAGE_BEAM,
     Trigger.PULSAR_TORPEDOES_LOCK,
-    Trigger.PULSAR_TORPEDOES_FIRE,
     Trigger.HEALING_SONG,
     Trigger.SPEED_SONG,
     Trigger.HARMONY_ORB,

@@ -19,7 +19,6 @@
 
 import abc
 import enum
-import time
 
 from .computer_vision import ComputerVision
 
@@ -66,37 +65,33 @@ class Other(Hero):
 class Juno(Hero):
     def __init__(self) -> None:
         super().__init__(name=Hero2.JUNO, role="Support")
-        self.pulsar_torpedoes_firing_lockout_duration = 0.5
-        self.pulsar_torpedoes_last_start_time = 0
-        self.pulsar_torpedoes_finish_lockout_duration = 0.3
-        self.pulsar_torpedoes_last_finish_time = 0
         self.glide_boost = False
-        self.pulsar_torpedoes = False
+        self.pulsar_torpedoes_lock = False
         self.pulsar_torpedoes_firing = False
+        self.pulsar_torpedoes_buffer = 0
 
     def reset_attributes(self) -> None:
         self.glide_boost = False
-        self.pulsar_torpedoes = False
+        self.pulsar_torpedoes_lock = False
         self.pulsar_torpedoes_firing = False
 
     def detect_glide_boost(self, computer_vision: ComputerVision) -> None:
         self.glide_boost = computer_vision.detect_single("juno_glide_boost", threshold=0.85)
 
     def detect_pulsar_torpedoes(self, computer_vision: ComputerVision) -> None:
-        current_time = time.time()
-        time_since_pulsar_torpedoes_last_finished = current_time - self.pulsar_torpedoes_last_finish_time
-        if time_since_pulsar_torpedoes_last_finished > self.pulsar_torpedoes_finish_lockout_duration:
-            if computer_vision.detect_single("juno_pulsar_torpedoes"):
-                if not self.pulsar_torpedoes:
-                    self.pulsar_torpedoes_last_start_time = current_time
-                    self.pulsar_torpedoes = True
-                pulsar_torpedoes_time_elapsed = current_time - self.pulsar_torpedoes_last_start_time
-                if pulsar_torpedoes_time_elapsed >= self.pulsar_torpedoes_firing_lockout_duration:
-                    self.pulsar_torpedoes_firing = not computer_vision.detect_single("juno_pulsar_torpedoes_timer")
-            elif self.pulsar_torpedoes and not computer_vision.detect_single("juno_pulsar_torpedoes_timer"):
-                self.pulsar_torpedoes_last_finish_time = current_time
-                self.pulsar_torpedoes = False
-                self.pulsar_torpedoes_firing = False
+        if computer_vision.detect_single("juno_pulsar_torpedoes"):
+            self.pulsar_torpedoes_buffer = 11
+        else:
+            self.pulsar_torpedoes_buffer -= 1
+        if self.pulsar_torpedoes_buffer >= 0:
+            coords_l = (464, 346)
+            coords_r = (1920 - coords_l[0], coords_l[1])
+            self.pulsar_torpedoes_firing = (computer_vision.detect_color(coords_l, 1.0, 0.05) or
+                                            computer_vision.detect_color(coords_r, 1.0, 0.05))
+            self.pulsar_torpedoes_lock = not self.pulsar_torpedoes_firing
+        else:
+            self.pulsar_torpedoes_lock = False
+            self.pulsar_torpedoes_firing = False
 
     def detect_all(self, computer_vision: ComputerVision) -> None:
         self.detect_glide_boost(computer_vision)

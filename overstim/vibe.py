@@ -63,10 +63,13 @@ class VibeManager:
         if condition and not vibe_exists_for_trigger:
             self.add_vibe(trigger, response)
         elif not condition and vibe_exists_for_trigger:
-            del self.vibes[trigger]
+            self.clear_vibes(trigger)
 
-    def clear_vibes(self) -> None:
-        self.vibes.clear()
+    def clear_vibes(self, trigger: Trigger | None = None) -> None:
+        if trigger is None:
+            self.vibes.clear()
+        else:
+            self.vibes[trigger].clear()
 
     async def stop_all_devices(self, devices: Sequence[buttplug.Device]) -> None:
         self.clear_vibes()

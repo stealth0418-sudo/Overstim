@@ -72,7 +72,6 @@ class ComputerVision:
         "juno_weapon": Coord(950, 1679),
         "juno_glide_boost": Coord(931, 1425),
         "juno_pulsar_torpedoes": Coord(940, 1581),
-        "juno_pulsar_torpedoes_timer": Coord(613, 447),
     }
     MASK_NAMES: list[str] = [
     ]
@@ -159,3 +158,8 @@ class ComputerVision:
             if numpy.nanmax(result) > threshold:
                 return True
         return False
+
+    def detect_color(self, xy: tuple[int, int], target: float, deviation: float) -> bool:
+        color = self.frame[xy[1], xy[0]] / 255.0
+        diff = abs(color - target)
+        return diff <= deviation

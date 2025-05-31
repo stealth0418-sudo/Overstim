@@ -152,11 +152,17 @@ class Controller:
                                 self.vibe_manager.add_vibe(trigger, response)
 
                         elif trigger is Trigger.HACKED_BY_SOMBRA:
-                            if self.player_state.hacked and not self.vibe_manager.vibe_exists_for_trigger(trigger):
+                            if self.player_state.hacked and not \
+                                    self.vibe_manager.vibe_exists_for_trigger(trigger):
                                 self.vibe_manager.add_vibe(trigger, response)
 
                         elif trigger is Trigger.GLIDE_BOOST:
                             if self.player_state.hero.glide_boost and \
+                                    not self.vibe_manager.vibe_exists_for_trigger(trigger):
+                                self.vibe_manager.add_vibe(trigger, response)
+
+                        elif trigger is Trigger.PULSAR_TORPEDOES_FIRE:
+                            if self.player_state.hero.pulsar_torpedoes_firing and \
                                     not self.vibe_manager.vibe_exists_for_trigger(trigger):
                                 self.vibe_manager.add_vibe(trigger, response)
 
@@ -173,12 +179,8 @@ class Controller:
                         elif trigger is Trigger.PULSAR_TORPEDOES_LOCK:
                             self.vibe_manager.toggle_vibe_to_condition(
                                 trigger, response,
-                                self.player_state.hero.pulsar_torpedoes and
-                                not self.player_state.hero.pulsar_torpedoes_firing)
-
-                        elif trigger is Trigger.PULSAR_TORPEDOES_FIRE:
-                            self.vibe_manager.toggle_vibe_to_condition(
-                                trigger, response, self.player_state.hero.pulsar_torpedoes_firing)
+                                self.player_state.hero.pulsar_torpedoes_lock and
+                                not self.vibe_manager.vibe_exists_for_trigger(Trigger.PULSAR_TORPEDOES_FIRE))
 
                         elif trigger is Trigger.HEALING_SONG:
                             self.vibe_manager.toggle_vibe_to_condition(
