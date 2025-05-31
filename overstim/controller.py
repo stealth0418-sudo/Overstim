@@ -109,6 +109,8 @@ class Controller:
         start_time = time.time()
 
         while not self.stop_request:
+            # Gives main time to respond to pings from Intiface
+            await asyncio.sleep(0)
 
             if self.config.using_intiface:
                 assert self.client.connected, "Lost connection to Intiface."
