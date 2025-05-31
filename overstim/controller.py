@@ -226,8 +226,8 @@ class Controller:
         duration = time.time() - start_time
         logging.info(
             f"Loops: {counter} | "
-            f"Loops per second: {round(counter / duration, 2)} | "
-            f"Avg. time: {round(1000 * (duration / counter), 2)}ms")
+            f"Loops per second: {round(counter / max(duration, 1.0), 2)} | "
+            f"Avg. time: {round(1000 * (duration / max(counter, 1)), 2)}ms")
 
     def get_devices(self) -> list[Device]:
         return [device for device in self.client.devices.values()
