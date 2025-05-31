@@ -48,7 +48,7 @@ There are some important known issues:
 - The aspect ratio in the Overwatch video settings must be set to 16:9, even when your monitor has a different aspect
   ratio.
 - The display mode in the Overwatch video settings must be set to fullscreen or borderless windowed.
-- If some abilities are still not detected, please [report the problem](#how-to-report-a-problem). It could be that a
+- If some abilities are still not detected, please [report the problem](#contact-and-community). It could be that a
   controller or certain hero perks cause problems.
 - High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can
   cause temporary gaps in vibration.
@@ -69,9 +69,7 @@ There are some important known issues:
 ### Intiface central
 
 Every time you use OverStim, you must also launch Intiface Central and start the Intiface server by clicking the big
-blue play button. This must be done before clicking the Start button in OverStim. If you just want to test OverStim
-without controlling any toys, you can set `USING_INTIFACE = False` in the configuration and start without Intiface
-Central.
+blue play button. This must be done before clicking the Start button in OverStim.
 
 ### Emergency keyboard shortcut
 
@@ -109,7 +107,8 @@ There are no known cases of OverStim getting flagged as malware. If you experien
 double-check with a developer or the community.
 
 The source code is publicly available. If you are familiar with Python programming and want to know exactly what
-OverStim does, feel free to have a look inside and learn [how to run the program from source](#how-to-run-the-program-from-source).
+OverStim does, feel free to have a look inside and learn
+[how to run the program from source](#how-to-run-the-program-from-source).
 
 ## Contact and Community
 
@@ -124,7 +123,7 @@ first.
 
 ### How to report a problem
 
-Check if your problem is listed in the [known issues](#contact-and-community) section. Please feel free to always report
+Check if your problem is listed in the [known issues](#known-issues) section. Please feel free to always report
 a problem anyway, so bug fixes can be prioritized. You can report a problem in the community space mentioned above, or
 by creating a new issue. In any case, make sure to include the following information:
 

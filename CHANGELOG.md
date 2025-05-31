@@ -10,19 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Unreleased
 #### Added
 
-- All vibration settings can now be customized directly in the user interface instead of the config file. The settings
-  are applied instantly and saved persistently across restarts.
-- It is now possible to freely choose the response type for all triggers. Available types are Constant Vibration, a
-  custom Vibration Pattern, or a Silence that disables all vibration.
-- Generic triggers (like Elimination, Assist, Save etc.) can now be customized for each hero individually. A use case
-  would be to enable the Elimination trigger on damage focused heroes, and disable it on healing focused heroes.
-- Added a Settings button to configure all other more advanced settings in a dialog.
-- Added a Reset button to restore vibration customization and settings to default values.
+- All vibration settings can now be customized directly in the **new user interface** instead of the config file. The
+  settings are applied instantly. Double-click on a trigger to change the vibration.
+- With the new **modular response types**, you can now choose for each trigger between a Constant Vibration, a custom
+  Vibration Pattern, or a punishing Silence that disables all vibration.
+- Generic triggers (like Elimination, Assist, Save etc.) can now be customized for **each hero individually**. A use
+  case would be to enable the Elimination trigger on damage focused heroes, and disable it on healing focused heroes.
+- The **active triggers** are highlighted with a color and the live vibration value is displayed in the right column.
+- Added a **Settings button** to configure all other more advanced settings in a dialog.
+- Added a **Reset button** to restore vibration customization and settings to default values.
+- Added a **status bar** that displays the detection frame rate (should be close to 30 FPS) and the calculation time per
+  frame (should be below 30 ms).
 
 #### Changed
 
-- The trigger "Hacked By Sombra" now has a customizable length, because the hacked state only lasts for less than a
-  second in the current Overwatch balance patch.
+- Juno's Glide Boost and Pulsar Torpedoes Fire triggers now have a fixed length.
+- The Hacked By Sombra trigger now has a fixed length.
 
 #### Removed
 
@@ -31,7 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Fixed
 
-- Fixed Juno Glide Boost detection and changed it to a fixed length trigger.
+- Improved the detection of Juno's Glide Boost and Pulsar Torpedoes. The detection is still sometimes incorrect and will
+  be further improved in a future update.
 - Removed heroes from selection list that do not have special triggers anyway (Babtiste, Brigitte, Kiriko).
 
 ### 1.0.1 - 2025-05-11
