@@ -48,6 +48,7 @@ There are some important known issues:
 - The aspect ratio in the Overwatch video settings must be set to 16:9, even when your monitor has a different aspect
   ratio.
 - The display mode in the Overwatch video settings must be set to fullscreen or borderless windowed.
+- Triggers will not work while the scoreboard or menu is open.
 - If some abilities are still not detected, please [report the problem](#contact-and-community). It could be that a
   controller or certain hero perks cause problems.
 - High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can

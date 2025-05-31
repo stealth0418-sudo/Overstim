@@ -581,10 +581,11 @@ class ConfigDialog(QDialog):
         form_layout = QFormLayout()
 
         # MAX_VIBE_INTENSITY
-        self.max_vibe_intensity = QDoubleSpinBox()
-        self.max_vibe_intensity.setRange(0.0, 1.0)
-        self.max_vibe_intensity.setSingleStep(0.1)
-        self.max_vibe_intensity.setValue(config.max_vibe_intensity)
+        self.max_vibe_intensity = QSpinBox()
+        self.max_vibe_intensity.setRange(0, 100)
+        self.max_vibe_intensity.setSingleStep(5)
+        self.max_vibe_intensity.setSuffix("%")
+        self.max_vibe_intensity.setValue(int(config.max_vibe_intensity * 100))
         self.max_vibe_intensity.setToolTip(
             "Allows you to limit the maximum vibration intensity. Cannot be less than 0 or greater than 1.")
         form_layout.addRow(QLabel("Max Vibe Intensity:"), self.max_vibe_intensity)
@@ -701,7 +702,7 @@ class ConfigDialog(QDialog):
 
     def get_config(self) -> Config:
         return Config(
-            max_vibe_intensity=self.max_vibe_intensity.value(),
+            max_vibe_intensity=self.max_vibe_intensity.value() / 100.0,
             emergency_stop_key_combo=self.emergency_stop_key_combo.text(),
             scale_all_intensities_by_max_intensity=self.scale_all_intensities.isChecked(),
             continuous_scanning=self.continuous_scanning.isChecked(),
