@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Third Generation - [pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim)
 
-### Unreleased
+### 2.0.0 - 2025-05-31
 #### Added
 
 - All vibration settings can now be customized directly in the **new user interface** instead of the config file. The
