@@ -80,7 +80,7 @@ class Juno(Hero):
         self.pulsar_torpedoes_firing = False
 
     def detect_glide_boost(self, computer_vision: ComputerVision) -> None:
-        self.glide_boost = computer_vision.detect_single("juno_glide_boost")
+        self.glide_boost = computer_vision.detect_single("juno_glide_boost", threshold=0.85)
 
     def detect_pulsar_torpedoes(self, computer_vision: ComputerVision) -> None:
         current_time = time.time()

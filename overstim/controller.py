@@ -148,12 +148,16 @@ class Controller:
 
                         elif trigger is Trigger.RESURRECT:
                             if self.player_state.hero.resurrecting and \
-                                    not self.vibe_manager.vibe_for_trigger_created_within_seconds(
-                                        Trigger.RESURRECT, 3):
+                                    not self.vibe_manager.vibe_for_trigger_created_within_seconds(trigger, 3):
                                 self.vibe_manager.add_vibe(trigger, response)
 
                         elif trigger is Trigger.HACKED_BY_SOMBRA:
                             if self.player_state.hacked and not self.vibe_manager.vibe_exists_for_trigger(trigger):
+                                self.vibe_manager.add_vibe(trigger, response)
+
+                        elif trigger is Trigger.GLIDE_BOOST:
+                            if self.player_state.hero.glide_boost and \
+                                    not self.vibe_manager.vibe_exists_for_trigger(trigger):
                                 self.vibe_manager.add_vibe(trigger, response)
 
                     else:
@@ -165,10 +169,6 @@ class Controller:
                         elif trigger is Trigger.ORBED_BY_ZENYATTA:
                             self.vibe_manager.toggle_vibe_to_condition(
                                 trigger, response, self.player_state.being_orbed)
-
-                        elif trigger is Trigger.GLIDE_BOOST:
-                            self.vibe_manager.toggle_vibe_to_condition(
-                                trigger, response, self.player_state.hero.glide_boost)
 
                         elif trigger is Trigger.PULSAR_TORPEDOES_LOCK:
                             self.vibe_manager.toggle_vibe_to_condition(

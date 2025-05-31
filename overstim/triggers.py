@@ -183,7 +183,7 @@ TRIGGERS_SPECIFIC: dict[Hero2, dict[Trigger, Response]] = {
     },
     Hero2.JUNO: {
         Trigger.GLIDE_BOOST: Response(
-            type=ResponseType.PATTERN,
+            type=ResponseType.PATTERN, duration=4.0,
             pattern=Pattern([Vibration(0.10, 1.0), Vibration(0.15, 1.0), Vibration(0.20, 1.0), Vibration(0.25, 1.0)])),
         Trigger.PULSAR_TORPEDOES_LOCK: Response(
             type=ResponseType.PATTERN,
@@ -212,7 +212,6 @@ TRIGGERS_CONDITIONAL = {
     Trigger.ORBED_BY_ZENYATTA,
     Trigger.HEAL_BEAM,
     Trigger.DAMAGE_BEAM,
-    Trigger.GLIDE_BOOST,
     Trigger.PULSAR_TORPEDOES_LOCK,
     Trigger.PULSAR_TORPEDOES_FIRE,
     Trigger.HEALING_SONG,

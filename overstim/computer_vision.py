@@ -70,7 +70,7 @@ class ComputerVision:
         "zenyatta_harmony": Coord(954, 738),
         "zenyatta_discord": Coord(954, 1157),
         "juno_weapon": Coord(950, 1679),
-        "juno_glide_boost": Coord(933, 1428),
+        "juno_glide_boost": Coord(931, 1425),
         "juno_pulsar_torpedoes": Coord(940, 1581),
         "juno_pulsar_torpedoes_timer": Coord(613, 447),
     }
