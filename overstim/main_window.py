@@ -81,7 +81,8 @@ class MainWindow(QMainWindow):
         self.update_trigger_table()
 
         # Hero selection box
-        hero_select_items = ["Auto-detect"]
+        # FIXME: Fix and re-enable auto-detect
+        hero_select_items = []  # ["Auto-detect"]
         hero_select_items.extend(format_enum(hero) for hero in Hero2)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -325,12 +326,14 @@ class MainWindow(QMainWindow):
             return
         # Get hero and auto-detect
         index = self.hero_select_combo.currentIndex()
-        if index <= 0:
-            hero_auto_detect = True
-            hero = Hero2.OTHER
-        else:
-            hero_auto_detect = False
-            hero = Hero2(index)
+        # if index <= 0:
+        #     hero_auto_detect = True
+        #     hero = Hero2.OTHER
+        # else:
+        #     hero_auto_detect = False
+        #     hero = Hero2(index)
+        hero_auto_detect = False
+        hero = Hero2(index + 1)
         # Get trigger config
         responses = collections.defaultdict(dict)
         for index in range(self.trigger_tree.topLevelItemCount()):
