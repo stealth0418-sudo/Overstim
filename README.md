@@ -117,10 +117,9 @@ The project homepage is [https://codeberg.org/pharmercy/OverStim](https://codebe
 can also find the [issues page](https://codeberg.org/pharmercy/OverStim/issues) with planned enhancements and
 known bugs.
 
-You can find the official community space in
-[Furimanejo's Discord server, in the channel #overstim](https://discord.gg/anBr78dG2z). Feedback, bug reports,
-feature requests, and ideas are all encouraged and very welcome. Contributions will be considered, please get in touch
-first.
+You can find the official community space in [this Discord server](https://discord.gg/J8eS2BtbDk). Feedback, bug
+reports, feature requests, and ideas are all encouraged and very welcome. Contributions will be considered, please get
+in touch first.
 
 ### How to report a problem
 

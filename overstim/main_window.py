@@ -726,8 +726,11 @@ class AboutDialog(QDialog):
         <p>Copyright © 2023-2025 cryo-es<br>
         Copyright © 2024-2025 Pharmercy69</p>
 
-        <p>To find usage instructions, contact info, a Discord invite, and the source code, visit the homepage at
+        <p>To find usage instructions, contact info, and the source code, visit the homepage at
         <a href="https://codeberg.org/pharmercy/OverStim">https://codeberg.org/pharmercy/OverStim</a>.</p>
+
+        <p>For update announcements and technical support, join the Discord server at
+        <a href="https://discord.gg/J8eS2BtbDk">https://discord.gg/J8eS2BtbDk</a>.</p>
 
         <p>Have fun &hearts;</p>
         """
