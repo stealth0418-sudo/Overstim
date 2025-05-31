@@ -449,7 +449,7 @@ class MainWindow(QMainWindow):
 
     def slot_reset_button(self) -> None:
         message_box = QMessageBox(self)
-        message_box.setIcon(QMessageBox.Icon.Warning)
+        message_box.setIcon(QMessageBox.Warning)
         message_box.setWindowTitle("Reset")
         message_box.setText("Are you sure you want to reset the vibration customization for all triggers, "
                             "as well as all settings, to the default values?\n"
@@ -465,7 +465,7 @@ class MainWindow(QMainWindow):
     def slot_crash_dialog(self, message: str, exception: BaseException) -> None:
         logging.error(message, exc_info=exception)
         message_box = QMessageBox(self)
-        message_box.setIcon(QMessageBox.Icon.Critical)
+        message_box.setIcon(QMessageBox.Critical)
         message_box.setWindowTitle(type(exception).__name__)
         message_box.setText(f"{message}\n\n{exception}")
         message_box.exec()

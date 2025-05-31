@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved the detection of Juno's Glide Boost and Pulsar Torpedoes. The detection is still sometimes incorrect and will
   be further improved in a future update.
 - Removed heroes from selection list that do not have special triggers anyway (Babtiste, Brigitte, Kiriko).
+- It is now possible to ignore the error "Another instance of the application is already running".
 
 ### 1.0.1 - 2025-05-11
 #### Added

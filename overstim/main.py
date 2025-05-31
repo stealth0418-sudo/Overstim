@@ -52,11 +52,22 @@ def main() -> None:
     path_log = os.path.join(path, "log")
     path_lock = os.path.join(path, "OverStim.lock")
 
+    # Create the application instance
+    app = QApplication(sys.argv)
+
     # Create lock file
     if not create_lock_file(path_lock):
-        app = QApplication(sys.argv)
-        QMessageBox.critical(None, "Warning", "Another instance of the application is already running.")
-        sys.exit(1)
+        message_box = QMessageBox()
+        message_box.setIcon(QMessageBox.Warning)
+        message_box.setWindowTitle("Warning")
+        message_box.setText("It seems that another instance of OverStim is already running.")
+        message_box.setStandardButtons(QMessageBox.Ignore | QMessageBox.Abort)
+        message_box.setDefaultButton(QMessageBox.Abort)
+        result = message_box.exec()
+        if result == QMessageBox.Ignore:
+            logging.warning("Ignoring the lock file")
+        else:
+            sys.exit(1)
     atexit.register(remove_lock_file, path_lock)
 
     # Set up logging
@@ -87,7 +98,6 @@ def main() -> None:
     logging.info(f"Starting version {version}")
 
     # Start application
-    app = QApplication(sys.argv)
     main_window = MainWindow(version, path, path_assets, path_log)
     main_window.show()
     sys.exit(app.exec())
