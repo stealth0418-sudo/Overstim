@@ -87,6 +87,7 @@ class MainWindow(QMainWindow):
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.hero_select_combo.addItems(hero_select_items)
+        self.hero_select_combo.setCurrentIndex(self.get_settings_playing_hero())
         self.hero_select_combo.currentIndexChanged.connect(self.update_controller)
         hero_select = QHBoxLayout()
         hero_select.addWidget(QLabel("Playing hero:"))
@@ -233,15 +234,25 @@ class MainWindow(QMainWindow):
             new_values[name] = value
         return Config(**new_values)
 
+    def get_settings_playing_hero(self) -> int:
+        key = "playing_hero"
+        value = 0
+        try:
+            value = self.settings.value(key, defaultValue=value, type=int)
+            logging.info(f"Setting load: {key}={value}")
+            value = int(value)
+        except Exception as e:
+            logging.error("Failed to load setting; using default.", exc_info=e)
+        return value
+
     def set_settings_response(self, hero: Hero2, trigger: Trigger, response: Response) -> None:
         key = f"{hero.name}/{trigger.name}/response"
         value = str(response)
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
-    def set_settings_enabled(self, hero: Hero2, trigger: Trigger, enabled: bool) -> None:
+    def set_settings_enabled(self, hero: Hero2, trigger: Trigger, value: bool) -> None:
         key = f"{hero.name}/{trigger.name}/enabled"
-        value = enabled
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
@@ -250,6 +261,11 @@ class MainWindow(QMainWindow):
             key = f"config/{name}"
             logging.info(f"Setting update: {key}={value}")
             self.settings.setValue(key, value)
+
+    def set_settings_playing_hero(self, value: int) -> None:
+        key = "playing_hero"
+        logging.info(f"Setting update: {key}={value}")
+        self.settings.setValue(key, value)
 
     def slot_trigger_changed(self, item: QTreeWidgetItem, column: int) -> None:
         if column != 1:
@@ -322,10 +338,13 @@ class MainWindow(QMainWindow):
         self.controller_thread.stop()
 
     def update_controller(self) -> None:
+        # Remember current choice
+        index = self.hero_select_combo.currentIndex()
+        self.set_settings_playing_hero(index)
+        # Only update the controller if it is running
         if self.controller_thread is None:
             return
         # Get hero and auto-detect
-        index = self.hero_select_combo.currentIndex()
         # if index <= 0:
         #     hero_auto_detect = True
         #     hero = Hero2.OTHER

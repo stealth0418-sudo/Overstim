@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Fixed
 
+- Fixed Juno Glide Boost detection and changed it to a fixed length trigger.
 - Removed heroes from selection list that do not have special triggers anyway (Babtiste, Brigitte, Kiriko).
 
 ### 1.0.1 - 2025-05-11
