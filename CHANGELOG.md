@@ -25,7 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### Changed
 
 - Juno's Glide Boost and Pulsar Torpedoes Fire triggers now have a fixed length.
-- The Hacked By Sombra trigger now has a fixed length.
 
 #### Removed
 
@@ -34,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Fixed
 
+- Fixed detection of the Sombra hack.
 - Improved the detection of Juno's Glide Boost and Pulsar Torpedoes. The detection is still sometimes incorrect and will
   be further improved in a future update.
 - Removed heroes from selection list that do not have special triggers anyway (Babtiste, Brigitte, Kiriko).

@@ -48,7 +48,7 @@ class ComputerVision:
         "death_spec": Coord(66, 1416, 1, 3),
         "being_beamed": Coord(763, 461),
         "being_orbed": Coord(760, 465, 0, 120),  # Can be pushed right by Mercy beam icon
-        "hacked": Coord(858, 172),
+        "hacked": Coord(860, 172),
         "overtime": Coord(37, 903, 1, 1),
         "baptiste_weapon": Coord(963, 1722),
         "brigitte_weapon": Coord(958, 1697),

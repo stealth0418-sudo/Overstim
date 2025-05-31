@@ -166,7 +166,7 @@ TRIGGERS_GENERIC: dict[Trigger, Response] = {
     Trigger.ASSIST: Response(type=ResponseType.CONSTANT, intensity=0.15, duration=3.0),
     Trigger.SAVE: Response(type=ResponseType.CONSTANT, intensity=0.5, duration=4.0),
     Trigger.HACKED_BY_SOMBRA: Response(
-        type=ResponseType.SILENCE, duration=6.0,
+        type=ResponseType.SILENCE,
         pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.3, 0.5), Vibration(0.6, 0.5), Vibration(0.3, 0.25),
                          Vibration(1.0, 0.75), Vibration(0.0, 0.25), Vibration(1.0, 0.5), Vibration(0.0, 0.25),
                          Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)])),
@@ -208,6 +208,7 @@ def hero_triggers(hero: Hero2) -> Iterator[Trigger]:
 
 
 TRIGGERS_CONDITIONAL = {
+    Trigger.HACKED_BY_SOMBRA,
     Trigger.BEAMED_BY_MERCY,
     Trigger.ORBED_BY_ZENYATTA,
     Trigger.HEAL_BEAM,
