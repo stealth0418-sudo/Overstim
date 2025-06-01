@@ -26,9 +26,9 @@ new.
 | Mercy    | Resurrect             | 100%    | 4 secs   |
 | Mercy    | Heal Beam             | 10%     |          |
 | Mercy    | Damage Beam           | 30%     |          |
-| Juno     | Glide Boost           | Pattern |          |
+| Juno     | Glide Boost           | Pattern | 1 loops  |
 | Juno     | Pulsar Torpedoes Lock | Pattern |          |
-| Juno     | Pulsar Torpedoes Fire | 100%    |          |
+| Juno     | Pulsar Torpedoes Fire | 100%    | 1.3 secs |
 | Lucio    | Healing Song          | 15%     |          |
 | Lucio    | Speed Song            | 30%     |          |
 | Zenyatta | Harmony Orb           | 15%     |          |
@@ -36,7 +36,7 @@ new.
 | All      | Elimination           | 30%     | 6 secs   |
 | All      | Assist                | 15%     | 3 secs   |
 | All      | Save                  | 50%     | 4 secs   |
-| All      | Hacked By Sombra      | Silence | 6 secs   |
+| All      | Hacked By Sombra      | Silence |          |
 | All      | Beamed By Mercy       | 30%     |          |
 | All      | Orbed By Zenyatta     | 30%     |          |
 
