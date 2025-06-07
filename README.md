@@ -5,19 +5,22 @@ screen recording and computer vision. It interfaces with the hardware through
 [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) and [Intiface Central](https://intiface.com/central/) from
 the [Buttplug](https://buttplug.io/) project.
 
-OverStim is a hobby project that is released completely free of charge under the copyleft [AGPL license](LICENSE.md).
-It was originally created and maintained by [cryo-es](https://github.com/cryo-es/OverStim). As of May 2025, the
-development and maintenance have been taken over by me, Pharmercy69.
+OverStim is a hobby project that is released completely free of charge under the copyleft
+[AGPL](https://www.gnu.org/licenses/licenses.html) license. It was originally created and maintained by
+[cryo-es](https://github.com/cryo-es/OverStim). As of May 2025, the development and maintenance have been taken over by
+me, Pharmercy69.
 
-![Screenshot](docs/screenshot.png)
+![](docs/screenshot.png)
 
 ## Documentation
 
-* [Home](docs/home.md)
+Read the documentation on the [website](https://pharmercy.de/overstim). You can also find the original pages here: 
+
+* [Features](docs/home.md)
 * [Getting started](docs/getting_started.md)
-* [Download](docs/download.md)
+* [Changelog](docs/download.md)
 * [Community](docs/community.md)
-* [Source code](docs/source_code.md)
+* [Developer notes](docs/source_code.md)
 * [Contact](docs/contact.md)
 
 ## Acknowledgements
@@ -31,6 +34,7 @@ This project is possible thanks to the following awesome open-source software:
 - [OpenCV](https://opencv.org/) - open computer vision library
 - [Qt](https://www.qt.io/qt-for-python) - application framework for graphical user interfaces
 - [numpy](https://numpy.org/) - fundamental package for scientific computing
+- [Python](https://www.python.org/) - programming language
 - [PyInstaller](https://pyinstaller.org/) - bundles Python applications and dependencies
 - [Inno Setup](https://jrsoftware.org/isinfo.php) - installer for Windows programs
-- [Python](https://www.python.org/) - programming language
+- [Pandoc](https://pandoc.org/) - document converter
