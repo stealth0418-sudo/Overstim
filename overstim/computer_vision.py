@@ -87,10 +87,15 @@ class ComputerVision:
 
         # Detect the user's screen resolution
         self.camera = dxcam_cpp.create(self.config.gpu_id, self.config.monitor_id, max_buffer_len=1)
-        self.user_resolution = Resolution(width=self.camera.width, height=self.camera.height)
+        test_frame_shape = self.camera.grab().shape
+        self.user_resolution = Resolution(width=test_frame_shape[1], height=test_frame_shape[0])
         self.user_aspect_ratio = self.user_resolution.width / self.user_resolution.height
-        logging.info(f"Detected monitor resolution {self.user_resolution.width}x{self.user_resolution.height} "
+        logging.info(f"Detected monitor resolution {self.user_resolution} "
                      f"and aspect ratio {self.user_aspect_ratio:.3f}:1")
+
+        # Create record of improved resolution detection
+        user_resolution_improved = Resolution(width=self.camera.width, height=self.camera.height)
+        logging.info(f"Detected monitor resolution {user_resolution_improved} (test of new approach)")
 
         # Enable frame cropping, if the users aspect ratio differs from the base aspect ratio
         self.horizontal_padding: int | None = None
