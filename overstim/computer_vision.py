@@ -134,6 +134,11 @@ class ComputerVision:
         self.frame = self.camera.get_latest_frame()
 
     def capture_frame(self) -> None:
+        # Show preview window with original
+        if self.config.preview_window:
+            preview = cv2.resize(self.frame, (self.frame.shape[1] // 4, self.frame.shape[0] // 4))
+            cv2.imshow("OverStim Preview Original", preview)
+        # Prepare the frame
         if self.horizontal_padding is not None:
             self.frame = self.frame[:, self.horizontal_padding:-self.horizontal_padding]
         elif self.vertical_padding is not None:
@@ -143,8 +148,8 @@ class ComputerVision:
         self.frame = cv2.cvtColor(self.frame, cv2.COLOR_BGR2GRAY)
         # Show preview window
         if self.config.preview_window:
-            preview = cv2.resize(self.frame, (1920 // 4, 1080 // 4))
-            cv2.imshow("OverStim Preview", preview)
+            preview = cv2.resize(self.frame, (self.frame.shape[1] // 4, self.frame.shape[0] // 4))
+            cv2.imshow("OverStim Preview Processed", preview)
             cv2.waitKey(1)
 
     def detect_single(self, template_name: str, threshold: float = 0.9, coord_override: Coord | None = None) -> bool:
