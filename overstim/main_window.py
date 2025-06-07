@@ -689,6 +689,14 @@ class ConfigDialog(QDialog):
             "Unsure if latency affects this one, but distance from target does.")
         form_layout.addRow(QLabel("Zen Orb Disconnect Buffer:"), self.zen_orb_disconnect_buffer)
 
+        # Preview window
+        self.preview_window = QCheckBox()
+        self.preview_window.setChecked(config.preview_window)
+        self.preview_window.setToolTip(
+            "Show a preview window of the screen visible to OverStim at 1/4 of the size. This is only for testing "
+            "purposes and might increase the CPU load a little.")
+        form_layout.addRow(QLabel("Preview window:"), self.preview_window)
+
         # Add OK and Cancel buttons
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         button_box.accepted.connect(self.accept)
@@ -715,7 +723,8 @@ class ConfigDialog(QDialog):
             dead_refresh_rate=self.dead_refresh_rate.value(),
             lucio_crossfade_buffer=self.lucio_crossfade_buffer.value(),
             mercy_beam_disconnect_buffer=self.mercy_beam_disconnect_buffer.value(),
-            zen_orb_disconnect_buffer=self.zen_orb_disconnect_buffer.value())
+            zen_orb_disconnect_buffer=self.zen_orb_disconnect_buffer.value(),
+            preview_window=self.preview_window.isChecked())
 
 
 class AboutDialog(QDialog):

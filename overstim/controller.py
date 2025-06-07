@@ -53,10 +53,7 @@ class Controller:
         # Prepare resources
         self.client = Client("OverStim", ProtocolSpec.v3)
         self.vibe_manager = VibeManager(self.config)
-        self.player_state = PlayerState(
-            gpu_id=self.config.gpu_id,
-            monitor_id=self.config.monitor_id,
-            asset_path=asset_path)
+        self.player_state = PlayerState(self.config, asset_path)
 
         # Program state
         self.fps_calculator = FPSCalculator()

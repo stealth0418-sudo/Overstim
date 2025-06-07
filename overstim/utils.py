@@ -38,6 +38,7 @@ class Config(NamedTuple):
     lucio_crossfade_buffer: int = 6
     mercy_beam_disconnect_buffer: int = 11
     zen_orb_disconnect_buffer: int = 27
+    preview_window: bool = False
 
 
 def clamp_value(value: float, max_value: float, min_value: float = 0, value_name: str = "value") -> float:

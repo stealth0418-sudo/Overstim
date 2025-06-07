@@ -21,8 +21,9 @@ import os
 import time
 from typing import NamedTuple
 
-from .heroes import Hero2, Hero, Other, Juno, Lucio, Mercy, Zenyatta
 from .computer_vision import ComputerVision
+from .heroes import Hero2, Hero, Other, Juno, Lucio, Mercy, Zenyatta
+from .utils import Config
 
 
 class Notif(NamedTuple):
@@ -31,8 +32,9 @@ class Notif(NamedTuple):
 
 
 class PlayerState:
-    def __init__(self, gpu_id: int, monitor_id: int, asset_path: str) -> None:
-        self.computer_vision = ComputerVision(gpu_id, monitor_id, os.path.join(asset_path, "templates"))
+    def __init__(self, config: Config, asset_path: str) -> None:
+        self.config = config
+        self.computer_vision = ComputerVision(self.config, os.path.join(asset_path, "templates"))
         self.current_time = 0
         self.supported_heroes: dict[Hero2, Hero] = {
             Hero2.JUNO: Juno(),

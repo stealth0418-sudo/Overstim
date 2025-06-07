@@ -25,6 +25,8 @@ import cv2
 import dxcam_cpp
 import numpy
 
+from .utils import Config
+
 
 class Coord(NamedTuple):
     top: int
@@ -76,13 +78,15 @@ class ComputerVision:
     MASK_NAMES: list[str] = [
     ]
 
-    def __init__(self, gpu_id: int, monitor_id: int, template_path: str) -> None:
+    def __init__(self, config: Config, template_path: str) -> None:
+        self.config = config
+
         # Define the base screen resolution used for all detections
         self.base_resolution = Resolution(width=1920, height=1080)
         self.base_aspect_ratio = self.base_resolution.width / self.base_resolution.height
 
         # Detect the user's screen resolution
-        self.camera = dxcam_cpp.create(gpu_id, monitor_id, max_buffer_len=1)
+        self.camera = dxcam_cpp.create(self.config.gpu_id, self.config.monitor_id, max_buffer_len=1)
         self.user_resolution = Resolution(width=self.camera.width, height=self.camera.height)
         self.user_aspect_ratio = self.user_resolution.width / self.user_resolution.height
         logging.info(f"Detected monitor resolution {self.user_resolution.width}x{self.user_resolution.height} "
@@ -122,6 +126,9 @@ class ComputerVision:
     def stop_capturing(self) -> None:
         self.camera.stop()
         self.camera.release()
+        # Close preview window
+        if self.config.preview_window:
+            cv2.destroyAllWindows()
 
     def wait_for_frame(self) -> None:
         self.frame = self.camera.get_latest_frame()
@@ -134,6 +141,11 @@ class ComputerVision:
         if self.frame.shape[1] != self.base_resolution.width or self.frame.shape[0] != self.base_resolution.height:
             self.frame = cv2.resize(self.frame, (self.base_resolution.width, self.base_resolution.height))
         self.frame = cv2.cvtColor(self.frame, cv2.COLOR_BGR2GRAY)
+        # Show preview window
+        if self.config.preview_window:
+            preview = cv2.resize(self.frame, (1920 // 4, 1080 // 4))
+            cv2.imshow("OverStim Preview", preview)
+            cv2.waitKey(1)
 
     def detect_single(self, template_name: str, threshold: float = 0.9, coord_override: Coord | None = None) -> bool:
         # Get detection coordinates
