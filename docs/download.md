@@ -1,12 +1,8 @@
-# Changelog
+% OverStim - Download
 
-All notable changes to this project will be documented in this file.
+<p style="text-align:center;">**[Download OverStim X.Y.Z](OverStim_X.Y.Z.exe)**</p>
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## Third Generation - [pharmercy/OverStim](https://codeberg.org/pharmercy/OverStim)
-
+## News
 ### 2.0.1 - 2025-05-31
 #### Added
 
@@ -83,7 +79,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a version file `overstim\verstion.txt` for central version management.
 
 ## Second Generation - [cryo-es/OverStim](https://github.com/cryo-es/OverStim)
-
 ### 0.9.1 - 2024-11-23
 
 - Add experimental ultrawide support (thank you pharmercy69 for contributing code for this)
@@ -242,7 +237,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [old repository](https://github.com/cryo-es/owcv_integration_demo/releases).
 
 ## First Generation - [cryo-es/owcv_integration_demo](https://github.com/cryo-es/owcv_integration_demo)
-
 ### 0.6.0 - 2023-01-30
 
 - This project has rebranded to OverStim, and migrated to a
