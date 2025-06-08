@@ -9,6 +9,7 @@ import subprocess
 directory_in = "docs"
 directory_out = "html"
 temporary_header = os.path.join(directory_out, "header.html")
+include_in_header = os.path.join(directory_in, "include_in_header.html")
 pandoc_exe = r"C:\Program Files\Pandoc\pandoc.exe"
 
 pandoc_options = [
@@ -20,6 +21,7 @@ pandoc_options = [
     "--variable=backgroundcolor=#1E1E1E",
     "--variable=maxwidth=38em",
     "--lua-filter=links_to_html.lua",
+    f"--include-in-header={include_in_header}",
     f"--include-before-body={temporary_header}",
 ]
 
@@ -114,6 +116,9 @@ def main() -> None:
 
         print(file_path, output)
         shutil.copy(file_path, output)
+
+    # Copy favicon
+    shutil.copy(r"assets\icon.ico", os.path.join(directory_out, "favicon.ico"))
 
 
 if __name__ == "__main__":
