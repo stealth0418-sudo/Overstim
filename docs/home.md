@@ -5,10 +5,11 @@ screen recording and computer vision. It interfaces with the hardware through
 [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) and [Intiface Central](https://intiface.com/central/) from
 the [Buttplug](https://buttplug.io/) project.
 
-OverStim is a hobby project that is released completely free of charge under the copyleft
+This is a hobby project that is released completely free of charge under the copyleft
 [AGPL](https://www.gnu.org/licenses/licenses.html) license. It was originally created and maintained by
 [cryo-es](https://github.com/cryo-es/OverStim). As of May 2025, the development and maintenance have been taken over by
-me, Pharmercy69.
+me, Pharmercy69. The OverStim software and website are not affiliated with, endorsed by, or in any way officially
+connected with Blizzard or Overwatch. 
 
 ![](screenshot.png)
 
