@@ -3,6 +3,13 @@
 <p style="text-align:center;">**[Download OverStim X.Y.Z](OverStim_X.Y.Z.exe)**</p>
 
 ## News
+### Unreleased
+#### Added
+
+- Added a trigger for receiving an endorsement.
+- For debug purposes, the setting "Preview window" was added to see what OverStim sees.
+- Created a new website at [https://pharmercy.de/overstim](https://pharmercy.de/overstim).
+
 ### 2.0.1 - 2025-05-31
 #### Added
 

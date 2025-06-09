@@ -160,6 +160,10 @@ class Controller:
                                     not self.vibe_manager.vibe_exists_for_trigger(trigger):
                                 self.vibe_manager.add_vibe(trigger, response)
 
+                        elif trigger is Trigger.ENDORSEMENT_RECEIVED:
+                            if self.player_state.endorsed:
+                                self.vibe_manager.add_vibe(trigger, response, suppression_secs=4.8)
+
                     else:
 
                         if trigger is Trigger.HACKED_BY_SOMBRA:

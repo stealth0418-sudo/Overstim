@@ -33,6 +33,7 @@ class Coord(NamedTuple):
     left: int
     add_height: int = 0
     add_width: int = 0
+    more: list[tuple[int, int]] | None = None
     offsets: list[tuple[int, int]] | None = None
 
 
@@ -74,6 +75,7 @@ class ComputerVision:
         "juno_weapon": Coord(950, 1679),
         "juno_glide_boost": Coord(931, 1425),
         "juno_pulsar_torpedoes": Coord(940, 1581),
+        "endorsement": Coord(936, 73, more=[(73, 890), (73, 641), (73, 595)]),
     }
     MASK_NAMES: list[str] = [
     ]
@@ -163,21 +165,24 @@ class ComputerVision:
             coord = coord_override
         else:
             coord = self.COORDS[template_name]
-        # Get detection offsets
-        offsets = [(0, 0)]
+        # Get top left points
+        points = [(coord.left, coord.top)]
+        if coord.more is not None:
+            points.extend(coord.more)
         if coord.offsets is not None:
-            offsets.extend(coord.offsets)
+            for offset in coord.offsets:
+                points.append((coord.left + offset[1], coord.top + offset[0]))
         # Check each offset
         template = self.templates[template_name]
         height = template.shape[0] + coord.add_height
         width = template.shape[1] + coord.add_width
-        for offset in offsets:
-            top = coord.top + offset[0]
-            left = coord.left + offset[1]
+        for point in points:
+            left, top = point
             cropped_frame = self.frame[top:top + height, left:left + width]
             mask = self.masks.get(template_name, None)
             result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED, mask=mask)
-            if numpy.nanmax(result) > threshold:
+            score = float(numpy.nanmax(result))
+            if score > threshold:
                 return True
         return False
 

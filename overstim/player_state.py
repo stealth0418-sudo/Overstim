@@ -55,6 +55,7 @@ class PlayerState:
         self.being_beamed = False
         self.being_orbed = False
         self.hacked = False
+        self.endorsed = False
 
     def wait_for_frame(self) -> None:
         self.computer_vision.wait_for_frame()
@@ -73,6 +74,8 @@ class PlayerState:
         if not self.in_killcam:
             self.death_spectating = self.computer_vision.detect_single("death_spec")
         player_is_alive = not (self.in_killcam or self.death_spectating)
+
+        self.endorsed = self.computer_vision.detect_single("endorsement")
 
         if player_is_alive:
             if self.is_dead:

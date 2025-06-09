@@ -37,3 +37,4 @@ available to specific heroes while the generic triggers work with all heroes.
 | All      | Hacked By Sombra      | Silence |          |
 | All      | Beamed By Mercy       | 30%     |          |
 | All      | Orbed By Zenyatta     | 30%     |          |
+| All      | Endorsement Received  | Pattern |          |

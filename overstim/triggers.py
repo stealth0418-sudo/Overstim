@@ -159,6 +159,7 @@ class Trigger(enum.Enum):
     SPEED_SONG = 14
     HARMONY_ORB = 15
     DISCORD_ORB = 16
+    ENDORSEMENT_RECEIVED = 17
 
 
 TRIGGERS_GENERIC: dict[Trigger, Response] = {
@@ -172,6 +173,10 @@ TRIGGERS_GENERIC: dict[Trigger, Response] = {
                          Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)])),
     Trigger.BEAMED_BY_MERCY: Response(type=ResponseType.CONSTANT, intensity=0.3),
     Trigger.ORBED_BY_ZENYATTA: Response(type=ResponseType.CONSTANT, intensity=0.3),
+    Trigger.ENDORSEMENT_RECEIVED: Response(
+        type=ResponseType.PATTERN,
+        pattern=Pattern([Vibration(0.8, 0.15), Vibration(0.0, 0.15), Vibration(0.8, 0.15), Vibration(0.0, 0.15),
+                         Vibration(1.0, 3.5)])),
 }
 
 
