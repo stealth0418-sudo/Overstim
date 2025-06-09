@@ -10,6 +10,7 @@ directory_in = "docs"
 directory_out = "html"
 temporary_header = os.path.join(directory_out, "header.html")
 include_in_header = os.path.join(directory_in, "include_in_header.html")
+version_filename = "overstim\\version.txt"
 pandoc_exe = r"C:\Program Files\Pandoc\pandoc.exe"
 
 pandoc_options = [
@@ -35,42 +36,25 @@ pages = [
 ]
 
 
-def add_file(file_path: str) -> None:
-    filename = os.path.basename(file_path)
-    name, extension = os.path.splitext(filename)
-
-    if extension == ".md":
-        output = os.path.join(directory_out, f"{name.lower()}.html")
-
-        args = [pandoc_exe]
-        args.extend(pandoc_options)
-        args.extend([file_path, "-o", output])
-
-        print(" ".join(args))
-        subprocess.run(args, shell=True)
-
-    else:
-        output = os.path.join(directory_out, filename)
-        print(file_path, output)
-        shutil.copy(file_path, output)
-
-
 def main() -> None:
-    print(os.getcwd())
+    print(f"Current working directory | {os.getcwd()}")
 
     # Get version number
-    with open("overstim\\version.txt") as file:
+    print(f"Read | {version_filename}")
+    with open(version_filename) as file:
         version = file.read()
 
     # Clear the output directory
     for filename in os.listdir(directory_out):
         file_path = os.path.join(directory_out, filename)
+        print(f"Delete | {file_path}")
         os.unlink(file_path)
 
     # Create pages
     for page, title in pages:
 
         # Generate header
+        print(f"Generate | {temporary_header}")
         with open(temporary_header, "w") as file:
             file.write("<nav>")
             file.write("<p>")
@@ -92,11 +76,12 @@ def main() -> None:
         args = [pandoc_exe]
         args.extend(pandoc_options)
         args.extend([file_path, "-o", output])
-        print(" ".join(args))
+        print(f"Run | {' '.join(args)}")
         subprocess.run(args, shell=True)
 
         # Replace version number
         if page == "download":
+            print(f"Replace version | {output} | {version}")
             with open(output, "r", encoding="utf_8") as file:
                 content = file.read()
             new_content = content.replace("X.Y.Z", version)
@@ -104,6 +89,7 @@ def main() -> None:
                 file.write(new_content)
 
     # Delete temporary header
+    print(f"Delete | {temporary_header}")
     os.unlink(temporary_header)
 
     # Copy remaining files in input directory
@@ -114,11 +100,14 @@ def main() -> None:
         file_path = os.path.join(directory_in, filename)
         output = os.path.join(directory_out, filename)
 
-        print(file_path, output)
+        print(f"Copy | {file_path} | {output}")
         shutil.copy(file_path, output)
 
     # Copy favicon
-    shutil.copy(r"assets\icon.ico", os.path.join(directory_out, "favicon.ico"))
+    file_path = r"assets\icon.ico"
+    output = os.path.join(directory_out, "favicon.ico")
+    print(f"Copy | {file_path} | {output}")
+    shutil.copy(file_path, output)
 
 
 if __name__ == "__main__":

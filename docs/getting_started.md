@@ -14,7 +14,7 @@
 Check these known issues, to be sure you are aware of them before using the program:
 
 - Only Windows is officially supported.
-- The text language in the game settings of Overwatch in the Battle.net launcher must be set to English. 
+- The text language in the game settings of Overwatch in the Battle.net launcher must be set to English.
 - The aspect ratio in the Overwatch video settings must be set to 16:9, even when your monitor has a different aspect
   ratio.
 - The display mode in the Overwatch video settings must be set to fullscreen or borderless windowed.
