@@ -176,7 +176,7 @@ TRIGGERS_GENERIC: dict[Trigger, Response] = {
     Trigger.ORBED_BY_ZENYATTA: Response(type=ResponseType.CONSTANT, intensity=0.3),
     Trigger.ENDORSEMENT_RECEIVED: Response(
         type=ResponseType.PATTERN,
-        pattern=Pattern([Vibration(0.8, 0.15), Vibration(0.0, 0.15), Vibration(0.8, 0.15), Vibration(0.0, 0.15),
+        pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
                          Vibration(1.0, 3.5)])),
 }
 
@@ -186,7 +186,7 @@ TRIGGERS_SPECIFIC: dict[Hero2, dict[Trigger, Response]] = {
         Trigger.HEAL_BEAM: Response(type=ResponseType.CONSTANT, intensity=0.1),
         Trigger.DAMAGE_BEAM: Response(type=ResponseType.CONSTANT, intensity=0.3),
         Trigger.RESURRECT: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=4.0),
-        Trigger.FLASH_HEAL: Response(type=ResponseType.CONSTANT, intensity=0.5, duration=2.0),
+        Trigger.FLASH_HEAL: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=0.5),
     },
     Hero2.JUNO: {
         Trigger.GLIDE_BOOST: Response(
