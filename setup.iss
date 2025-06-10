@@ -24,9 +24,8 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename:"{app}\{#MyAppIcon}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename:"{app}\{#MyAppIcon}"; Tasks: desktopicon
 
-; Keep disabled for version 2.0, so users keep their config file
-; [InstallDelete]
-; Type: filesandordirs; Name: "{app}\*"
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\*"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Run {#MyAppName}"; Flags: nowait postinstall skipifsilent
