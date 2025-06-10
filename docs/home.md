@@ -24,7 +24,7 @@ available to specific heroes while the generic triggers work with all heroes.
 | Mercy    | Heal Beam             | 10%     |          |
 | Mercy    | Damage Beam           | 30%     |          |
 | Mercy    | Resurrect             | 100%    | 4 secs   |
-| Mercy    | Flash Heal            | 50%     | 2 secs   |
+| Mercy    | Flash Heal            | 100%    | 0.5 secs |
 | Juno     | Glide Boost           | Pattern | 1 loops  |
 | Juno     | Pulsar Torpedoes Lock | Pattern |          |
 | Juno     | Pulsar Torpedoes Fire | 100%    | 1.3 secs |

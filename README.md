@@ -1,5 +1,8 @@
 # OverStim
 
+> [!NOTE]
+> For the download and more information visit [overstim.pharmercy.de](https://overstim.pharmercy.de/).
+
 OverStim is a software tool that syncs your vibrator or sex toy with gameplay events in the game Overwatch 2, using
 screen recording and computer vision. It interfaces with the hardware through
 [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) and [Intiface Central](https://intiface.com/central/) from
@@ -14,8 +17,6 @@ connected with Blizzard or Overwatch.
 ![](docs/screenshot.png)
 
 ## Documentation
-
-Read the documentation on the [website](https://pharmercy.de/overstim). You can also find the original pages here: 
 
 * [Features](docs/home.md)
 * [Getting started](docs/getting_started.md)
