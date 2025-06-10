@@ -150,6 +150,7 @@ class Mercy(Hero):
         self.heal_beam = False
         self.damage_beam = False
         self.resurrecting = False
+        self.flash_heal = False
         self.heal_beam_buffer = 0
         self.damage_beam_buffer = 0
 
@@ -157,6 +158,7 @@ class Mercy(Hero):
         self.heal_beam = False
         self.damage_beam = False
         self.resurrecting = False
+        self.flash_heal = False
         self.heal_beam_buffer = 0
         self.damage_beam_buffer = 0
 
@@ -184,6 +186,9 @@ class Mercy(Hero):
 
     def detect_resurrect(self, computer_vision: ComputerVision) -> None:
         self.resurrecting = computer_vision.detect_single("mercy_resurrect_cd")
+
+    def detect_flash_heal(self, computer_vision: ComputerVision) -> None:
+        self.flash_heal = computer_vision.detect_single("mercy_flash_heal")
 
 
 class Zenyatta(Hero):

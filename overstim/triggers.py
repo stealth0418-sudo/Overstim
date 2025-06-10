@@ -150,16 +150,17 @@ class Trigger(enum.Enum):
     BEAMED_BY_MERCY = 5
     ORBED_BY_ZENYATTA = 6
     RESURRECT = 7
-    HEAL_BEAM = 8
-    DAMAGE_BEAM = 9
-    GLIDE_BOOST = 10
-    PULSAR_TORPEDOES_LOCK = 11
-    PULSAR_TORPEDOES_FIRE = 12
-    HEALING_SONG = 13
-    SPEED_SONG = 14
-    HARMONY_ORB = 15
-    DISCORD_ORB = 16
-    ENDORSEMENT_RECEIVED = 17
+    FLASH_HEAL = 8
+    HEAL_BEAM = 9
+    DAMAGE_BEAM = 10
+    GLIDE_BOOST = 11
+    PULSAR_TORPEDOES_LOCK = 12
+    PULSAR_TORPEDOES_FIRE = 13
+    HEALING_SONG = 14
+    SPEED_SONG = 15
+    HARMONY_ORB = 16
+    DISCORD_ORB = 17
+    ENDORSEMENT_RECEIVED = 18
 
 
 TRIGGERS_GENERIC: dict[Trigger, Response] = {
@@ -182,9 +183,10 @@ TRIGGERS_GENERIC: dict[Trigger, Response] = {
 
 TRIGGERS_SPECIFIC: dict[Hero2, dict[Trigger, Response]] = {
     Hero2.MERCY: {
-        Trigger.RESURRECT: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=4.0),
         Trigger.HEAL_BEAM: Response(type=ResponseType.CONSTANT, intensity=0.1),
         Trigger.DAMAGE_BEAM: Response(type=ResponseType.CONSTANT, intensity=0.3),
+        Trigger.RESURRECT: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=4.0),
+        Trigger.FLASH_HEAL: Response(type=ResponseType.CONSTANT, intensity=0.5, duration=2.0),
     },
     Hero2.JUNO: {
         Trigger.GLIDE_BOOST: Response(

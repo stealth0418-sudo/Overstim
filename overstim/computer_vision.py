@@ -69,6 +69,9 @@ class ComputerVision:
             (-3, -78),  # With Flash Heal perk
             (-4, -96),  # With Flash Heal perk and controller
         ]),
+        "mercy_flash_heal": Coord(934, 1581, offsets=[
+            (-1, -18),  # With controller
+        ]),
         "zenyatta_weapon": Coord(966, 1717),
         "zenyatta_harmony": Coord(954, 738),
         "zenyatta_discord": Coord(954, 1157),

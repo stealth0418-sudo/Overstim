@@ -7,6 +7,7 @@
 #### Added
 
 - Added a trigger for receiving an endorsement.
+- Added a trigger for Mercy's Flash Heal.
 - For debug purposes, the setting "Preview window" was added to see what OverStim sees.
 - Created a new website at [https://pharmercy.de/overstim](https://pharmercy.de/overstim).
 

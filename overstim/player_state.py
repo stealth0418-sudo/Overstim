@@ -96,6 +96,7 @@ class PlayerState:
                 if self.count_notifs_of_type("save") > 0:
                     # Could we use self.new_notifs here or is rez icon too delayed?
                     self.hero.detect_resurrect(self.computer_vision)
+                self.hero.detect_flash_heal(self.computer_vision)
             else:
                 self.hero.detect_all(self.computer_vision)
 

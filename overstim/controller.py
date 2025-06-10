@@ -150,6 +150,10 @@ class Controller:
                                     not self.vibe_manager.vibe_for_trigger_created_within_seconds(trigger, 3):
                                 self.vibe_manager.add_vibe(trigger, response)
 
+                        elif trigger is Trigger.FLASH_HEAL:
+                            if self.player_state.hero.flash_heal:
+                                self.vibe_manager.add_vibe(trigger, response, suppression_secs=3.0)
+
                         elif trigger is Trigger.GLIDE_BOOST:
                             if self.player_state.hero.glide_boost and \
                                     not self.vibe_manager.vibe_exists_for_trigger(trigger):
