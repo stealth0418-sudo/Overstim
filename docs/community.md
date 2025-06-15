@@ -4,7 +4,7 @@ If you want to chat, need help, or have a suggestion, you can find the official 
 
 * [Discord server](https://discord.gg/J8eS2BtbDk)
 * [Signal group](https://signal.group/#CjQKIIG38gu5f6hUx6D2q92USiCDy1DzovMCDdkpTYgeV8xWEhDX2NyUNC8Q8qVhEeYtJzLO)
-* [XMPP group chat](xmpp:lepawut@muc.tchncs.de?join)
+* [XMPP group chat](xmpp:qorazu@conference.conversations.im?join)
 * [Matrix room](https://matrix.to/#/!tWiqXRINFBqEQlidoO:tchncs.de?via=tchncs.de)
 
 ## How to report a problem
