@@ -4,6 +4,12 @@
 <p style="text-align:center;">[Download older releases](releases/)</p>
 
 ## News
+### 2.1.3 - 2025-06-18
+#### Fixed
+
+- The emergency hotkey setting is now validated before it is saved. If an invalid hotkey string was saved before, the
+  app is now starting with the default one instead of crashing.
+
 ### 2.1.2 - 2025-06-10
 #### Added
 

@@ -173,8 +173,15 @@ class MainWindow(QMainWindow):
         self.stop_request_timer.start(500)
 
         # Set up global keyboard hotkey using pynput for emergency stops
+        try:
+            keys = keyboard.HotKey.parse(self.config.emergency_stop_key_combo)
+        except ValueError as e:
+            emergency_stop_key_combo_default = Config().emergency_stop_key_combo
+            logging.error(f'Invalid emergency stop key combo "{self.config.emergency_stop_key_combo}" ({e}); '
+                          f'using default "{emergency_stop_key_combo_default}".')
+            keys = keyboard.HotKey.parse(emergency_stop_key_combo_default)
         self.pynput_hotkey = keyboard.HotKey(
-            keys=keyboard.HotKey.parse(self.config.emergency_stop_key_combo),
+            keys=keys,
             on_activate=self.pynput_on_activate)
         self.pynput_listener = keyboard.Listener(
             on_press=self.pynput_for_canonical(self.pynput_hotkey.press),
@@ -593,15 +600,19 @@ class ConfigDialog(QDialog):
         # EMERGENCY_STOP_KEY_COMBO
         self.emergency_stop_key_combo = QLineEdit(config.emergency_stop_key_combo)
         self.emergency_stop_key_combo.setToolTip(
-            "Defines the key combination to trigger an emergency stop. A maximum of three keys can be included. Key "
-            "names can be found here: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
+            'Defines the key combination to trigger an emergency stop for the vibration and the application. Empty the '
+            'field to restore the default of "<ctrl>+<shift>+<cmd>". Key combination strings are sequences of key '
+            'identifiers separated by "+". Key identifiers are either single characters representing a keyboard key, '
+            'such as "a", or special key names identified by names enclosed by brackets, such as "<ctrl>". This must '
+            'not contain any spaces. The special key names are listed at '
+            '<https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key>.')
         form_layout.addRow(QLabel("Emergency Stop Key Combo:"), self.emergency_stop_key_combo)
 
         # SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY
         self.scale_all_intensities = QCheckBox()
         self.scale_all_intensities.setChecked(config.scale_all_intensities_by_max_intensity)
         self.scale_all_intensities.setToolTip(
-            "#Multiplies all intensities by MAX_VIBE_INTENSITY e.g. if MAX_VIBE_INTENSITY is 0.5 then all vibration "
+            "Multiplies all intensities by MAX_VIBE_INTENSITY e.g. if MAX_VIBE_INTENSITY is 0.5 then all vibration "
             "triggers will be half as intense. Recommended True. When false, intensity is capped by MAX_INTENSITY but "
             "not scaled by it. May cause added intensities to vary by one vibration step due to rounding, depending on "
             "how many vibration steps your device supports.")
@@ -709,9 +720,16 @@ class ConfigDialog(QDialog):
         self.setLayout(layout)
 
     def get_config(self) -> Config:
+        # Restore default emergency stop key combo
+        emergency_stop_key_combo = self.emergency_stop_key_combo.text().strip()
+        if not emergency_stop_key_combo:
+            emergency_stop_key_combo = Config().emergency_stop_key_combo
+        # Validate hotkey string
+        keyboard.HotKey.parse(emergency_stop_key_combo)
+        # Create config object
         return Config(
             max_vibe_intensity=self.max_vibe_intensity.value() / 100.0,
-            emergency_stop_key_combo=self.emergency_stop_key_combo.text(),
+            emergency_stop_key_combo=emergency_stop_key_combo,
             scale_all_intensities_by_max_intensity=self.scale_all_intensities.isChecked(),
             continuous_scanning=self.continuous_scanning.isChecked(),
             excluded_device_names=[name.strip() for name in self.excluded_device_names.text().split(';')],
