@@ -25,7 +25,7 @@ from typing import NamedTuple
 
 import buttplug
 
-from .triggers import Response, Trigger, is_conditional
+from .triggers import Trigger, Response, Trigger2
 from .utils import clamp_value, round_value_to_nearest_step, Config, format_enum
 
 
@@ -35,14 +35,14 @@ class BuiltVibration(NamedTuple):
 
 
 class Vibe:
-    def __init__(self, response: Response, trigger: Trigger, creation_time: float) -> None:
-        self.response = response
+    def __init__(self, trigger: Trigger, response: Response, creation_time: float) -> None:
         self.trigger = trigger
+        self.response = response
         self.creation_time = creation_time
 
     def get_intensity(self, current_time: float) -> float | None:
         timestamp = current_time - self.creation_time
-        unlimited = is_conditional(self.trigger)
+        unlimited = self.trigger.conditional
         return self.response.get_intensity(timestamp, unlimited)
 
 
@@ -50,28 +50,28 @@ class VibeManager:
     def __init__(self, config: Config) -> None:
         self.config = config
         self.current_time = 0.0
-        self.last: dict[Trigger, float] = defaultdict(float)
-        self.vibes: dict[Trigger, list[Vibe]] = defaultdict(list)
+        self.last: dict[Trigger2, float] = defaultdict(float)
+        self.vibes: dict[Trigger2, list[Vibe]] = defaultdict(list)
         self.current_intensity = 0.0
         self.real_intensity = 0.0
-        self.all_intensities: dict[Trigger, list[float]] = defaultdict(list)
+        self.all_intensities: dict[Trigger2, list[float]] = defaultdict(list)
 
-    def add_vibe(self, trigger: Trigger, response: Response, suppression_secs: float = 0.0) -> None:
+    def add_vibe(self, trigger: Trigger, response: Response) -> None:
         now = time.time()
-        if now - self.last[trigger] < suppression_secs:
+        if now - self.last[trigger.enum] < trigger.suppression_secs:
             return
-        vibe = Vibe(response, trigger, self.current_time)
-        self.vibes[trigger].append(vibe)
-        self.last[trigger] = now
+        vibe = Vibe(trigger, response, self.current_time)
+        self.vibes[trigger.enum].append(vibe)
+        self.last[trigger.enum] = now
 
     def toggle_vibe_to_condition(self, trigger: Trigger, response: Response, condition: bool) -> None:
-        vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger)
+        vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger.enum)
         if condition and not vibe_exists_for_trigger:
             self.add_vibe(trigger, response)
         elif not condition and vibe_exists_for_trigger:
-            self.clear_vibes(trigger)
+            self.clear_vibes(trigger.enum)
 
-    def clear_vibes(self, trigger: Trigger | None = None) -> None:
+    def clear_vibes(self, trigger: Trigger2 | None = None) -> None:
         if trigger is None:
             self.vibes.clear()
         else:
@@ -85,14 +85,8 @@ class VibeManager:
         self.real_intensity = 0
         logging.info("Stopped all devices.")
 
-    def vibe_exists_for_trigger(self, trigger: Trigger) -> bool:
+    def vibe_exists_for_trigger(self, trigger: Trigger2) -> bool:
         return bool(self.vibes[trigger])
-
-    def vibe_for_trigger_created_within_seconds(self, trigger: Trigger, seconds: float) -> bool:
-        for vibe in self.vibes[trigger]:
-            if vibe.creation_time > self.current_time - seconds:
-                return True
-        return False
 
     def _get_total_intensity(self) -> float:
         total_intensity = 0.0
@@ -102,7 +96,7 @@ class VibeManager:
             for vibe in vibes:
                 intensity = vibe.get_intensity(self.current_time)
                 if intensity is None:
-                    self.vibes[vibe.trigger].remove(vibe)
+                    self.vibes[vibe.trigger.enum].remove(vibe)
                     continue
                 total_intensity += intensity
                 self.all_intensities[trigger].append(intensity)

@@ -22,6 +22,41 @@ import logging
 from typing import NamedTuple
 
 
+class Hero2(enum.Enum):
+    MERCY = 1
+    JUNO = 2
+    KIRIKO = 3
+    LUCIO = 4
+    ZENYATTA = 5
+    BRIGITTE = 6
+    BAPTISTE = 7
+    OTHER = 5
+
+
+class Trigger2(enum.Enum):
+    ELIMINATION = 1
+    ASSIST = 2
+    SAVE = 3
+    HACKED_BY_SOMBRA = 4
+    BEAMED_BY_MERCY = 5
+    ORBED_BY_ZENYATTA = 6
+    ENDORSEMENT_RECEIVED = 7
+    OVERTIME = 8
+    KILLCAM = 9
+    SPECTATING = 10
+    RESURRECT = 11
+    FLASH_HEAL = 12
+    HEAL_BEAM = 13
+    DAMAGE_BEAM = 14
+    GLIDE_BOOST = 15
+    PULSAR_TORPEDOES_LOCK = 16
+    PULSAR_TORPEDOES_FIRE = 17
+    HEALING_SONG = 18
+    SPEED_SONG = 19
+    HARMONY_ORB = 20
+    DISCORD_ORB = 21
+
+
 class Config(NamedTuple):
     max_vibe_intensity: float = 1.0
     emergency_stop_key_combo: str = "<ctrl>+<shift>+<cmd>"
@@ -33,10 +68,6 @@ class Config(NamedTuple):
     gpu_id: int = 0
     monitor_id: int = 0
     max_refresh_rate: int = 30
-    dead_refresh_rate: int = 5
-    lucio_crossfade_buffer: int = 6
-    mercy_beam_disconnect_buffer: int = 11
-    zen_orb_disconnect_buffer: int = 27
     preview_window: bool = False
 
 

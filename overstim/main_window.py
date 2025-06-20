@@ -32,15 +32,11 @@ from PySide6.QtWidgets import (
 from pynput import keyboard
 
 from .controller import Controller, ControllerInfo
-from .heroes import Hero2
-from .triggers import Trigger, is_conditional, hero_triggers, Response, ResponseType, Pattern, default_response
-from .utils import Config, format_enum
+from .triggers import Trigger, hero_triggers, Response, ResponseType, Pattern
+from .utils import Config, format_enum, Hero2
 
 
 class MainWindow(QMainWindow):
-    DATA_HERO = 0
-    DATA_TRIGGER = 1
-
     def __init__(self, version: str, path: str, path_assets: str, path_log: str) -> None:
         super().__init__()
         self.version = version
@@ -63,13 +59,12 @@ class MainWindow(QMainWindow):
         self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active"])
         for hero in Hero2:
             item = QTreeWidgetItem([format_enum(hero)])
-            item.setData(0, Qt.UserRole + self.DATA_HERO, hero)
+            item.setData(0, Qt.UserRole, hero)
             for trigger in hero_triggers(hero):
                 response = self.get_settings_response(hero, trigger)
                 enabled = self.get_settings_enabled(hero, trigger)
-                child = QTreeWidgetItem([format_enum(trigger)])
-                child.setData(0, Qt.UserRole + self.DATA_HERO, hero)
-                child.setData(0, Qt.UserRole + self.DATA_TRIGGER, trigger)
+                child = QTreeWidgetItem([format_enum(trigger.enum)])
+                child.setData(0, Qt.UserRole, trigger)
                 child.setData(1, Qt.UserRole, response)
                 child.setCheckState(1, Qt.Checked if enabled else Qt.Unchecked)
                 item.addChild(child)
@@ -209,8 +204,8 @@ class MainWindow(QMainWindow):
         event.accept()
 
     def get_settings_response(self, hero: Hero2, trigger: Trigger) -> Response:
-        key = f"{hero.name}/{trigger.name}/response"
-        response = default_response(hero, trigger)
+        key = f"{hero.name}/{trigger.enum.name}/response"
+        response = trigger.default_response
         try:
             value = self.settings.value(key, type=str)
             if value:
@@ -221,7 +216,7 @@ class MainWindow(QMainWindow):
         return response
 
     def get_settings_enabled(self, hero: Hero2, trigger: Trigger) -> bool:
-        key = f"{hero.name}/{trigger.name}/enabled"
+        key = f"{hero.name}/{trigger.enum.name}/enabled"
         enabled = True
         try:
             value = self.settings.value(key, defaultValue=enabled, type=bool)
@@ -253,13 +248,13 @@ class MainWindow(QMainWindow):
         return value
 
     def set_settings_response(self, hero: Hero2, trigger: Trigger, response: Response) -> None:
-        key = f"{hero.name}/{trigger.name}/response"
+        key = f"{hero.name}/{trigger.enum.name}/response"
         value = str(response)
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
     def set_settings_enabled(self, hero: Hero2, trigger: Trigger, value: bool) -> None:
-        key = f"{hero.name}/{trigger.name}/enabled"
+        key = f"{hero.name}/{trigger.enum.name}/enabled"
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
@@ -278,8 +273,8 @@ class MainWindow(QMainWindow):
         if column != 1:
             return
         # Save response in settings
-        hero = item.data(0, Qt.UserRole + self.DATA_HERO)
-        trigger = item.data(0, Qt.UserRole + self.DATA_TRIGGER)
+        hero = item.parent().data(0, Qt.UserRole)
+        trigger = item.data(0, Qt.UserRole)
         response = item.data(1, Qt.UserRole)
         if hero is None or trigger is None or response is None:
             return
@@ -292,14 +287,13 @@ class MainWindow(QMainWindow):
 
     def slot_trigger_double_click(self, item: QTreeWidgetItem, column: int) -> None:
         # Get initial response
-        hero = item.data(0, Qt.UserRole + self.DATA_HERO)
-        trigger = item.data(0, Qt.UserRole + self.DATA_TRIGGER)
+        hero = item.parent().data(0, Qt.UserRole)
+        trigger = item.data(0, Qt.UserRole)
         response = item.data(1, Qt.UserRole)
         if hero is None or trigger is None or response is None:
             return
         # Open response edit dialog
-        conditional = is_conditional(trigger)
-        dialog = ResponseDialog(self, hero, trigger, response, conditional)
+        dialog = ResponseDialog(self, hero, trigger, response)
         # Save updated response
         if dialog.exec() == QDialog.Accepted:
             try:
@@ -361,16 +355,16 @@ class MainWindow(QMainWindow):
         hero_auto_detect = False
         hero = Hero2(index + 1)
         # Get trigger config
-        responses = collections.defaultdict(dict)
+        responses = collections.defaultdict(list)
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
-            hero_ = item.data(0, Qt.UserRole + self.DATA_HERO)
+            hero_ = item.data(0, Qt.UserRole)
             for index_ in range(item.childCount()):
                 child = item.child(index_)
                 if child.checkState(1) != Qt.Unchecked:
-                    trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
+                    trigger = child.data(0, Qt.UserRole)
                     response = child.data(1, Qt.UserRole)
-                    responses[hero_][trigger] = response
+                    responses[hero_].append((trigger, response))
         # Update controller
         self.controller_thread.controller.update_user_settings(
             hero_auto_detect=hero_auto_detect,
@@ -397,7 +391,7 @@ class MainWindow(QMainWindow):
         # Update trigger tree
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
-            hero = item.data(0, Qt.UserRole + self.DATA_HERO)
+            hero = item.data(0, Qt.UserRole)
             # Update active hero
             if hero is self.current_hero:
                 item.setForeground(0, self.color_highlight)
@@ -410,8 +404,8 @@ class MainWindow(QMainWindow):
             for index_ in range(item.childCount()):
                 child = item.child(index_)
                 if hero is self.current_hero:
-                    trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
-                    intensities = controller_info.all_intensities.get(trigger, [])
+                    trigger = child.data(0, Qt.UserRole)
+                    intensities = controller_info.all_intensities.get(trigger.enum, [])
                 else:
                     intensities = []
                 if intensities:
@@ -431,11 +425,10 @@ class MainWindow(QMainWindow):
             item = self.trigger_tree.topLevelItem(index)
             for index_ in range(item.childCount()):
                 child = item.child(index_)
-                trigger = child.data(0, Qt.UserRole + self.DATA_TRIGGER)
+                trigger = child.data(0, Qt.UserRole)
                 response = child.data(1, Qt.UserRole)
-                conditional = is_conditional(trigger)
                 child.setText(1, response.vibe_str)
-                child.setText(2, "" if conditional else response.duration_str)
+                child.setText(2, "" if trigger.conditional else response.duration_str)
         self.trigger_tree.blockSignals(False)
 
     def slot_about_dialog(self) -> None:
@@ -504,10 +497,10 @@ class ControllerThread(QThread):
 
 
 class ResponseDialog(QDialog):
-    def __init__(self, parent: QWidget, hero: Hero2, trigger: Trigger, response: Response, conditional: bool) -> None:
+    def __init__(self, parent: QWidget, hero: Hero2, trigger: Trigger, response: Response) -> None:
         super().__init__(parent)
-        self.conditional = conditional
-        self.setWindowTitle(f"{format_enum(hero)} / {format_enum(trigger)}")
+        self.trigger = trigger
+        self.setWindowTitle(f"{format_enum(hero)} / {format_enum(trigger.enum)}")
 
         # Create widgets
         self.type_combo = QComboBox()
@@ -559,13 +552,17 @@ class ResponseDialog(QDialog):
     def hide_ui(self, type_index: int) -> None:
         response_type = ResponseType(type_index + 1)
         self.form_layout.setRowVisible(
-            self.intensity_spin, response_type is ResponseType.CONSTANT)
+            self.intensity_spin,
+            response_type is ResponseType.CONSTANT)
         self.form_layout.setRowVisible(
-            self.duration_spin, response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and not self.conditional)
+            self.duration_spin,
+            response_type in [ResponseType.CONSTANT, ResponseType.SILENCE] and not self.trigger.conditional)
         self.form_layout.setRowVisible(
-            self.pattern_edit, response_type is ResponseType.PATTERN)
+            self.pattern_edit,
+            response_type is ResponseType.PATTERN)
         self.form_layout.setRowVisible(
-            self.pattern_loop_spin, response_type is ResponseType.PATTERN and not self.conditional)
+            self.pattern_loop_spin,
+            response_type is ResponseType.PATTERN and not self.trigger.conditional)
         self.adjustSize()
         self.adjustPosition(self.parentWidget())
 
@@ -664,42 +661,6 @@ class ConfigDialog(QDialog):
             "BEAM_DISCONNECT_BUFFER, to prevent minor issues with Mercy's beam detection.")
         form_layout.addRow(QLabel("Max Refresh Rate:"), self.max_refresh_rate)
 
-        # DEAD_REFRESH_RATE
-        self.dead_refresh_rate = QSpinBox()
-        self.dead_refresh_rate.setRange(1, 160)
-        self.dead_refresh_rate.setValue(config.dead_refresh_rate)
-        self.dead_refresh_rate.setToolTip(
-            "How many times per second OverStim should check the screen when the player is dead.")
-        form_layout.addRow(QLabel("Dead Refresh Rate:"), self.dead_refresh_rate)
-
-        # LUCIO_CROSSFADE_BUFFER
-        self.lucio_crossfade_buffer = QSpinBox()
-        self.lucio_crossfade_buffer.setRange(0, 100)
-        self.lucio_crossfade_buffer.setValue(config.lucio_crossfade_buffer)
-        self.lucio_crossfade_buffer.setToolTip(
-            "Prevents pause in vibration while switching song. See comment on MERCY_BEAM_DISCONNECT_BUFFER. Unsure if "
-            "latency affects this one.")
-        form_layout.addRow(QLabel("Lucio Crossfade Buffer:"), self.lucio_crossfade_buffer)
-
-        # MERCY_BEAM_DISCONNECT_BUFFER
-        self.mercy_beam_disconnect_buffer = QSpinBox()
-        self.mercy_beam_disconnect_buffer.setRange(0, 100)
-        self.mercy_beam_disconnect_buffer.setValue(config.mercy_beam_disconnect_buffer)
-        self.mercy_beam_disconnect_buffer.setToolTip(
-            "#Amount of confirmations needed to confirm that Mercy's beam has truly disconnected. Affected by in-game "
-            "latency and MAX_REFRESH_RATE. Higher in-game latency requires a larger buffer. 9 seemed to work for me on "
-            "around 40ms latency, YMMV.")
-        form_layout.addRow(QLabel("Mercy Beam Disconnect Buffer:"), self.mercy_beam_disconnect_buffer)
-
-        # ZEN_ORB_DISCONNECT_BUFFER
-        self.zen_orb_disconnect_buffer = QSpinBox()
-        self.zen_orb_disconnect_buffer.setRange(0, 100)
-        self.zen_orb_disconnect_buffer.setValue(config.zen_orb_disconnect_buffer)
-        self.zen_orb_disconnect_buffer.setToolTip(
-            "Prevents pause in vibration while switching orb target. See comment on MERCY_BEAM_DISCONNECT_BUFFER. "
-            "Unsure if latency affects this one, but distance from target does.")
-        form_layout.addRow(QLabel("Zen Orb Disconnect Buffer:"), self.zen_orb_disconnect_buffer)
-
         # Preview window
         self.preview_window = QCheckBox()
         self.preview_window.setChecked(config.preview_window)
@@ -738,10 +699,6 @@ class ConfigDialog(QDialog):
             gpu_id=self.gpu_id.value(),
             monitor_id=self.monitor_id.value(),
             max_refresh_rate=self.max_refresh_rate.value(),
-            dead_refresh_rate=self.dead_refresh_rate.value(),
-            lucio_crossfade_buffer=self.lucio_crossfade_buffer.value(),
-            mercy_beam_disconnect_buffer=self.mercy_beam_disconnect_buffer.value(),
-            zen_orb_disconnect_buffer=self.zen_orb_disconnect_buffer.value(),
             preview_window=self.preview_window.isChecked())
 
 

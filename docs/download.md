@@ -4,6 +4,15 @@
 <p style="text-align:center;">[Download older releases](releases/)</p>
 
 ## News
+### Unreleased
+#### Added
+
+- Added trigger for active Overtime
+
+#### Fixed
+
+- Added support for aspect ratios other than 16:9 by measuring UI coordinates from the respective image corners
+
 ### 2.1.3 - 2025-06-18
 #### Fixed
 

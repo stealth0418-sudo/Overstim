@@ -17,6 +17,7 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
+import enum
 import logging
 import os
 from typing import NamedTuple
@@ -28,13 +29,20 @@ import numpy
 from .utils import Config
 
 
+class Corner(enum.Enum):
+    TOP_LEFT = 1
+    TOP_RIGHT = 2
+    BOTTOM_LEFT = 3
+    BOTTOM_RIGHT = 4
+    CENTER = 5
+
+
 class Coord(NamedTuple):
-    top: int
-    left: int
-    add_height: int = 0
-    add_width: int = 0
-    more: list[tuple[int, int]] | None = None
-    offsets: list[tuple[int, int]] | None = None
+    corner: Corner = Corner.TOP_LEFT
+    points_px: tuple[tuple[int, int], ...] = ()
+    add_size_px: tuple[int, int] = (0, 0)
+    detect_multiple: bool = False
+    threshold: float = 0.9
 
 
 class Resolution(NamedTuple):
@@ -44,44 +52,76 @@ class Resolution(NamedTuple):
 
 class ComputerVision:
     COORDS: dict[str, Coord] = {
-        "elimination": Coord(751, 833, 0, 100),  # Notif in first row
-        "assist": Coord(751, 833, 0, 100),  # Notif in first row
-        "save": Coord(751, 729, 0, 125),  # Notif in first row
-        "killcam": Coord(89, 41, 6, 7),
-        "death_spec": Coord(66, 1416, 1, 3),
-        "being_beamed": Coord(763, 461),
-        "being_orbed": Coord(760, 465, 0, 120),  # Can be pushed right by Mercy beam icon
-        "hacked": Coord(860, 172),
-        "overtime": Coord(37, 903, 1, 1),
-        "baptiste_weapon": Coord(963, 1722),
-        "brigitte_weapon": Coord(958, 1697),
-        "kiriko_weapon": Coord(964, 1682),
-        "lucio_weapon": Coord(958, 1702),
-        "lucio_heal": Coord(668, 796),
-        "lucio_speed": Coord(668, 1093),
-        "mercy_staff": Coord(958, 1768),
-        "mercy_pistol": Coord(946, 1669),
-        "mercy_pistol_ult": Coord(945, 1669),  # Pistol icon changes during ult
-        "mercy_heal_beam": Coord(672, 807),
-        "mercy_damage_beam": Coord(673, 1080),
-        "mercy_resurrect_cd": Coord(931, 1581, offsets=[
-            (-1, -18),  # With controller
-            (-3, -78),  # With Flash Heal perk
-            (-4, -96),  # With Flash Heal perk and controller
-        ]),
-        "mercy_flash_heal": Coord(934, 1581, offsets=[
-            (-1, -18),  # With controller
-        ]),
-        "zenyatta_weapon": Coord(966, 1717),
-        "zenyatta_harmony": Coord(954, 738),
-        "zenyatta_discord": Coord(954, 1157),
-        "juno_weapon": Coord(950, 1679),
-        "juno_glide_boost": Coord(931, 1425),
-        "juno_pulsar_torpedoes": Coord(940, 1581),
-        "endorsement": Coord(936, 73, more=[(73, 890), (73, 641), (73, 595)]),
+        "elimination": Coord(
+            points_px=((833, 751),),
+            add_size_px=(100, 0)),
+        "assist": Coord(
+            points_px=((833, 751),),
+            add_size_px=(100, 0)),
+        "save": Coord(
+            points_px=((729, 751),),
+            add_size_px=(125, 0)),
+        "hacked": Coord(
+            points_px=((172, 860),)),
+        "being_beamed": Coord(
+            points_px=((461, 763),)),
+        "being_orbed": Coord(
+            points_px=((465, 760),),
+            add_size_px=(120, 0)),
+        "endorsement": Coord(
+            points_px=((73, 936), (73, 890), (73, 641), (73, 595))),
+        "overtime": Coord(
+            points_px=((903, 37),)),
+        "killcam": Coord(
+            points_px=((41, 89),)),
+        "death_spec": Coord(
+            points_px=((1416, 66),)),
+        "mercy_resurrect_cd": Coord(
+            # With controller, Flash Heal, both
+            points_px=((1581, 931), (1563, 930), (1503, 928), (1485, 927),)),
+        "mercy_flash_heal": Coord(
+            # With controller
+            points_px=((1581, 931), (1563, 930),)),
+        "mercy_heal_beam": Coord(
+            points_px=((807, 672),)),
+        "mercy_damage_beam": Coord(
+            points_px=((1080, 673),)),
+        "juno_glide_boost": Coord(
+            points_px=((1425, 931),),
+            threshold=0.85),
+        "juno_pulsar_torpedoes": Coord(
+            points_px=((1581, 940),)),
+        "juno_pulsar_torpedoes_fire": Coord(
+            # Left and right muzzle flash
+            points_px=((464, 346), (1456, 346)),
+            threshold=0.95),
+        "lucio_heal": Coord(
+            points_px=((796, 668),)),
+        "lucio_speed": Coord(
+            points_px=((1093, 668),)),
+        "zenyatta_harmony": Coord(
+            points_px=((738, 954),)),
+        "zenyatta_discord": Coord(
+            points_px=((1157, 954),)),
+        "mercy_staff": Coord(
+            points_px=((1768, 958),)),
+        "mercy_pistol": Coord(
+            points_px=((1669, 946),)),
+        "mercy_pistol_ult": Coord(
+            points_px=((1669, 945),)),
+        "juno_weapon": Coord(
+            points_px=((1679, 950),)),
+        "kiriko_weapon": Coord(
+            points_px=((1682, 964),)),
+        "lucio_weapon": Coord(
+            points_px=((1702, 958),)),
+        "zenyatta_weapon": Coord(
+            points_px=((1717, 966),)),
+        "brigitte_weapon": Coord(
+            points_px=((1697, 958),)),
+        "baptiste_weapon": Coord(
+            points_px=((1722, 963),)),
     }
-    MASK_NAMES: list[str] = [
-    ]
 
     def __init__(self, config: Config, template_path: str) -> None:
         self.config = config
@@ -115,19 +155,13 @@ class ComputerVision:
                 new_height = int(self.user_resolution.width / self.base_aspect_ratio)
                 self.vertical_padding = (self.user_resolution.height - new_height) // 2
 
-        # Prepare templates, masks, and the frame variable
+        # Prepare the templates and the frame variable
         self.templates = {}
         for key in self.COORDS:
             filename = os.path.join(template_path, f"t_{key}.png")
             template = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
             assert template is not None, f"Failed to read template {filename}"
             self.templates[key] = template
-        self.masks = {}
-        for key in self.MASK_NAMES:
-            filename = os.path.join(template_path, f"m_{key}.png")
-            mask = cv2.imread(os.path.join(template_path, f"m_{key}.png"), cv2.IMREAD_GRAYSCALE)
-            assert mask is not None, f"Failed to read mask {filename}"
-            self.masks[key] = mask
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
 
     def start_capturing(self, target_fps: int = 60) -> None:
@@ -147,6 +181,7 @@ class ComputerVision:
         # Show preview window with original
         if self.config.preview_window:
             preview = cv2.resize(self.frame, (self.frame.shape[1] // 4, self.frame.shape[0] // 4))
+            preview = cv2.cvtColor(preview, cv2.COLOR_RGB2BGR)
             cv2.imshow("OverStim Preview Original", preview)
         # Prepare the frame
         if self.horizontal_padding is not None:
@@ -162,34 +197,22 @@ class ComputerVision:
             cv2.imshow("OverStim Preview Processed", preview)
             cv2.waitKey(1)
 
-    def detect_single(self, template_name: str, threshold: float = 0.9, coord_override: Coord | None = None) -> bool:
+    def detect(self, template_name: str) -> int:
         # Get detection coordinates
-        if coord_override is not None:
-            coord = coord_override
-        else:
-            coord = self.COORDS[template_name]
-        # Get top left points
-        points = [(coord.left, coord.top)]
-        if coord.more is not None:
-            points.extend(coord.more)
-        if coord.offsets is not None:
-            for offset in coord.offsets:
-                points.append((coord.left + offset[1], coord.top + offset[0]))
+        coord = self.COORDS[template_name]
         # Check each offset
+        count = 0
         template = self.templates[template_name]
-        height = template.shape[0] + coord.add_height
-        width = template.shape[1] + coord.add_width
-        for point in points:
+        height = template.shape[0] + coord.add_size_px[1]
+        width = template.shape[1] + coord.add_size_px[0]
+        for point in coord.points_px:
             left, top = point
             cropped_frame = self.frame[top:top + height, left:left + width]
-            mask = self.masks.get(template_name, None)
-            result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED, mask=mask)
+            result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED)
             score = float(numpy.nanmax(result))
-            if score > threshold:
-                return True
-        return False
-
-    def detect_color(self, xy: tuple[int, int], target: float, deviation: float) -> bool:
-        color = self.frame[xy[1], xy[0]] / 255.0
-        diff = abs(color - target)
-        return diff <= deviation
+            if score > coord.threshold:
+                count += 1
+                if not coord.detect_multiple:
+                    break
+        # Done
+        return count

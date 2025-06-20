@@ -22,8 +22,7 @@ import json
 from collections.abc import Iterator
 from typing import NamedTuple
 
-from .heroes import Hero2
-from .utils import format_enum, format_float
+from .utils import format_enum, format_float, Trigger2, Hero2
 
 
 class ResponseType(enum.Enum):
@@ -142,103 +141,190 @@ class Response(NamedTuple):
         return None
 
 
-class Trigger(enum.Enum):
-    ELIMINATION = 1
-    ASSIST = 2
-    SAVE = 3
-    HACKED_BY_SOMBRA = 4
-    BEAMED_BY_MERCY = 5
-    ORBED_BY_ZENYATTA = 6
-    RESURRECT = 7
-    FLASH_HEAL = 8
-    HEAL_BEAM = 9
-    DAMAGE_BEAM = 10
-    GLIDE_BOOST = 11
-    PULSAR_TORPEDOES_LOCK = 12
-    PULSAR_TORPEDOES_FIRE = 13
-    HEALING_SONG = 14
-    SPEED_SONG = 15
-    HARMONY_ORB = 16
-    DISCORD_ORB = 17
-    ENDORSEMENT_RECEIVED = 18
+class Trigger(NamedTuple):
+    enum: Trigger2
+    template: str
+    default_response: Response
+    conditional: bool = False
+    suppression_secs: float = -1.0
+    disconnect_buffer_secs: float = 0.0
 
 
-TRIGGERS_GENERIC: dict[Trigger, Response] = {
-    Trigger.ELIMINATION: Response(type=ResponseType.CONSTANT, intensity=0.3, duration=6.0),
-    Trigger.ASSIST: Response(type=ResponseType.CONSTANT, intensity=0.15, duration=3.0),
-    Trigger.SAVE: Response(type=ResponseType.CONSTANT, intensity=0.5, duration=4.0),
-    Trigger.HACKED_BY_SOMBRA: Response(
-        type=ResponseType.SILENCE,
-        pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.3, 0.5), Vibration(0.6, 0.5), Vibration(0.3, 0.25),
-                         Vibration(1.0, 0.75), Vibration(0.0, 0.25), Vibration(1.0, 0.5), Vibration(0.0, 0.25),
-                         Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)])),
-    Trigger.BEAMED_BY_MERCY: Response(type=ResponseType.CONSTANT, intensity=0.3),
-    Trigger.ORBED_BY_ZENYATTA: Response(type=ResponseType.CONSTANT, intensity=0.3),
-    Trigger.ENDORSEMENT_RECEIVED: Response(
-        type=ResponseType.PATTERN,
-        pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
-                         Vibration(1.0, 3.5)])),
-}
-
-
-TRIGGERS_SPECIFIC: dict[Hero2, dict[Trigger, Response]] = {
-    Hero2.MERCY: {
-        Trigger.HEAL_BEAM: Response(type=ResponseType.CONSTANT, intensity=0.1),
-        Trigger.DAMAGE_BEAM: Response(type=ResponseType.CONSTANT, intensity=0.3),
-        Trigger.RESURRECT: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=4.0),
-        Trigger.FLASH_HEAL: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=0.5),
-    },
-    Hero2.JUNO: {
-        Trigger.GLIDE_BOOST: Response(
-            type=ResponseType.PATTERN, duration=4.0,
-            pattern=Pattern([Vibration(0.10, 1.0), Vibration(0.15, 1.0), Vibration(0.20, 1.0), Vibration(0.25, 1.0)])),
-        Trigger.PULSAR_TORPEDOES_LOCK: Response(
+TRIGGERS_GENERIC: list[Trigger] = [
+    Trigger(
+        enum=Trigger2.ELIMINATION,
+        template="elimination",
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.3,
+            duration=6.0)),
+    Trigger(
+        enum=Trigger2.ASSIST,
+        template="assist",
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.15,
+            duration=3.0)),
+    Trigger(
+        enum=Trigger2.SAVE,
+        template="save",
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.5,
+            duration=4.0)),
+    Trigger(
+        enum=Trigger2.HACKED_BY_SOMBRA,
+        template="hacked",
+        default_response=Response(
+            type=ResponseType.SILENCE,
+            pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.3, 0.5), Vibration(0.6, 0.5), Vibration(0.3, 0.25),
+                             Vibration(1.0, 0.75), Vibration(0.0, 0.25), Vibration(1.0, 0.5), Vibration(0.0, 0.25),
+                             Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)])),
+        conditional=True),
+    Trigger(
+        enum=Trigger2.BEAMED_BY_MERCY,
+        template="being_beamed",
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.3),
+        conditional=True),
+    Trigger(
+        enum=Trigger2.ORBED_BY_ZENYATTA,
+        template="being_orbed",
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.3),
+        conditional=True),
+    Trigger(
+        enum=Trigger2.ENDORSEMENT_RECEIVED,
+        template="endorsement",
+        default_response=Response(
             type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
-                             Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5), Vibration(0.50, 0.5)])),
-        Trigger.PULSAR_TORPEDOES_FIRE: Response(type=ResponseType.CONSTANT, intensity=1.0, duration=1.3),
-    },
-    Hero2.LUCIO: {
-        Trigger.HEALING_SONG: Response(type=ResponseType.CONSTANT, intensity=0.15),
-        Trigger.SPEED_SONG: Response(type=ResponseType.CONSTANT, intensity=0.3),
-    },
-    Hero2.ZENYATTA: {
-        Trigger.HARMONY_ORB: Response(type=ResponseType.CONSTANT, intensity=0.15),
-        Trigger.DISCORD_ORB: Response(type=ResponseType.CONSTANT, intensity=0.2),
-    },
+            pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
+                             Vibration(1.0, 3.5)])),
+        suppression_secs=4.8),
+    Trigger(
+        enum=Trigger2.OVERTIME,
+        template="overtime",
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(0.4, 0.5), Vibration(0.2, 1.0)])),
+        conditional=True),
+    Trigger(
+        enum=Trigger2.KILLCAM,
+        template="killcam",
+        default_response=Response(
+            type=ResponseType.SILENCE),
+        conditional=True),
+    Trigger(
+        enum=Trigger2.SPECTATING,
+        template="death_spec",
+        default_response=Response(
+            type=ResponseType.SILENCE),
+        conditional=True),
+]
+
+TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
+    Hero2.MERCY: [
+        Trigger(
+            enum=Trigger2.RESURRECT,
+            template="mercy_resurrect_cd",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=1.0,
+                duration=4.0),
+            suppression_secs=3.0),
+        Trigger(
+            enum=Trigger2.FLASH_HEAL,
+            template="mercy_flash_heal",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=1.0,
+                duration=0.5),
+            suppression_secs=3.0),
+        Trigger(
+            enum=Trigger2.HEAL_BEAM,
+            template="mercy_heal_beam",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=0.1),
+            conditional=True,
+            disconnect_buffer_secs=0.37),
+        Trigger(
+            enum=Trigger2.DAMAGE_BEAM,
+            template="mercy_damage_beam",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=0.3),
+            conditional=True,
+            disconnect_buffer_secs=0.37),
+    ],
+    Hero2.JUNO: [
+        Trigger(
+            enum=Trigger2.GLIDE_BOOST,
+            template="juno_glide_boost",
+            default_response=Response(
+                type=ResponseType.PATTERN,
+                duration=4.0,
+                pattern=Pattern(
+                    [Vibration(0.10, 1.0), Vibration(0.15, 1.0), Vibration(0.20, 1.0), Vibration(0.25, 1.0)]))),
+        Trigger(
+            enum=Trigger2.PULSAR_TORPEDOES_LOCK,
+            template="juno_pulsar_torpedoes",
+            default_response=Response(
+                type=ResponseType.PATTERN,
+                pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
+                                 Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5),
+                                 Vibration(0.50, 0.5)])),
+            disconnect_buffer_secs=0.37,
+            conditional=True),
+        Trigger(
+            enum=Trigger2.PULSAR_TORPEDOES_FIRE,
+            template="juno_pulsar_torpedoes_fire",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=1.0,
+                duration=1.3)),
+    ],
+    Hero2.LUCIO: [
+        Trigger(
+            enum=Trigger2.HEALING_SONG,
+            template="lucio_heal",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=0.15),
+            conditional=True,
+            disconnect_buffer_secs=0.2),
+        Trigger(
+            enum=Trigger2.SPEED_SONG,
+            template="lucio_speed",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=0.3),
+            conditional=True,
+            disconnect_buffer_secs=0.2),
+    ],
+    Hero2.ZENYATTA: [
+        Trigger(
+            enum=Trigger2.HARMONY_ORB,
+            template="zenyatta_harmony",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=0.15),
+            conditional=True,
+            disconnect_buffer_secs=0.9),
+        Trigger(
+            enum=Trigger2.DISCORD_ORB,
+            template="zenyatta_discord",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=0.2),
+            conditional=True,
+            disconnect_buffer_secs=0.9),
+    ]
 }
 
 
 def hero_triggers(hero: Hero2) -> Iterator[Trigger]:
-    yield from TRIGGERS_SPECIFIC.get(hero, {}).keys()
-    yield from TRIGGERS_GENERIC.keys()
-
-
-TRIGGERS_CONDITIONAL = {
-    Trigger.HACKED_BY_SOMBRA,
-    Trigger.BEAMED_BY_MERCY,
-    Trigger.ORBED_BY_ZENYATTA,
-    Trigger.HEAL_BEAM,
-    Trigger.DAMAGE_BEAM,
-    Trigger.PULSAR_TORPEDOES_LOCK,
-    Trigger.HEALING_SONG,
-    Trigger.SPEED_SONG,
-    Trigger.HARMONY_ORB,
-    Trigger.DISCORD_ORB,
-}
-
-
-def is_conditional(trigger: Trigger) -> bool:
-    return trigger in TRIGGERS_CONDITIONAL
-
-
-def default_response(hero: Hero2, trigger: Trigger) -> Response:
-    try:
-        return TRIGGERS_GENERIC[trigger]
-    except KeyError:
-        pass
-    try:
-        return TRIGGERS_SPECIFIC[hero][trigger]
-    except KeyError:
-        pass
-    return Response()
+    yield from TRIGGERS_SPECIFIC.get(hero, [])
+    yield from TRIGGERS_GENERIC
