@@ -11,7 +11,7 @@
 
 #### Fixed
 
-- Added support for aspect ratios other than 16:9 by measuring UI coordinates from the respective image corners
+- Fixed a detection problem on monitors other than 16:9
 
 ### 2.1.3 - 2025-06-18
 #### Fixed
