@@ -11,7 +11,7 @@
 
 #### Fixed
 
-- Fixed a detection problem on monitors other than 16:9
+- Fixed a detection problem that could occur on some monitor resolutions
 
 ### 2.1.3 - 2025-06-18
 #### Fixed
