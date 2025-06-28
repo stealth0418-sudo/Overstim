@@ -210,7 +210,7 @@ class MainWindow(QMainWindow):
             value = self.settings.value(key, type=str)
             if value:
                 logging.info(f"Setting load: {key}={value}")
-                response = Response.from_str(value)
+                response = Response.from_str(value, trigger.default_response)
         except Exception as e:
             logging.error("Failed to load setting; using default.", exc_info=e)
         return response
@@ -249,6 +249,7 @@ class MainWindow(QMainWindow):
 
     def set_settings_response(self, hero: Hero2, trigger: Trigger, response: Response) -> None:
         key = f"{hero.name}/{trigger.enum.name}/response"
+        # TODO: Save each parameter as its own setting
         value = str(response)
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)

@@ -88,17 +88,18 @@ class Response(NamedTuple):
         return json.dumps(response_dict)
 
     @classmethod
-    def from_str(cls, value: str) -> "Response":
+    def from_str(cls, value: str, default: "Response") -> "Response":
         response_dict = json.loads(value)
         pattern = Pattern(Vibration(intensity=vibration_dict["intensity"],
                                     duration=vibration_dict["duration"])
                           for vibration_dict in response_dict["pattern"])
-        response = cls(type=ResponseType[response_dict["type"]],
-                       intensity=response_dict["intensity"],
-                       duration=response_dict["duration"],
-                       pattern=pattern,
-                       pattern_loop=response_dict["pattern_loop"],
-                       disconnect_buffer_secs=response_dict["disconnect_buffer_secs"])
+        response = cls(
+            type=ResponseType[response_dict["type"]] if "type" in response_dict else default.type,
+            intensity=response_dict.get("intensity", default.intensity),
+            duration=response_dict.get("duration", default.duration),
+            pattern=pattern,
+            pattern_loop=response_dict.get("pattern_loop", default.pattern_loop),
+            disconnect_buffer_secs=response_dict.get("disconnect_buffer_secs", default.disconnect_buffer_secs))
         response.validate()
         return response
 
@@ -251,14 +252,16 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
             template="mercy_heal_beam",
             default_response=Response(
                 type=ResponseType.CONSTANT,
-                intensity=0.1),
+                intensity=0.1,
+                disconnect_buffer_secs=0.37),
             conditional=True),
         Trigger(
             enum=Trigger2.DAMAGE_BEAM,
             template="mercy_damage_beam",
             default_response=Response(
                 type=ResponseType.CONSTANT,
-                intensity=0.3),
+                intensity=0.3,
+                disconnect_buffer_secs=0.37),
             conditional=True),
     ],
     Hero2.JUNO: [

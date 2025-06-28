@@ -6,7 +6,7 @@ echo Version read from file: %VERSION%
 
 :: Step 2: Call PyInstaller command
 echo Running PyInstaller...
-venv\Scripts\pyinstaller.exe --add-data=assets:assets --contents-directory="." --icon="assets\icon.ico" --noconfirm OverStim.pyw
+.venv\Scripts\pyinstaller.exe --add-data=assets:assets --contents-directory="." --icon="assets\icon.ico" --noconfirm OverStim.pyw
 
 :: Check if PyInstaller command was successful
 if %ERRORLEVEL% neq 0 (
