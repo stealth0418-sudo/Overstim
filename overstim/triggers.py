@@ -79,6 +79,7 @@ class Response(NamedTuple):
     duration: float = 1.0
     pattern: Pattern = Pattern()
     pattern_loop: int = 1
+    disconnect_buffer_secs: float = 0.0
 
     def __str__(self) -> str:
         response_dict = self._asdict()
@@ -96,7 +97,8 @@ class Response(NamedTuple):
                        intensity=response_dict["intensity"],
                        duration=response_dict["duration"],
                        pattern=pattern,
-                       pattern_loop=response_dict["pattern_loop"])
+                       pattern_loop=response_dict["pattern_loop"],
+                       disconnect_buffer_secs=response_dict["disconnect_buffer_secs"])
         response.validate()
         return response
 
@@ -147,7 +149,6 @@ class Trigger(NamedTuple):
     default_response: Response
     conditional: bool = False
     suppression_secs: float = -1.0
-    disconnect_buffer_secs: float = 0.0
 
 
 TRIGGERS_GENERIC: list[Trigger] = [
@@ -248,16 +249,14 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.1),
-            conditional=True,
-            disconnect_buffer_secs=0.37),
+            conditional=True),
         Trigger(
             enum=Trigger2.DAMAGE_BEAM,
             template="mercy_damage_beam",
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.3),
-            conditional=True,
-            disconnect_buffer_secs=0.37),
+            conditional=True),
     ],
     Hero2.JUNO: [
         Trigger(
@@ -275,8 +274,8 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
                 type=ResponseType.PATTERN,
                 pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
                                  Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5),
-                                 Vibration(0.50, 0.5)])),
-            disconnect_buffer_secs=0.37,
+                                 Vibration(0.50, 0.5)]),
+                disconnect_buffer_secs=0.37),
             conditional=True),
         Trigger(
             enum=Trigger2.PULSAR_TORPEDOES_FIRE,
@@ -292,17 +291,17 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
             template="lucio_heal",
             default_response=Response(
                 type=ResponseType.CONSTANT,
-                intensity=0.15),
-            conditional=True,
-            disconnect_buffer_secs=0.2),
+                intensity=0.15,
+                disconnect_buffer_secs=0.2),
+            conditional=True),
         Trigger(
             enum=Trigger2.SPEED_SONG,
             template="lucio_speed",
             default_response=Response(
                 type=ResponseType.CONSTANT,
-                intensity=0.3),
-            conditional=True,
-            disconnect_buffer_secs=0.2),
+                intensity=0.3,
+                disconnect_buffer_secs=0.2),
+            conditional=True),
     ],
     Hero2.ZENYATTA: [
         Trigger(
@@ -310,17 +309,17 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
             template="zenyatta_harmony",
             default_response=Response(
                 type=ResponseType.CONSTANT,
-                intensity=0.15),
-            conditional=True,
-            disconnect_buffer_secs=0.9),
+                intensity=0.15,
+                disconnect_buffer_secs=0.9),
+            conditional=True),
         Trigger(
             enum=Trigger2.DISCORD_ORB,
             template="zenyatta_discord",
             default_response=Response(
                 type=ResponseType.CONSTANT,
-                intensity=0.2),
-            conditional=True,
-            disconnect_buffer_secs=0.9),
+                intensity=0.2,
+                disconnect_buffer_secs=0.9),
+            conditional=True),
     ]
 }
 

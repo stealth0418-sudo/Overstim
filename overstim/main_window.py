@@ -106,7 +106,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim")
         self.setWindowIcon(QIcon(os.path.join(self.path_assets, "icon.ico")))
-        self.resize(460, 380)
+        self.resize(460, 460)
 
         # TOOL BAR #####################################################################################################
 
@@ -541,6 +541,12 @@ class ResponseDialog(QDialog):
         self.pattern_loop_spin.setRange(1, 1000)
         self.pattern_loop_spin.setValue(response.pattern_loop)
         self.pattern_loop_spin.setToolTip("How often the pattern is repeated.")
+        self.disconnect_buffer_spin = QDoubleSpinBox()
+        self.disconnect_buffer_spin.setRange(0.0, 5.0)
+        self.disconnect_buffer_spin.setDecimals(2)
+        self.disconnect_buffer_spin.setSingleStep(0.1)
+        self.disconnect_buffer_spin.setSuffix("s")
+        self.disconnect_buffer_spin.setValue(response.disconnect_buffer_secs)
 
         # Form layout
         self.form_layout = QFormLayout()
@@ -549,6 +555,7 @@ class ResponseDialog(QDialog):
         self.form_layout.addRow(QLabel("Duration:"), self.duration_spin)
         self.form_layout.addRow(QLabel("Pattern:"), self.pattern_edit)
         self.form_layout.addRow(QLabel("Loop count:"), self.pattern_loop_spin)
+        self.form_layout.addRow(QLabel("Disconnect buffer:"), self.disconnect_buffer_spin)
 
         # Buttons
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -578,6 +585,9 @@ class ResponseDialog(QDialog):
         self.form_layout.setRowVisible(
             self.pattern_loop_spin,
             response_type is ResponseType.PATTERN and not self.trigger.conditional)
+        self.form_layout.setRowVisible(
+            self.disconnect_buffer_spin,
+            self.trigger.conditional)
         self.adjustSize()
         self.adjustPosition(self.parentWidget())
 
@@ -586,7 +596,8 @@ class ResponseDialog(QDialog):
                             intensity=float(self.intensity_spin.value()) / 100.0,
                             duration=self.duration_spin.value(),
                             pattern=Pattern.from_str(self.pattern_edit.text()),
-                            pattern_loop=self.pattern_loop_spin.value())
+                            pattern_loop=self.pattern_loop_spin.value(),
+                            disconnect_buffer_secs=self.disconnect_buffer_spin.value())
         response.validate()
         return response
 

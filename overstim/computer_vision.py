@@ -83,9 +83,11 @@ class ComputerVision:
             # With controller
             points_px=((1581, 931), (1563, 930),)),
         "mercy_heal_beam": Coord(
-            points_px=((807, 672),)),
+            points_px=((807, 672),),
+            threshold=0.8),
         "mercy_damage_beam": Coord(
-            points_px=((1080, 673),)),
+            points_px=((1080, 673),),
+            threshold=0.7),
         "juno_glide_boost": Coord(
             points_px=((1425, 931),),
             threshold=0.85),

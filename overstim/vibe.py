@@ -18,7 +18,6 @@
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-import time
 from collections import defaultdict
 from collections.abc import Sequence
 from typing import NamedTuple
@@ -57,19 +56,22 @@ class VibeManager:
         self.all_intensities: dict[Trigger2, list[float]] = defaultdict(list)
 
     def add_vibe(self, trigger: Trigger, response: Response) -> None:
-        now = time.time()
-        if now - self.last[trigger.enum] < trigger.suppression_secs:
+        if self.current_time - self.last[trigger.enum] < trigger.suppression_secs:
             return
         vibe = Vibe(trigger, response, self.current_time)
         self.vibes[trigger.enum].append(vibe)
-        self.last[trigger.enum] = now
+        self.last[trigger.enum] = self.current_time
 
     def toggle_vibe_to_condition(self, trigger: Trigger, response: Response, condition: bool) -> None:
         vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger.enum)
-        if condition and not vibe_exists_for_trigger:
-            self.add_vibe(trigger, response)
-        elif not condition and vibe_exists_for_trigger:
-            self.clear_vibes(trigger.enum)
+        if condition:
+            if not vibe_exists_for_trigger:
+                self.add_vibe(trigger, response)
+            self.last[trigger.enum] = self.current_time
+        else:
+            if vibe_exists_for_trigger and \
+                    self.current_time - self.last[trigger.enum] > response.disconnect_buffer_secs:
+                self.clear_vibes(trigger.enum)
 
     def clear_vibes(self, trigger: Trigger2 | None = None) -> None:
         if trigger is None:
