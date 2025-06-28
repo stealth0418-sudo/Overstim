@@ -39,6 +39,7 @@ class ControllerInfo(NamedTuple):
     fps: int = 0
     calculation_time: float = 0.0
     all_intensities: dict[Trigger2, list[float]] = {}
+    detection_scores: dict[Trigger2, float | None] = {}
 
 
 class Controller:
@@ -118,6 +119,7 @@ class Controller:
             processing_time_start = time.time()
             self.computer_vision.capture_frame()
 
+            detection_scores = {}
             for trigger, response in self.responses[self.hero]:
 
                 # Skip the Save trigger for Mercy
@@ -132,7 +134,8 @@ class Controller:
 
                 # Detect the template for the trigger
                 else:
-                    detections = self.computer_vision.detect(trigger.template)
+                    detections, score = self.computer_vision.detect(trigger.template)
+                    detection_scores[trigger.enum] = score
 
                 # Toggle conditional triggers
                 if trigger.conditional:
@@ -155,7 +158,8 @@ class Controller:
                 devices_connected=len(devices),
                 fps=self.fps_calculator.update(current_time),
                 calculation_time=processing_time_end - processing_time_start,
-                all_intensities=self.vibe_manager.all_intensities))
+                all_intensities=self.vibe_manager.all_intensities,
+                detection_scores=detection_scores))
 
         await self.vibe_manager.stop_all_devices(self.get_devices())
         logging.info("Stopped.")

@@ -197,11 +197,12 @@ class ComputerVision:
             cv2.imshow("OverStim Preview Processed", preview)
             cv2.waitKey(1)
 
-    def detect(self, template_name: str) -> int:
+    def detect(self, template_name: str) -> tuple[int, float]:
         # Get detection coordinates
         coord = self.COORDS[template_name]
         # Check each offset
         count = 0
+        score = 0.0
         template = self.templates[template_name]
         height = template.shape[0] + coord.add_size_px[1]
         width = template.shape[1] + coord.add_size_px[0]
@@ -209,10 +210,11 @@ class ComputerVision:
             left, top = point
             cropped_frame = self.frame[top:top + height, left:left + width]
             result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED)
-            score = float(numpy.nanmax(result))
-            if score > coord.threshold:
+            score_ = float(numpy.nanmax(result))
+            if score_ > coord.threshold:
                 count += 1
+                score = max(score_, score)
                 if not coord.detect_multiple:
                     break
         # Done
-        return count
+        return count, score

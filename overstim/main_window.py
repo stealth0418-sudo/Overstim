@@ -56,7 +56,7 @@ class MainWindow(QMainWindow):
 
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
-        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active"])
+        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active", "Detect"])
         for hero in Hero2:
             item = QTreeWidgetItem([format_enum(hero)])
             item.setData(0, Qt.UserRole, hero)
@@ -406,8 +406,10 @@ class MainWindow(QMainWindow):
                 if hero is self.current_hero:
                     trigger = child.data(0, Qt.UserRole)
                     intensities = controller_info.all_intensities.get(trigger.enum, [])
+                    score = controller_info.detection_scores.get(trigger.enum, None)
                 else:
                     intensities = []
+                    score = None
                 if intensities:
                     child.setForeground(0, self.color_highlight)
                     if len(intensities) == 1:
@@ -418,6 +420,11 @@ class MainWindow(QMainWindow):
                     child.setForeground(0, self.color_default)
                     intensities_str = ""
                 child.setText(3, intensities_str)
+                if score is not None:
+                    score_str = f"{score * 100:.1f}%"
+                else:
+                    score_str = ""
+                child.setText(4, score_str)
 
     def update_trigger_table(self) -> None:
         self.trigger_tree.blockSignals(True)
