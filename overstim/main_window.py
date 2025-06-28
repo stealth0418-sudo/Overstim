@@ -18,10 +18,10 @@
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import collections
 import functools
 import logging
 import os
+from collections import defaultdict
 
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox, QHBoxLayout, QSizePolicy)
 from pynput import keyboard
 
-from .controller import Controller, ControllerInfo
+from .controller import Controller, ControllerInfo, TriggerInfo
 from .triggers import Trigger, hero_triggers, Response, ResponseType, Pattern
 from .utils import Config, format_enum, Hero2
 
@@ -56,7 +56,7 @@ class MainWindow(QMainWindow):
 
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
-        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active", "Detect"])
+        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Detect", "Intensity"])
         for hero in Hero2:
             item = QTreeWidgetItem([format_enum(hero)])
             item.setData(0, Qt.UserRole, hero)
@@ -106,7 +106,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim")
         self.setWindowIcon(QIcon(os.path.join(self.path_assets, "icon.ico")))
-        self.resize(420, 380)
+        self.resize(460, 380)
 
         # TOOL BAR #####################################################################################################
 
@@ -355,7 +355,7 @@ class MainWindow(QMainWindow):
         hero_auto_detect = False
         hero = Hero2(index + 1)
         # Get trigger config
-        responses = collections.defaultdict(list)
+        responses = defaultdict(list)
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
             hero_ = item.data(0, Qt.UserRole)
@@ -400,31 +400,39 @@ class MainWindow(QMainWindow):
                     self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
             else:
                 item.setForeground(0, self.color_default)
-            # Update active triggers
+            # Update live trigger infos
             for index_ in range(item.childCount()):
                 child = item.child(index_)
                 if hero is self.current_hero:
                     trigger = child.data(0, Qt.UserRole)
-                    intensities = controller_info.all_intensities.get(trigger.enum, [])
-                    score = controller_info.detection_scores.get(trigger.enum, None)
+                    trigger_info = controller_info.trigger_infos.get(trigger.enum, TriggerInfo())
                 else:
-                    intensities = []
-                    score = None
-                if intensities:
-                    child.setForeground(0, self.color_highlight)
-                    if len(intensities) == 1:
-                        intensities_str = f"{sum(intensities) * 100:+.0f}%"
-                    else:
-                        intensities_str = f"{sum(intensities) * 100:+.0f}% ({len(intensities)}x)"
-                else:
-                    child.setForeground(0, self.color_default)
-                    intensities_str = ""
-                child.setText(3, intensities_str)
-                if score is not None:
-                    score_str = f"{score * 100:.1f}%"
+                    trigger_info = TriggerInfo()
+                # Score
+                if trigger_info.score is not None:
+                    score_str = f"{trigger_info.score * 100:.1f}%"
                 else:
                     score_str = ""
-                child.setText(4, score_str)
+                child.setText(3, score_str)
+                # Detections
+                if trigger_info.detections > 0:
+                    child.setForeground(3, self.color_highlight)
+                else:
+                    child.setForeground(3, self.color_default)
+                # Active intensities
+                if trigger_info.intensities:
+                    child.setForeground(0, self.color_highlight)
+                    child.setForeground(4, self.color_highlight)
+                    if len(trigger_info.intensities) == 1:
+                        intensities_str = f"{sum(trigger_info.intensities) * 100:+.0f}%"
+                    else:
+                        intensities_str = (f"{sum(trigger_info.intensities) * 100:+.0f}% "
+                                           f"({len(trigger_info.intensities)}x)")
+                else:
+                    child.setForeground(0, self.color_default)
+                    child.setForeground(4, self.color_default)
+                    intensities_str = ""
+                child.setText(4, intensities_str)
 
     def update_trigger_table(self) -> None:
         self.trigger_tree.blockSignals(True)

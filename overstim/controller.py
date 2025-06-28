@@ -32,14 +32,19 @@ from .utils import Config, FPSCalculator, Hero2
 from .vibe import VibeManager
 
 
+class TriggerInfo(NamedTuple):
+    detections: int = 0
+    score: float | None = None
+    intensities: list[float] = []
+
+
 class ControllerInfo(NamedTuple):
     vibe_intensity: float = 0.0
     current_hero: Hero2 = Hero2.OTHER
     devices_connected: int = 0
     fps: int = 0
     calculation_time: float = 0.0
-    all_intensities: dict[Trigger2, list[float]] = {}
-    detection_scores: dict[Trigger2, float | None] = {}
+    trigger_infos: dict[Trigger2, TriggerInfo] = {}
 
 
 class Controller:
@@ -119,8 +124,9 @@ class Controller:
             processing_time_start = time.time()
             self.computer_vision.capture_frame()
 
-            detection_scores = {}
+            trigger_infos = {}
             for trigger, response in self.responses[self.hero]:
+                score = None
 
                 # Skip the Save trigger for Mercy
                 if trigger.enum is Trigger2.SAVE and \
@@ -135,7 +141,6 @@ class Controller:
                 # Detect the template for the trigger
                 else:
                     detections, score = self.computer_vision.detect(trigger.template)
-                    detection_scores[trigger.enum] = score
 
                 # Toggle conditional triggers
                 if trigger.conditional:
@@ -145,6 +150,12 @@ class Controller:
                 else:
                     for num in range(detections):
                         self.vibe_manager.add_vibe(trigger, response)
+
+                # Create trigger info
+                trigger_infos[trigger.enum] = TriggerInfo(
+                    detections=detections,
+                    score=score,
+                    intensities=self.vibe_manager.all_intensities[trigger.enum])
 
             if self.hero_auto_detect and self.detected_hero is not self.hero:
                 logging.info(f"Hero switch detected: {self.detected_hero}")
@@ -158,8 +169,7 @@ class Controller:
                 devices_connected=len(devices),
                 fps=self.fps_calculator.update(current_time),
                 calculation_time=processing_time_end - processing_time_start,
-                all_intensities=self.vibe_manager.all_intensities,
-                detection_scores=detection_scores))
+                trigger_infos=trigger_infos))
 
         await self.vibe_manager.stop_all_devices(self.get_devices())
         logging.info("Stopped.")
