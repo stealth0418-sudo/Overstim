@@ -129,8 +129,8 @@ class Controller:
                 score = None
 
                 # Skip the Save trigger for Mercy
-                if trigger.enum is Trigger2.SAVE and \
-                        self.hero is Hero2.MERCY:
+                # FIXME: only skip it when res is detected
+                if trigger.enum is Trigger2.SAVE and self.vibe_manager.vibe_exists_for_trigger(Trigger2.RESURRECT):
                     detections = 0
 
                 # Skip the Pulsar Torpedoes Lock trigger when the Pulsar Torpedoes Fire trigger is active

@@ -158,21 +158,24 @@ TRIGGERS_GENERIC: list[Trigger] = [
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.3,
-            duration=6.0)),
+            duration=6.0),
+        suppression_secs=4.0),  # FIXME: allow multiple detections
     Trigger(
         enum=Trigger2.ASSIST,
         template="assist",
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.15,
-            duration=3.0)),
+            duration=3.0),
+        suppression_secs=4.0),
     Trigger(
         enum=Trigger2.SAVE,
         template="save",
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.5,
-            duration=4.0)),
+            duration=4.0),
+        suppression_secs=4.0),
     Trigger(
         enum=Trigger2.HACKED_BY_SOMBRA,
         template="hacked",
