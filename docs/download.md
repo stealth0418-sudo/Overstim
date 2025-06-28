@@ -8,20 +8,25 @@
 #### Added
 
 - Added an **Overtime** trigger.
-- Added **Killcam** and **Spectating** triggers to disable vibration. Use the checkboxes to enable or disable this
+- Added **Killcam** and **Spectating** triggers to silence vibration. Use the checkboxes to enable or disable this
   behavior.
-- The **detection score** from the computer vision routine is displayed for each trigger. This is mostly useful for
-  debugging problems.
 
 #### Changed
 
-- The **Disconnect buffer** setting has been moved from the settings menu to the individual trigger settings. It can be
-  used to keep the vibration going for a short time after the trigger is over. This prevents pauses in vibration at the
-  cost of reduced responsiveness.
+- The **Disconnect buffer** setting has been moved from the settings menu to the individual trigger settings. The unit
+  has been changed from frame count to seconds. It can be used to keep the vibration going for a short time after the
+  trigger is over. This prevents pauses in vibration at the cost of reduced responsiveness. By default, it is enabled
+  when switching between Mercy's beams, Lucio's songs, or Zenyatta's orbs.
+- The **detection score** from the computer vision routine is now displayed for each trigger. This is mostly useful for
+  debugging problems.
+
+#### Removed
+
+- Removed the reduction of the detection frame rate while the player is dead.
 
 #### Fixed
 
-- Fixed a detection problem that could occur on some monitor resolutions.
+- Fixed a bug that broke all detections on some monitor resolutions.
 
 ### 2.1.3 - 2025-06-18
 #### Fixed

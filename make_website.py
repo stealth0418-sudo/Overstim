@@ -45,6 +45,8 @@ def main() -> None:
         version = file.read()
 
     # Clear the output directory
+    if not os.path.exists(directory_out):
+        os.mkdir(directory_out)
     for filename in os.listdir(directory_out):
         file_path = os.path.join(directory_out, filename)
         print(f"Delete | {file_path}")
@@ -77,7 +79,8 @@ def main() -> None:
         args.extend(pandoc_options)
         args.extend([file_path, "-o", output])
         print(f"Run | {' '.join(args)}")
-        subprocess.run(args, shell=True)
+        completed_process = subprocess.run(args, shell=True)
+        completed_process.check_returncode()
 
         # Replace version number
         if page == "download":
