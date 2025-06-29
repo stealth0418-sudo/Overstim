@@ -149,7 +149,6 @@ class Trigger(NamedTuple):
     template: str
     default_response: Response
     conditional: bool = False
-    suppression_secs: float = -1.0
 
 
 TRIGGERS_GENERIC: list[Trigger] = [
@@ -159,24 +158,21 @@ TRIGGERS_GENERIC: list[Trigger] = [
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.3,
-            duration=6.0),
-        suppression_secs=4.0),  # FIXME: allow multiple detections
+            duration=6.0)),
     Trigger(
         enum=Trigger2.ASSIST,
         template="assist",
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.15,
-            duration=3.0),
-        suppression_secs=4.0),
+            duration=3.0)),
     Trigger(
         enum=Trigger2.SAVE,
         template="save",
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.5,
-            duration=4.0),
-        suppression_secs=4.0),
+            duration=4.0)),
     Trigger(
         enum=Trigger2.HACKED_BY_SOMBRA,
         template="hacked",
@@ -206,8 +202,7 @@ TRIGGERS_GENERIC: list[Trigger] = [
         default_response=Response(
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
-                             Vibration(1.0, 3.5)])),
-        suppression_secs=4.8),
+                             Vibration(1.0, 3.5)]))),
     Trigger(
         enum=Trigger2.OVERTIME,
         template="overtime",
@@ -237,23 +232,21 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=1.0,
-                duration=4.0),
-            suppression_secs=3.0),
+                duration=4.0)),
         Trigger(
             enum=Trigger2.FLASH_HEAL,
             template="mercy_flash_heal",
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=1.0,
-                duration=0.5),
-            suppression_secs=3.0),
+                duration=0.5)),
         Trigger(
             enum=Trigger2.HEAL_BEAM,
             template="mercy_heal_beam",
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.1,
-                disconnect_buffer_secs=0.37),
+                disconnect_buffer_secs=0.3),
             conditional=True),
         Trigger(
             enum=Trigger2.DAMAGE_BEAM,
@@ -261,7 +254,7 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.3,
-                disconnect_buffer_secs=0.37),
+                disconnect_buffer_secs=0.3),
             conditional=True),
     ],
     Hero2.JUNO: [
@@ -280,7 +273,7 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
                 type=ResponseType.PATTERN,
                 pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
                                  Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5),
-                                 Vibration(0.50, 0.5)]),
+                                 Vibration(0.50, 10.0)]),
                 disconnect_buffer_secs=0.37),
             conditional=True),
         Trigger(

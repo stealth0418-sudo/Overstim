@@ -21,6 +21,7 @@ import asyncio
 import logging
 import os
 import time
+from collections import defaultdict
 from collections.abc import Mapping, Callable, Sequence
 from typing import NamedTuple
 
@@ -107,6 +108,7 @@ class Controller:
         # Initialize variables
         counter = 0
         start_time = time.time()
+        previous_detections: dict[Trigger2, int] = defaultdict(int)
 
         while not self.stop_request:
             # Gives main time to respond to pings from Intiface
@@ -148,7 +150,9 @@ class Controller:
 
                 # Add non-conditional triggers
                 else:
-                    for num in range(detections):
+                    new_detections = max(detections - previous_detections[trigger.enum], 0)
+                    previous_detections[trigger.enum] = detections
+                    for num in range(new_detections):
                         self.vibe_manager.add_vibe(trigger, response)
 
                 # Create trigger info

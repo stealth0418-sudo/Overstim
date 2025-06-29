@@ -56,11 +56,8 @@ class VibeManager:
         self.all_intensities: dict[Trigger2, list[float]] = defaultdict(list)
 
     def add_vibe(self, trigger: Trigger, response: Response) -> None:
-        if self.current_time - self.last[trigger.enum] < trigger.suppression_secs:
-            return
         vibe = Vibe(trigger, response, self.current_time)
         self.vibes[trigger.enum].append(vibe)
-        self.last[trigger.enum] = self.current_time
 
     def toggle_vibe_to_condition(self, trigger: Trigger, response: Response, condition: bool) -> None:
         vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger.enum)

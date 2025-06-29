@@ -53,14 +53,20 @@ class Resolution(NamedTuple):
 class ComputerVision:
     COORDS: dict[str, Coord] = {
         "elimination": Coord(
-            points_px=((833, 751),),
-            add_size_px=(100, 0)),
+            points_px=((833, 751), (833, 786), (833, 821)),
+            add_size_px=(100, 0),
+            detect_multiple=True,
+            threshold=0.8),
         "assist": Coord(
-            points_px=((833, 751),),
-            add_size_px=(100, 0)),
+            points_px=((833, 751), (833, 786), (833, 821)),
+            add_size_px=(100, 0),
+            detect_multiple=True,
+            threshold=0.8),
         "save": Coord(
-            points_px=((729, 751),),
-            add_size_px=(125, 0)),
+            points_px=((729, 751), (729, 786), (729, 821)),
+            add_size_px=(125, 0),
+            detect_multiple=True,
+            threshold=0.8),
         "hacked": Coord(
             points_px=((172, 860),)),
         "being_beamed": Coord(
@@ -81,7 +87,7 @@ class ComputerVision:
             points_px=((1581, 931), (1563, 930), (1503, 928), (1485, 927),)),
         "mercy_flash_heal": Coord(
             # With controller
-            points_px=((1581, 931), (1563, 930),)),
+            points_px=((1581, 934), (1563, 930),)),
         "mercy_heal_beam": Coord(
             points_px=((807, 672),),
             threshold=0.8),
