@@ -7,9 +7,10 @@
 ### Unreleased
 #### Added
 
-- Added an **Overtime** trigger.
-- Added **Killcam** and **Spectating** triggers to silence vibration. Use the checkboxes to enable or disable this
-  behavior.
+- New Mercy trigger: **Resurrect Cancelled**
+- New Kiriko triggers: **Suzu With Save**, **Swift Step** 
+- New general triggers: **Overtime**, **Victory**, **Defeat**, **Killcam** (silence), **Spectating** (silence)
+- Added a **Reset** button for individual trigger options.
 
 #### Changed
 
@@ -18,7 +19,7 @@
   trigger is over. This prevents pauses in vibration at the cost of reduced responsiveness. By default, it is enabled
   when switching between Mercy's beams, Lucio's songs, or Zenyatta's orbs.
 - The **detection score** from the computer vision routine is now displayed for each trigger. This is mostly useful for
-  debugging problems.
+  debugging purposes.
 
 #### Removed
 

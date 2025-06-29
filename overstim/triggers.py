@@ -164,7 +164,7 @@ TRIGGERS_GENERIC: list[Trigger] = [
         template="assist",
         default_response=Response(
             type=ResponseType.CONSTANT,
-            intensity=0.15,
+            intensity=0.2,
             duration=3.0)),
     Trigger(
         enum=Trigger2.SAVE,
@@ -232,7 +232,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=1.0,
-                duration=4.0)),
+                duration=8.0)),
         Trigger(
             enum=Trigger2.FLASH_HEAL,
             template="mercy_flash_heal",
@@ -245,7 +245,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             template="mercy_heal_beam",
             default_response=Response(
                 type=ResponseType.CONSTANT,
-                intensity=0.1,
+                intensity=0.15,
                 disconnect_buffer_secs=0.3),
             conditional=True),
         Trigger(
@@ -253,7 +253,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             template="mercy_damage_beam",
             default_response=Response(
                 type=ResponseType.CONSTANT,
-                intensity=0.3,
+                intensity=0.2,
                 disconnect_buffer_secs=0.3),
             conditional=True),
     ],
