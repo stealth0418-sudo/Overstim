@@ -204,6 +204,20 @@ TRIGGERS_GENERIC: list[Trigger] = [
             pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
                              Vibration(1.0, 3.5)]))),
     Trigger(
+        enum=Trigger2.VICTORY,
+        template="victory",
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(1.0, 1.0), Vibration(0.6, 1.0)]),
+            pattern_loop=7)),
+    Trigger(
+        enum=Trigger2.DEFEAT,
+        template="defeat",
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(5.0, 1.0), Vibration(0.3, 1.0)]),
+            pattern_loop=7)),
+    Trigger(
         enum=Trigger2.OVERTIME,
         template="overtime",
         default_response=Response(
@@ -234,6 +248,13 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
                 intensity=1.0,
                 duration=8.0)),
         Trigger(
+            enum=Trigger2.RESURRECT_CANCELLED,
+            template="mercy_resurrect_cd",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=0.5,
+                duration=8.0)),
+        Trigger(
             enum=Trigger2.FLASH_HEAL,
             template="mercy_flash_heal",
             default_response=Response(
@@ -256,6 +277,22 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
                 intensity=0.2,
                 disconnect_buffer_secs=0.3),
             conditional=True),
+    ],
+    Hero.KIRIKO: [
+        Trigger(
+            enum=Trigger2.SUZU_WITH_SAVE,
+            template="suzu_with_save",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=1.0,
+                duration=8.0)),
+        Trigger(
+            enum=Trigger2.SWIFT_STEP,
+            template="swift_step",
+            default_response=Response(
+                type=ResponseType.CONSTANT,
+                intensity=1.0,
+                duration=0.5)),
     ],
     Hero.JUNO: [
         Trigger(
