@@ -22,7 +22,7 @@ import json
 from collections.abc import Iterator
 from typing import NamedTuple
 
-from .utils import format_enum, format_float, Trigger2, Hero2
+from .utils import format_enum, format_float, Trigger2, Hero
 
 
 class ResponseType(enum.Enum):
@@ -224,8 +224,8 @@ TRIGGERS_GENERIC: list[Trigger] = [
         conditional=True),
 ]
 
-TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
-    Hero2.MERCY: [
+TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
+    Hero.MERCY: [
         Trigger(
             enum=Trigger2.RESURRECT,
             template="mercy_resurrect_cd",
@@ -257,7 +257,7 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
                 disconnect_buffer_secs=0.3),
             conditional=True),
     ],
-    Hero2.JUNO: [
+    Hero.JUNO: [
         Trigger(
             enum=Trigger2.GLIDE_BOOST,
             template="juno_glide_boost",
@@ -285,7 +285,7 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
                 intensity=1.0,
                 duration=1.3)),
     ],
-    Hero2.LUCIO: [
+    Hero.LUCIO: [
         Trigger(
             enum=Trigger2.HEALING_SONG,
             template="lucio_heal",
@@ -303,7 +303,7 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
                 disconnect_buffer_secs=0.2),
             conditional=True),
     ],
-    Hero2.ZENYATTA: [
+    Hero.ZENYATTA: [
         Trigger(
             enum=Trigger2.HARMONY_ORB,
             template="zenyatta_harmony",
@@ -324,6 +324,6 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
 }
 
 
-def hero_triggers(hero: Hero2) -> Iterator[Trigger]:
+def hero_triggers(hero: Hero) -> Iterator[Trigger]:
     yield from TRIGGERS_SPECIFIC.get(hero, [])
     yield from TRIGGERS_GENERIC

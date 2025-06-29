@@ -22,7 +22,7 @@ import logging
 from typing import NamedTuple
 
 
-class Hero2(enum.Enum):
+class Hero(enum.Enum):
     MERCY = 1
     JUNO = 2
     KIRIKO = 3

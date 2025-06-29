@@ -33,7 +33,7 @@ from pynput import keyboard
 
 from .controller import Controller, ControllerInfo, TriggerInfo
 from .triggers import Trigger, hero_triggers, Response, ResponseType, Pattern
-from .utils import Config, format_enum, Hero2
+from .utils import Config, format_enum, Hero
 
 
 class MainWindow(QMainWindow):
@@ -45,7 +45,7 @@ class MainWindow(QMainWindow):
         self.path_log = path_log
         self.color_default = self.palette().color(QPalette.WindowText)
         self.color_highlight = QColor('#FE0080')
-        self.current_hero: Hero2 | None = None
+        self.current_hero: Hero | None = None
 
         # INITIALIZE SETTINGS ##########################################################################################
 
@@ -57,7 +57,7 @@ class MainWindow(QMainWindow):
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
         self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Detect", "Intensity"])
-        for hero in Hero2:
+        for hero in Hero:
             item = QTreeWidgetItem([format_enum(hero)])
             item.setData(0, Qt.UserRole, hero)
             for trigger in hero_triggers(hero):
@@ -78,7 +78,7 @@ class MainWindow(QMainWindow):
         # Hero selection box
         # FIXME: Fix and re-enable auto-detect
         hero_select_items = []  # ["Auto-detect"]
-        hero_select_items.extend(format_enum(hero) for hero in Hero2)
+        hero_select_items.extend(format_enum(hero) for hero in Hero)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.hero_select_combo.addItems(hero_select_items)
@@ -203,7 +203,7 @@ class MainWindow(QMainWindow):
         self.pynput_listener.stop()
         event.accept()
 
-    def get_settings_response(self, hero: Hero2, trigger: Trigger) -> Response:
+    def get_settings_response(self, hero: Hero, trigger: Trigger) -> Response:
         key = f"{hero.name}/{trigger.enum.name}/response"
         response = trigger.default_response
         try:
@@ -215,7 +215,7 @@ class MainWindow(QMainWindow):
             logging.error("Failed to load setting; using default.", exc_info=e)
         return response
 
-    def get_settings_enabled(self, hero: Hero2, trigger: Trigger) -> bool:
+    def get_settings_enabled(self, hero: Hero, trigger: Trigger) -> bool:
         key = f"{hero.name}/{trigger.enum.name}/enabled"
         enabled = True
         try:
@@ -247,14 +247,14 @@ class MainWindow(QMainWindow):
             logging.error("Failed to load setting; using default.", exc_info=e)
         return value
 
-    def set_settings_response(self, hero: Hero2, trigger: Trigger, response: Response) -> None:
+    def set_settings_response(self, hero: Hero, trigger: Trigger, response: Response) -> None:
         key = f"{hero.name}/{trigger.enum.name}/response"
         # TODO: Save each parameter as its own setting
         value = str(response)
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
-    def set_settings_enabled(self, hero: Hero2, trigger: Trigger, value: bool) -> None:
+    def set_settings_enabled(self, hero: Hero, trigger: Trigger, value: bool) -> None:
         key = f"{hero.name}/{trigger.enum.name}/enabled"
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
@@ -354,7 +354,7 @@ class MainWindow(QMainWindow):
         #     hero_auto_detect = False
         #     hero = Hero2(index)
         hero_auto_detect = False
-        hero = Hero2(index + 1)
+        hero = Hero(index + 1)
         # Get trigger config
         responses = defaultdict(list)
         for index in range(self.trigger_tree.topLevelItemCount()):
@@ -513,7 +513,7 @@ class ControllerThread(QThread):
 
 
 class ResponseDialog(QDialog):
-    def __init__(self, parent: QWidget, hero: Hero2, trigger: Trigger, response: Response) -> None:
+    def __init__(self, parent: QWidget, hero: Hero, trigger: Trigger, response: Response) -> None:
         super().__init__(parent)
         self.trigger = trigger
         self.setWindowTitle(f"{format_enum(hero)} / {format_enum(trigger.enum)}")

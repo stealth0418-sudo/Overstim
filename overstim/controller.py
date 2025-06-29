@@ -29,7 +29,7 @@ from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
 from .triggers import Trigger, Response, Trigger2
-from .utils import Config, FPSCalculator, Hero2
+from .utils import Config, FPSCalculator, Hero
 from .vibe import VibeManager
 
 
@@ -41,7 +41,7 @@ class TriggerInfo(NamedTuple):
 
 class ControllerInfo(NamedTuple):
     vibe_intensity: float = 0.0
-    current_hero: Hero2 = Hero2.OTHER
+    current_hero: Hero = Hero.OTHER
     devices_connected: int = 0
     fps: int = 0
     calculation_time: float = 0.0
@@ -54,7 +54,7 @@ class Controller:
         self.update_info = update_info
 
         # Input attributes
-        self.responses: Mapping[Hero2, Sequence[tuple[Trigger, Response]]] = {}
+        self.responses: Mapping[Hero, Sequence[tuple[Trigger, Response]]] = {}
         self.stop_request = False
 
         # Prepare resources
@@ -65,8 +65,8 @@ class Controller:
         # Program state
         self.fps_calculator = FPSCalculator()
         self.state_device_count = 0
-        self.hero = Hero2.OTHER
-        self.detected_hero = Hero2.OTHER
+        self.hero = Hero.OTHER
+        self.detected_hero = Hero.OTHER
         self.detected_hero_time = 0.0
         self.last_hero_detection_attempt_time = 0.0
         self.hero_auto_detect = True
@@ -191,13 +191,13 @@ class Controller:
     def update_user_settings(
             self,
             hero_auto_detect: bool,
-            hero: Hero2,
-            responses: Mapping[Hero2, Sequence[tuple[Trigger, Response]]],
+            hero: Hero,
+            responses: Mapping[Hero, Sequence[tuple[Trigger, Response]]],
     ) -> None:
         self.switch_hero(hero_auto_detect, hero)
         self.responses = responses
 
-    def switch_hero(self, hero_auto_detect: bool, hero: Hero2) -> None:
+    def switch_hero(self, hero_auto_detect: bool, hero: Hero) -> None:
         self.hero_auto_detect = hero_auto_detect
         if not hero_auto_detect:
             self.hero = hero
