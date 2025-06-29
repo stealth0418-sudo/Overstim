@@ -43,6 +43,7 @@ class Coord(NamedTuple):
     add_size_px: tuple[int, int] = (0, 0)
     detect_multiple: bool = False
     threshold: float = 0.9
+    color_check: float | None = None
 
 
 class Resolution(NamedTuple):
@@ -102,7 +103,8 @@ class ComputerVision:
         "juno_pulsar_torpedoes_fire": Coord(
             # Left and right muzzle flash
             points_px=((464, 346), (1456, 346)),
-            threshold=0.95),
+            threshold=0.98,
+            color_check=1.0),
         "lucio_heal": Coord(
             points_px=((796, 668),)),
         "lucio_speed": Coord(
@@ -160,10 +162,13 @@ class ComputerVision:
 
         # Prepare the templates and the frame variable
         self.templates = {}
-        for key in self.COORDS:
-            filename = os.path.join(template_path, f"t_{key}.png")
-            template = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
-            assert template is not None, f"Failed to read template {filename}"
+        for key, coord in self.COORDS.items():
+            if coord.color_check is None:
+                filename = os.path.join(template_path, f"t_{key}.png")
+                template = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
+                assert template is not None, f"Failed to read template {filename}"
+            else:
+                template = numpy.empty((0, 0), dtype=numpy.uint8)
             self.templates[key] = template
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
 
@@ -216,9 +221,13 @@ class ComputerVision:
         width = template.shape[1] + coord.add_size_px[0]
         for point in coord.points_px:
             left, top = point
-            cropped_frame = self.frame[top:top + height, left:left + width]
-            result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED)
-            score_ = float(numpy.nanmax(result))
+            if coord.color_check is None:
+                cropped_frame = self.frame[top:top + height, left:left + width]
+                result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED)
+                score_ = float(numpy.nanmax(result))
+            else:
+                color = self.frame[top, left] / 255.0
+                score_ = 1.0 - abs(color - coord.color_check)
             score = max(score_, score)
             if score_ > coord.threshold:
                 count += 1

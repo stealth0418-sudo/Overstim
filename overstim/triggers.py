@@ -265,7 +265,8 @@ TRIGGERS_SPECIFIC: dict[Hero2, list[Trigger]] = {
                 type=ResponseType.PATTERN,
                 duration=4.0,
                 pattern=Pattern(
-                    [Vibration(0.10, 1.0), Vibration(0.15, 1.0), Vibration(0.20, 1.0), Vibration(0.25, 1.0)]))),
+                    [Vibration(0.10, 0.8), Vibration(0.15, 0.8), Vibration(0.20, 0.8), Vibration(0.25, 10.0)])),
+            conditional=True),
         Trigger(
             enum=Trigger2.PULSAR_TORPEDOES_LOCK,
             template="juno_pulsar_torpedoes",
