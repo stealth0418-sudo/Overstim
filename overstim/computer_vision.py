@@ -89,7 +89,7 @@ class ComputerVision:
             points_px=((1080, 673),),
             threshold=0.7),
         "juno_glide_boost": Coord(
-            points_px=((1425, 931),),
+            points_px=((1425, 929),),
             threshold=0.85),
         "juno_pulsar_torpedoes": Coord(
             points_px=((1581, 940),)),
