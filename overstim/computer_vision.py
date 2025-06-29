@@ -213,9 +213,9 @@ class ComputerVision:
             cropped_frame = self.frame[top:top + height, left:left + width]
             result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED)
             score_ = float(numpy.nanmax(result))
+            score = max(score_, score)
             if score_ > coord.threshold:
                 count += 1
-                score = max(score_, score)
                 if not coord.detect_multiple:
                     break
         # Done
