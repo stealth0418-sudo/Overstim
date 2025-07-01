@@ -146,7 +146,7 @@ class Response(NamedTuple):
 
 class Trigger(NamedTuple):
     enum: Trigger2
-    template: str
+    templates: list[str]
     default_response: Response
     conditional: bool = False
 
@@ -154,28 +154,28 @@ class Trigger(NamedTuple):
 TRIGGERS_GENERIC: list[Trigger] = [
     Trigger(
         enum=Trigger2.ELIMINATION,
-        template="elimination",
+        templates=["elimination"],
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.3,
             duration=6.0)),
     Trigger(
         enum=Trigger2.ASSIST,
-        template="assist",
+        templates=["assist"],
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.2,
             duration=3.0)),
     Trigger(
         enum=Trigger2.SAVE,
-        template="save",
+        templates=["save"],
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.5,
             duration=4.0)),
     Trigger(
         enum=Trigger2.HACKED_BY_SOMBRA,
-        template="hacked",
+        templates=["hacked"],
         default_response=Response(
             type=ResponseType.SILENCE,
             pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.3, 0.5), Vibration(0.6, 0.5), Vibration(0.3, 0.25),
@@ -184,55 +184,55 @@ TRIGGERS_GENERIC: list[Trigger] = [
         conditional=True),
     Trigger(
         enum=Trigger2.BEAMED_BY_MERCY,
-        template="being_beamed",
+        templates=["being_beamed"],
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.3),
         conditional=True),
     Trigger(
         enum=Trigger2.ORBED_BY_ZENYATTA,
-        template="being_orbed",
+        templates=["being_orbed"],
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.3),
         conditional=True),
     Trigger(
-        enum=Trigger2.ENDORSEMENT_RECEIVED,
-        template="endorsement",
-        default_response=Response(
-            type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
-                             Vibration(1.0, 3.5)]))),
-    Trigger(
-        enum=Trigger2.VICTORY,
-        template="victory",
-        default_response=Response(
-            type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(1.0, 1.0), Vibration(0.6, 1.0)]),
-            pattern_loop=7)),
-    Trigger(
-        enum=Trigger2.DEFEAT,
-        template="defeat",
-        default_response=Response(
-            type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(5.0, 1.0), Vibration(0.3, 1.0)]),
-            pattern_loop=7)),
-    Trigger(
         enum=Trigger2.OVERTIME,
-        template="overtime",
+        templates=["overtime"],
         default_response=Response(
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(0.4, 0.5), Vibration(0.2, 1.0)])),
         conditional=True),
     Trigger(
+        enum=Trigger2.VICTORY,
+        templates=["victory"],
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.5, 0.5)]),
+            pattern_loop=7)),
+    Trigger(
+        enum=Trigger2.DEFEAT,
+        templates=["defeat"],
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(0.5, 0.5), Vibration(0.2, 0.5)]),
+            pattern_loop=7)),
+    Trigger(
+        enum=Trigger2.ENDORSEMENT_RECEIVED,
+        templates=["endorsement"],
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
+                             Vibration(1.0, 3.5)]))),
+    Trigger(
         enum=Trigger2.KILLCAM,
-        template="killcam",
+        templates=["killcam"],
         default_response=Response(
             type=ResponseType.SILENCE),
         conditional=True),
     Trigger(
         enum=Trigger2.SPECTATING,
-        template="death_spec",
+        templates=["death_spec"],
         default_response=Response(
             type=ResponseType.SILENCE),
         conditional=True),
@@ -242,28 +242,28 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
     Hero.MERCY: [
         Trigger(
             enum=Trigger2.RESURRECT,
-            template="mercy_resurrect_cd",
+            templates=["mercy_resurrect_cd", "save"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=1.0,
                 duration=8.0)),
         Trigger(
             enum=Trigger2.RESURRECT_CANCELLED,
-            template="mercy_resurrect_cd",
+            templates=["mercy_resurrect_cd"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.5,
                 duration=8.0)),
         Trigger(
             enum=Trigger2.FLASH_HEAL,
-            template="mercy_flash_heal",
+            templates=["mercy_flash_heal"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=1.0,
                 duration=0.5)),
         Trigger(
             enum=Trigger2.HEAL_BEAM,
-            template="mercy_heal_beam",
+            templates=["mercy_heal_beam"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.15,
@@ -271,7 +271,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             conditional=True),
         Trigger(
             enum=Trigger2.DAMAGE_BEAM,
-            template="mercy_damage_beam",
+            templates=["mercy_damage_beam"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.2,
@@ -281,14 +281,14 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
     Hero.KIRIKO: [
         Trigger(
             enum=Trigger2.SUZU_WITH_SAVE,
-            template="suzu_with_save",
+            templates=["kiriko_suzu", "save"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=1.0,
                 duration=8.0)),
         Trigger(
             enum=Trigger2.SWIFT_STEP,
-            template="swift_step",
+            templates=["kiriko_swift_step"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=1.0,
@@ -297,7 +297,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
     Hero.JUNO: [
         Trigger(
             enum=Trigger2.GLIDE_BOOST,
-            template="juno_glide_boost",
+            templates=["juno_glide_boost"],
             default_response=Response(
                 type=ResponseType.PATTERN,
                 duration=4.0,
@@ -306,7 +306,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             conditional=True),
         Trigger(
             enum=Trigger2.PULSAR_TORPEDOES_LOCK,
-            template="juno_pulsar_torpedoes",
+            templates=["juno_pulsar_torpedoes"],
             default_response=Response(
                 type=ResponseType.PATTERN,
                 pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
@@ -316,7 +316,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             conditional=True),
         Trigger(
             enum=Trigger2.PULSAR_TORPEDOES_FIRE,
-            template="juno_pulsar_torpedoes_fire",
+            templates=["juno_pulsar_torpedoes_fire"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=1.0,
@@ -325,7 +325,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
     Hero.LUCIO: [
         Trigger(
             enum=Trigger2.HEALING_SONG,
-            template="lucio_heal",
+            templates=["lucio_heal"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.15,
@@ -333,7 +333,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             conditional=True),
         Trigger(
             enum=Trigger2.SPEED_SONG,
-            template="lucio_speed",
+            templates=["lucio_speed"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.3,
@@ -343,7 +343,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
     Hero.ZENYATTA: [
         Trigger(
             enum=Trigger2.HARMONY_ORB,
-            template="zenyatta_harmony",
+            templates=["zenyatta_harmony"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.15,
@@ -351,7 +351,7 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             conditional=True),
         Trigger(
             enum=Trigger2.DISCORD_ORB,
-            template="zenyatta_discord",
+            templates=["zenyatta_discord"],
             default_response=Response(
                 type=ResponseType.CONSTANT,
                 intensity=0.2,

@@ -79,6 +79,12 @@ class ComputerVision:
             points_px=((73, 936), (73, 890), (73, 641), (73, 595))),
         "overtime": Coord(
             points_px=((903, 37),)),
+        "victory": Coord(
+            points_px=((1065, 458),),
+            threshold=0.8),
+        "defeat": Coord(
+            points_px=((953, 459),),
+            threshold=0.8),
         "killcam": Coord(
             points_px=((41, 89),)),
         "death_spec": Coord(

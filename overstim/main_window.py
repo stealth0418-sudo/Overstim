@@ -416,7 +416,7 @@ class MainWindow(QMainWindow):
                     score_str = ""
                 child.setText(3, score_str)
                 # Detections
-                if trigger_info.detections > 0:
+                if trigger_info.condition:
                     child.setForeground(3, self.color_highlight)
                 else:
                     child.setForeground(3, self.color_default)

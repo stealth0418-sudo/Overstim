@@ -34,8 +34,8 @@ from .vibe import VibeManager
 
 
 class TriggerInfo(NamedTuple):
-    detections: int = 0
     score: float | None = None
+    condition: bool = False
     intensities: list[float] = []
 
 
@@ -108,7 +108,7 @@ class Controller:
         # Initialize variables
         counter = 0
         start_time = time.time()
-        previous_detections: dict[Trigger2, int] = defaultdict(int)
+        previous_detections: dict[str, int] = defaultdict(int)
 
         while not self.stop_request:
             # Gives main time to respond to pings from Intiface
@@ -126,39 +126,41 @@ class Controller:
             processing_time_start = time.time()
             self.computer_vision.capture_frame()
 
+            # Make all detections
+            detections: dict[str, int] = {}
+            scores: dict[str, float] = {}
+            for trigger, response in self.responses[self.hero]:
+                for template in trigger.templates:
+                    if template not in detections:
+                        count, score = self.computer_vision.detect(template)
+                        detections[template] = count
+                        scores[template] = score
+
+            # Calculate new detections
+            new_detections: dict[str, int] = {}
+            for template, count in detections.items():
+                new_detections[template] = max(count - previous_detections[template], 0)
+                previous_detections[template] = count
+
             trigger_infos = {}
             for trigger, response in self.responses[self.hero]:
-                score = None
-
-                # Skip the Save trigger for Mercy
-                # FIXME: only skip it when res is detected
-                if trigger.enum is Trigger2.SAVE and self.vibe_manager.vibe_exists_for_trigger(Trigger2.RESURRECT):
-                    detections = 0
-
-                # Skip the Pulsar Torpedoes Lock trigger when the Pulsar Torpedoes Fire trigger is active
-                elif trigger.enum is Trigger2.PULSAR_TORPEDOES_LOCK and \
-                        self.vibe_manager.vibe_exists_for_trigger(Trigger2.PULSAR_TORPEDOES_FIRE):
-                    detections = 0
-
-                # Detect the template for the trigger
-                else:
-                    detections, score = self.computer_vision.detect(trigger.template)
+                score = min(scores[template] for template in trigger.templates)
+                condition = all(detections[template] > 0 for template in trigger.templates)
+                new_detections_ = min(new_detections[template] for template in trigger.templates)
 
                 # Toggle conditional triggers
                 if trigger.conditional:
-                    self.vibe_manager.toggle_vibe_to_condition(trigger, response, detections > 0)
+                    self.vibe_manager.toggle_vibe_to_condition(trigger, response, condition)
 
                 # Add non-conditional triggers
                 else:
-                    new_detections = max(detections - previous_detections[trigger.enum], 0)
-                    previous_detections[trigger.enum] = detections
-                    for num in range(new_detections):
+                    for num in range(new_detections_):
                         self.vibe_manager.add_vibe(trigger, response)
 
                 # Create trigger info
                 trigger_infos[trigger.enum] = TriggerInfo(
-                    detections=detections,
                     score=score,
+                    condition=condition,
                     intensities=self.vibe_manager.all_intensities[trigger.enum])
 
             if self.hero_auto_detect and self.detected_hero is not self.hero:
