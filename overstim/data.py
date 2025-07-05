@@ -17,7 +17,7 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
-from .model import Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger2, Trigger
+from .model import Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
 
 
 TEMPLATES = [
@@ -72,7 +72,8 @@ TEMPLATES = [
     Template(
         name="mercy_resurrect_cd",
         # With controller, Flash Heal, both
-        points_px=((1581, 931), (1563, 930), (1503, 928), (1485, 927),)),
+        points_px=((1581, 931), (1563, 930), (1503, 928), (1485, 927),),
+        threshold=0.89),
     Template(
         name="mercy_flash_heal",
         # With controller
@@ -85,6 +86,12 @@ TEMPLATES = [
         name="mercy_damage_beam",
         points_px=((1080, 673),),
         threshold=0.7),
+    Template(
+        name="kiriko_suzu",
+        points_px=()),
+    Template(
+        name="kiriko_swift_step",
+        points_px=()),
     Template(
         name="juno_glide_boost",
         points_px=((1425, 929),),
@@ -143,7 +150,7 @@ TEMPLATES = [
 TRIGGERS = [
     Trigger(
         name="Resurrect",
-        enum=Trigger2.RESURRECT,
+        setting="RESURRECT",
         hero=Hero.MERCY,
         template="mercy_resurrect_cd",
         automatic=False,
@@ -154,7 +161,7 @@ TRIGGERS = [
             duration=8.0)),
     Trigger(
         name="Resurrect Cancelled",
-        enum=Trigger2.RESURRECT_CANCELLED,
+        setting="RESURRECT_CANCELLED",
         hero=Hero.MERCY,
         template="mercy_resurrect_cd",
         automatic=False,
@@ -165,7 +172,7 @@ TRIGGERS = [
             duration=8.0)),
     Trigger(
         name="Flash Heal",
-        enum=Trigger2.FLASH_HEAL,
+        setting="FLASH_HEAL",
         hero=Hero.MERCY,
         template="mercy_flash_heal",
         automatic=True,
@@ -176,7 +183,7 @@ TRIGGERS = [
             duration=0.5)),
     Trigger(
         name="Healing Beam",
-        enum=Trigger2.HEAL_BEAM,
+        setting="HEAL_BEAM",
         hero=Hero.MERCY,
         template="mercy_heal_beam",
         automatic=True,
@@ -187,7 +194,7 @@ TRIGGERS = [
             disconnect_buffer_secs=0.3)),
     Trigger(
         name="Damage Beam",
-        enum=Trigger2.DAMAGE_BEAM,
+        setting="DAMAGE_BEAM",
         hero=Hero.MERCY,
         template="mercy_damage_beam",
         automatic=True,
@@ -198,7 +205,7 @@ TRIGGERS = [
             disconnect_buffer_secs=0.3)),
     Trigger(
         name="Suzu with Save",
-        enum=Trigger2.SUZU_WITH_SAVE,
+        setting="SUZU_WITH_SAVE",
         hero=Hero.KIRIKO,
         template="kiriko_suzu",
         automatic=True,
@@ -209,7 +216,7 @@ TRIGGERS = [
             duration=8.0)),
     Trigger(
         name="Swift Step",
-        enum=Trigger2.SWIFT_STEP,
+        setting="SWIFT_STEP",
         hero=Hero.KIRIKO,
         template="kiriko_swift_step",
         automatic=True,
@@ -220,7 +227,7 @@ TRIGGERS = [
             duration=0.5)),
     Trigger(
         name="Glide Boost",
-        enum=Trigger2.GLIDE_BOOST,
+        setting="GLIDE_BOOST",
         hero=Hero.JUNO,
         template="juno_glide_boost",
         automatic=True,
@@ -232,7 +239,7 @@ TRIGGERS = [
                 [Vibration(0.10, 0.8), Vibration(0.15, 0.8), Vibration(0.20, 0.8), Vibration(0.25, 10.0)]))),
     Trigger(
         name="Pulsar Torpedoes Lock",
-        enum=Trigger2.PULSAR_TORPEDOES_LOCK,
+        setting="PULSAR_TORPEDOES_LOCK",
         hero=Hero.JUNO,
         template="juno_pulsar_torpedoes",
         automatic=True,
@@ -245,7 +252,7 @@ TRIGGERS = [
             disconnect_buffer_secs=0.37)),
     Trigger(
         name="Pulsar Torpedoes Fire",
-        enum=Trigger2.PULSAR_TORPEDOES_FIRE,
+        setting="PULSAR_TORPEDOES_FIRE",
         hero=Hero.JUNO,
         template="juno_pulsar_torpedoes_fire",
         automatic=True,
@@ -256,7 +263,7 @@ TRIGGERS = [
             duration=1.3)),
     Trigger(
         name="Healing Song",
-        enum=Trigger2.HEALING_SONG,
+        setting="HEALING_SONG",
         hero=Hero.LUCIO,
         template="lucio_heal",
         automatic=True,
@@ -267,7 +274,7 @@ TRIGGERS = [
             disconnect_buffer_secs=0.2)),
     Trigger(
         name="Speed Song",
-        enum=Trigger2.SPEED_SONG,
+        setting="SPEED_SONG",
         hero=Hero.LUCIO,
         template="lucio_speed",
         automatic=True,
@@ -278,7 +285,7 @@ TRIGGERS = [
             disconnect_buffer_secs=0.2)),
     Trigger(
         name="Harmony Orb",
-        enum=Trigger2.HARMONY_ORB,
+        setting="HARMONY_ORB",
         hero=Hero.ZENYATTA,
         template="zenyatta_harmony",
         automatic=True,
@@ -289,7 +296,7 @@ TRIGGERS = [
             disconnect_buffer_secs=0.9)),
     Trigger(
         name="Discord Orb",
-        enum=Trigger2.DISCORD_ORB,
+        setting="DISCORD_ORB",
         hero=Hero.ZENYATTA,
         template="zenyatta_discord",
         automatic=True,
@@ -300,7 +307,7 @@ TRIGGERS = [
             disconnect_buffer_secs=0.9)),
     Trigger(
         name="Elimination",
-        enum=Trigger2.ELIMINATION,
+        setting="ELIMINATION",
         hero=None,
         template="elimination",
         automatic=True,
@@ -311,7 +318,7 @@ TRIGGERS = [
             duration=6.0)),
     Trigger(
         name="Assist",
-        enum=Trigger2.ASSIST,
+        setting="ASSIST",
         hero=None,
         template="assist",
         automatic=True,
@@ -322,7 +329,7 @@ TRIGGERS = [
             duration=3.0)),
     Trigger(
         name="Save",
-        enum=Trigger2.SAVE,
+        setting="SAVE",
         hero=None,
         template="save",
         automatic=True,
@@ -333,7 +340,7 @@ TRIGGERS = [
             duration=4.0)),
     Trigger(
         name="Hacked by Sombra",
-        enum=Trigger2.HACKED_BY_SOMBRA,
+        setting="HACKED_BY_SOMBRA",
         hero=None,
         template="hacked",
         automatic=True,
@@ -345,7 +352,7 @@ TRIGGERS = [
                              Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)]))),
     Trigger(
         name="Beamed by Mercy",
-        enum=Trigger2.BEAMED_BY_MERCY,
+        setting="BEAMED_BY_MERCY",
         hero=None,
         template="being_beamed",
         automatic=True,
@@ -355,7 +362,7 @@ TRIGGERS = [
             intensity=0.3)),
     Trigger(
         name="Orbed by Zenyatta",
-        enum=Trigger2.ORBED_BY_ZENYATTA,
+        setting="ORBED_BY_ZENYATTA",
         hero=None,
         template="being_orbed",
         automatic=True,
@@ -365,7 +372,7 @@ TRIGGERS = [
             intensity=0.3)),
     Trigger(
         name="Overtime",
-        enum=Trigger2.OVERTIME,
+        setting="OVERTIME",
         hero=None,
         template="overtime",
         automatic=True,
@@ -375,7 +382,7 @@ TRIGGERS = [
             pattern=Pattern([Vibration(0.4, 0.5), Vibration(0.2, 1.0)]))),
     Trigger(
         name="Victory",
-        enum=Trigger2.VICTORY,
+        setting="VICTORY",
         hero=None,
         template="victory",
         automatic=True,
@@ -386,7 +393,7 @@ TRIGGERS = [
             pattern_loop=7)),
     Trigger(
         name="Defeat",
-        enum=Trigger2.DEFEAT,
+        setting="DEFEAT",
         hero=None,
         template="defeat",
         automatic=True,
@@ -397,7 +404,7 @@ TRIGGERS = [
             pattern_loop=7)),
     Trigger(
         name="Endorsement received",
-        enum=Trigger2.ENDORSEMENT_RECEIVED,
+        setting="ENDORSEMENT_RECEIVED",
         hero=None,
         template="endorsement",
         automatic=True,
@@ -408,7 +415,7 @@ TRIGGERS = [
                              Vibration(1.0, 3.5)]))),
     Trigger(
         name="Killcam",
-        enum=Trigger2.KILLCAM,
+        setting="KILLCAM",
         hero=None,
         template="killcam",
         automatic=True,
@@ -417,7 +424,7 @@ TRIGGERS = [
             type=ResponseType.SILENCE)),
     Trigger(
         name="Spectating",
-        enum=Trigger2.SPECTATING,
+        setting="SPECTATING",
         hero=None,
         template="death_spec",
         automatic=True,

@@ -64,7 +64,7 @@ class MainWindow(QMainWindow):
             for trigger in TRIGGERS_HERO_DICT[hero]:
                 response = self.get_settings_response(hero, trigger)
                 enabled = self.get_settings_enabled(hero, trigger)
-                child = QTreeWidgetItem([format_enum(trigger.enum)])
+                child = QTreeWidgetItem([trigger.name])
                 child.setData(0, Qt.UserRole, trigger)
                 child.setData(1, Qt.UserRole, response)
                 child.setCheckState(1, Qt.Checked if enabled else Qt.Unchecked)
@@ -205,7 +205,7 @@ class MainWindow(QMainWindow):
         event.accept()
 
     def get_settings_response(self, hero: Hero, trigger: Trigger) -> Response:
-        key = f"{hero.name}/{trigger.enum.name}/response"
+        key = f"{hero.name}/{trigger.setting}/response"
         response = trigger.default_response
         try:
             value = self.settings.value(key, type=str)
@@ -217,7 +217,7 @@ class MainWindow(QMainWindow):
         return response
 
     def get_settings_enabled(self, hero: Hero, trigger: Trigger) -> bool:
-        key = f"{hero.name}/{trigger.enum.name}/enabled"
+        key = f"{hero.name}/{trigger.setting}/enabled"
         enabled = True
         try:
             value = self.settings.value(key, defaultValue=enabled, type=bool)
@@ -249,14 +249,14 @@ class MainWindow(QMainWindow):
         return value
 
     def set_settings_response(self, hero: Hero, trigger: Trigger, response: Response) -> None:
-        key = f"{hero.name}/{trigger.enum.name}/response"
+        key = f"{hero.name}/{trigger.setting}/response"
         # TODO: Save each parameter as its own setting
         value = str(response)
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
     def set_settings_enabled(self, hero: Hero, trigger: Trigger, value: bool) -> None:
-        key = f"{hero.name}/{trigger.enum.name}/enabled"
+        key = f"{hero.name}/{trigger.setting}/enabled"
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
@@ -407,7 +407,7 @@ class MainWindow(QMainWindow):
                 child = item.child(index_)
                 if hero is self.current_hero:
                     trigger = child.data(0, Qt.UserRole)
-                    trigger_info = controller_info.trigger_infos.get(trigger.enum, TriggerInfo())
+                    trigger_info = controller_info.trigger_infos.get(trigger.name, TriggerInfo())
                 else:
                     trigger_info = TriggerInfo()
                 # Score
@@ -517,7 +517,7 @@ class ResponseDialog(QDialog):
     def __init__(self, parent: QWidget, hero: Hero, trigger: Trigger, response: Response) -> None:
         super().__init__(parent)
         self.trigger = trigger
-        self.setWindowTitle(f"{format_enum(hero)} / {format_enum(trigger.enum)}")
+        self.setWindowTitle(f"{format_enum(hero)} / {trigger.name}")
 
         # Create widgets
         self.type_combo = QComboBox()

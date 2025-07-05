@@ -178,38 +178,9 @@ class Hero(enum.Enum):
     OTHER = 5
 
 
-class Trigger2(enum.Enum):
-    ELIMINATION = 1
-    ASSIST = 2
-    SAVE = 3
-    HACKED_BY_SOMBRA = 4
-    BEAMED_BY_MERCY = 5
-    ORBED_BY_ZENYATTA = 6
-    ENDORSEMENT_RECEIVED = 7
-    OVERTIME = 8
-    VICTORY = 9
-    DEFEAT = 10
-    KILLCAM = 11
-    SPECTATING = 12
-    RESURRECT = 13
-    RESURRECT_CANCELLED = 14
-    FLASH_HEAL = 15
-    HEAL_BEAM = 16
-    DAMAGE_BEAM = 17
-    SUZU_WITH_SAVE = 18
-    SWIFT_STEP = 19
-    GLIDE_BOOST = 20
-    PULSAR_TORPEDOES_LOCK = 21
-    PULSAR_TORPEDOES_FIRE = 22
-    HEALING_SONG = 23
-    SPEED_SONG = 24
-    HARMONY_ORB = 25
-    DISCORD_ORB = 26
-
-
 class Trigger(NamedTuple):
     name: str
-    enum: Trigger2
+    setting: str
     hero: Hero | None
     template: str
     automatic: bool

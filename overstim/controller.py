@@ -28,7 +28,7 @@ from typing import NamedTuple
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
-from .model import Trigger, Response, Trigger2, Hero
+from .model import Trigger, Response, Hero
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
 
@@ -45,7 +45,7 @@ class ControllerInfo(NamedTuple):
     devices_connected: int = 0
     fps: int = 0
     calculation_time: float = 0.0
-    trigger_infos: dict[Trigger2, TriggerInfo] = {}
+    trigger_infos: dict[str, TriggerInfo] = {}
 
 
 class Controller:
@@ -184,7 +184,7 @@ class Controller:
             for trigger, response in self.responses[self.hero]:
                 count, score = self.computer_vision.detections.get(trigger.template, (0, None))
                 condition = count > 0
-                trigger_infos[trigger.enum] = TriggerInfo(
+                trigger_infos[trigger.name] = TriggerInfo(
                     score=score,
                     condition=condition,
                     intensities=self.vibe_manager.all_intensities[trigger.name])
