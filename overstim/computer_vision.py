@@ -17,7 +17,6 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
-import enum
 import logging
 import os
 from typing import NamedTuple
@@ -26,24 +25,8 @@ import cv2
 import dxcam_cpp
 import numpy
 
+from .data import TEMPLATES
 from .utils import Config
-
-
-class Corner(enum.Enum):
-    TOP_LEFT = 1
-    TOP_RIGHT = 2
-    BOTTOM_LEFT = 3
-    BOTTOM_RIGHT = 4
-    CENTER = 5
-
-
-class Coord(NamedTuple):
-    corner: Corner = Corner.TOP_LEFT
-    points_px: tuple[tuple[int, int], ...] = ()
-    add_size_px: tuple[int, int] = (0, 0)
-    detect_multiple: bool = False
-    threshold: float = 0.9
-    color_check: float | None = None
 
 
 class Resolution(NamedTuple):
@@ -52,93 +35,6 @@ class Resolution(NamedTuple):
 
 
 class ComputerVision:
-    COORDS: dict[str, Coord] = {
-        "elimination": Coord(
-            points_px=((833, 751), (833, 786), (833, 821)),
-            add_size_px=(100, 0),
-            detect_multiple=True,
-            threshold=0.8),
-        "assist": Coord(
-            points_px=((833, 751), (833, 786), (833, 821)),
-            add_size_px=(100, 0),
-            detect_multiple=True,
-            threshold=0.8),
-        "save": Coord(
-            points_px=((729, 751), (729, 786), (729, 821)),
-            add_size_px=(125, 0),
-            detect_multiple=True,
-            threshold=0.8),
-        "hacked": Coord(
-            points_px=((172, 860),)),
-        "being_beamed": Coord(
-            points_px=((461, 763),)),
-        "being_orbed": Coord(
-            points_px=((465, 760),),
-            add_size_px=(120, 0)),
-        "endorsement": Coord(
-            points_px=((73, 936), (73, 890), (73, 641), (73, 595))),
-        "overtime": Coord(
-            points_px=((903, 37),)),
-        "victory": Coord(
-            points_px=((1065, 458),),
-            threshold=0.8),
-        "defeat": Coord(
-            points_px=((953, 459),),
-            threshold=0.8),
-        "killcam": Coord(
-            points_px=((41, 89),)),
-        "death_spec": Coord(
-            points_px=((1416, 66),)),
-        "mercy_resurrect_cd": Coord(
-            # With controller, Flash Heal, both
-            points_px=((1581, 931), (1563, 930), (1503, 928), (1485, 927),)),
-        "mercy_flash_heal": Coord(
-            # With controller
-            points_px=((1581, 934), (1563, 930),)),
-        "mercy_heal_beam": Coord(
-            points_px=((807, 672),),
-            threshold=0.8),
-        "mercy_damage_beam": Coord(
-            points_px=((1080, 673),),
-            threshold=0.7),
-        "juno_glide_boost": Coord(
-            points_px=((1425, 929),),
-            threshold=0.85),
-        "juno_pulsar_torpedoes": Coord(
-            points_px=((1581, 940),)),
-        "juno_pulsar_torpedoes_fire": Coord(
-            # Left and right muzzle flash
-            points_px=((464, 346), (1456, 346)),
-            threshold=0.98,
-            color_check=1.0),
-        "lucio_heal": Coord(
-            points_px=((796, 668),)),
-        "lucio_speed": Coord(
-            points_px=((1093, 668),)),
-        "zenyatta_harmony": Coord(
-            points_px=((738, 954),)),
-        "zenyatta_discord": Coord(
-            points_px=((1157, 954),)),
-        "mercy_staff": Coord(
-            points_px=((1768, 958),)),
-        "mercy_pistol": Coord(
-            points_px=((1669, 946),)),
-        "mercy_pistol_ult": Coord(
-            points_px=((1669, 945),)),
-        "juno_weapon": Coord(
-            points_px=((1679, 950),)),
-        "kiriko_weapon": Coord(
-            points_px=((1682, 964),)),
-        "lucio_weapon": Coord(
-            points_px=((1702, 958),)),
-        "zenyatta_weapon": Coord(
-            points_px=((1717, 966),)),
-        "brigitte_weapon": Coord(
-            points_px=((1697, 958),)),
-        "baptiste_weapon": Coord(
-            points_px=((1722, 963),)),
-    }
-
     def __init__(self, config: Config, template_path: str) -> None:
         self.config = config
 
@@ -167,15 +63,15 @@ class ComputerVision:
                 self.vertical_padding = (self.user_resolution.height - new_height) // 2
 
         # Prepare the templates and the frame variable
-        self.templates = {}
-        for key, coord in self.COORDS.items():
-            if coord.color_check is None:
+        self.template_images = {}
+        for key, template in TEMPLATES.items():
+            if template.color_check is None:
                 filename = os.path.join(template_path, f"t_{key}.png")
-                template = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
-                assert template is not None, f"Failed to read template {filename}"
+                template_image = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
+                assert template_image is not None, f"Failed to read template {filename}"
             else:
-                template = numpy.empty((0, 0), dtype=numpy.uint8)
-            self.templates[key] = template
+                template_image = numpy.empty((0, 0), dtype=numpy.uint8)
+            self.template_images[key] = template_image
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
 
     def start_capturing(self, target_fps: int = 60) -> None:
@@ -218,26 +114,26 @@ class ComputerVision:
 
     def detect(self, template_name: str) -> tuple[int, float]:
         # Get detection coordinates
-        coord = self.COORDS[template_name]
+        template = TEMPLATES[template_name]
         # Check each offset
         count = 0
         score = 0.0
-        template = self.templates[template_name]
-        height = template.shape[0] + coord.add_size_px[1]
-        width = template.shape[1] + coord.add_size_px[0]
-        for point in coord.points_px:
+        template_image = self.template_images[template_name]
+        height = template_image.shape[0] + template.add_size_px[1]
+        width = template_image.shape[1] + template.add_size_px[0]
+        for point in template.points_px:
             left, top = point
-            if coord.color_check is None:
+            if template.color_check is None:
                 cropped_frame = self.frame[top:top + height, left:left + width]
-                result = cv2.matchTemplate(cropped_frame, template, cv2.TM_CCOEFF_NORMED)
+                result = cv2.matchTemplate(cropped_frame, template_image, cv2.TM_CCOEFF_NORMED)
                 score_ = float(numpy.nanmax(result))
             else:
                 color = self.frame[top, left] / 255.0
-                score_ = 1.0 - abs(color - coord.color_check)
+                score_ = 1.0 - abs(color - template.color_check)
             score = max(score_, score)
-            if score_ > coord.threshold:
+            if score_ > template.threshold:
                 count += 1
-                if not coord.detect_multiple:
+                if not template.detect_multiple:
                     break
         # Done
         return count, score

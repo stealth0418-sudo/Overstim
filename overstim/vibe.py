@@ -24,7 +24,7 @@ from typing import NamedTuple
 
 import buttplug
 
-from .triggers import Trigger, Response, Trigger2
+from .model import Trigger, Response, Trigger2
 from .utils import clamp_value, round_value_to_nearest_step, Config, format_enum
 
 

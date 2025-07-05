@@ -17,138 +17,95 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
-import enum
-import json
-from collections.abc import Iterator
-from typing import NamedTuple
-
-from .utils import format_enum, format_float, Trigger2, Hero
+from .model import Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger2, Trigger
 
 
-class ResponseType(enum.Enum):
-    CONSTANT = 1
-    PATTERN = 2
-    SILENCE = 3
-
-
-class Vibration(NamedTuple):
-    intensity: float
-    duration: float
-
-    def __str__(self) -> str:
-        return f"{self.intensity * 100:.0f}% {format_float(self.duration)}s"
-
-    @classmethod
-    def from_str(cls, value: str) -> "Vibration":
-        parts = value.split(" ")
-        parts = [part.strip().strip("%s") for part in parts]
-        parts = [part for part in parts if part]
-        return cls(intensity=float(parts[0]) / 100.0,
-                   duration=float(parts[1]))
-
-
-class Pattern(list[Vibration]):
-    def __str__(self) -> str:
-        return ', '.join(str(vibration) for vibration in self)
-
-    @classmethod
-    def from_str(cls, value: str) -> "Pattern":
-        pattern = cls()
-        for part in value.split(","):
-            part = part.strip()
-            if part:
-                pattern.append(Vibration.from_str(part))
-        return pattern
-
-    @property
-    def short_str(self) -> str:
-        max_items = 2
-        text = " ".join(f"{vibration.intensity * 100:.0f}%" for vibration in self[:max_items])
-        if len(self) > max_items:
-            text += " ..."
-        return text
-
-    @property
-    def duration(self) -> float:
-        return sum(vibration.duration for vibration in self)
-
-
-class Response(NamedTuple):
-    type: ResponseType = ResponseType.CONSTANT
-    intensity: float = 0.1
-    duration: float = 1.0
-    pattern: Pattern = Pattern()
-    pattern_loop: int = 1
-    disconnect_buffer_secs: float = 0.0
-
-    def __str__(self) -> str:
-        response_dict = self._asdict()
-        response_dict["type"] = self.type.name
-        response_dict["pattern"] = [vibration._asdict() for vibration in self.pattern]
-        return json.dumps(response_dict)
-
-    @classmethod
-    def from_str(cls, value: str, default: "Response") -> "Response":
-        response_dict = json.loads(value)
-        pattern = Pattern(Vibration(intensity=vibration_dict["intensity"],
-                                    duration=vibration_dict["duration"])
-                          for vibration_dict in response_dict["pattern"])
-        response = cls(
-            type=ResponseType[response_dict["type"]] if "type" in response_dict else default.type,
-            intensity=response_dict.get("intensity", default.intensity),
-            duration=response_dict.get("duration", default.duration),
-            pattern=pattern,
-            pattern_loop=response_dict.get("pattern_loop", default.pattern_loop),
-            disconnect_buffer_secs=response_dict.get("disconnect_buffer_secs", default.disconnect_buffer_secs))
-        response.validate()
-        return response
-
-    @property
-    def vibe_str(self) -> str:
-        if self.type is ResponseType.CONSTANT:
-            return f"{self.intensity * 100:.0f}%"
-        if self.type is ResponseType.PATTERN:
-            return self.pattern.short_str
-        if self.type is ResponseType.SILENCE:
-            return format_enum(self.type)
-        return ""
-
-    @property
-    def duration_str(self) -> str:
-        if self.type in [ResponseType.CONSTANT, ResponseType.SILENCE]:
-            return f"{format_float(self.duration)} secs"
-        if self.type is ResponseType.PATTERN:
-            return f"{self.pattern_loop} loops"
-        return ""
-
-    def validate(self) -> None:
-        if self.type is ResponseType.PATTERN:
-            assert self.pattern.duration > 0.0, "The pattern is empty or too short."
-
-    def get_intensity(self, timestamp: float, unlimited: bool) -> float | None:
-        if self.type is ResponseType.CONSTANT:
-            if timestamp < self.duration or unlimited:
-                return self.intensity
-        if self.type is ResponseType.PATTERN:
-            pattern_duration = self.pattern.duration
-            repetition, position = divmod(timestamp, pattern_duration)
-            if repetition < self.pattern_loop or unlimited:
-                split = 0.0
-                for vibration in self.pattern:
-                    if split + vibration.duration > position:
-                        return vibration.intensity
-                    split += vibration.duration
-        if self.type is ResponseType.SILENCE:
-            if timestamp < self.duration or unlimited:
-                return -1.0
-        return None
-
-
-class Trigger(NamedTuple):
-    enum: Trigger2
-    templates: list[str]
-    default_response: Response
-    conditional: bool = False
+TEMPLATES: dict[str, Template] = {
+    "elimination": Template(
+        points_px=((833, 751), (833, 786), (833, 821)),
+        add_size_px=(100, 0),
+        detect_multiple=True,
+        threshold=0.8),
+    "assist": Template(
+        points_px=((833, 751), (833, 786), (833, 821)),
+        add_size_px=(100, 0),
+        detect_multiple=True,
+        threshold=0.8),
+    "save": Template(
+        points_px=((729, 751), (729, 786), (729, 821)),
+        add_size_px=(125, 0),
+        detect_multiple=True,
+        threshold=0.8),
+    "hacked": Template(
+        points_px=((172, 860),)),
+    "being_beamed": Template(
+        points_px=((461, 763),)),
+    "being_orbed": Template(
+        points_px=((465, 760),),
+        add_size_px=(120, 0)),
+    "endorsement": Template(
+        points_px=((73, 936), (73, 890), (73, 641), (73, 595))),
+    "overtime": Template(
+        points_px=((903, 37),)),
+    "victory": Template(
+        points_px=((1065, 458),),
+        threshold=0.8),
+    "defeat": Template(
+        points_px=((953, 459),),
+        threshold=0.8),
+    "killcam": Template(
+        points_px=((41, 89),)),
+    "death_spec": Template(
+        points_px=((1416, 66),)),
+    "mercy_resurrect_cd": Template(
+        # With controller, Flash Heal, both
+        points_px=((1581, 931), (1563, 930), (1503, 928), (1485, 927),)),
+    "mercy_flash_heal": Template(
+        # With controller
+        points_px=((1581, 934), (1563, 930),)),
+    "mercy_heal_beam": Template(
+        points_px=((807, 672),),
+        threshold=0.8),
+    "mercy_damage_beam": Template(
+        points_px=((1080, 673),),
+        threshold=0.7),
+    "juno_glide_boost": Template(
+        points_px=((1425, 929),),
+        threshold=0.85),
+    "juno_pulsar_torpedoes": Template(
+        points_px=((1581, 940),)),
+    "juno_pulsar_torpedoes_fire": Template(
+        # Left and right muzzle flash
+        points_px=((464, 346), (1456, 346)),
+        threshold=0.98,
+        color_check=1.0),
+    "lucio_heal": Template(
+        points_px=((796, 668),)),
+    "lucio_speed": Template(
+        points_px=((1093, 668),)),
+    "zenyatta_harmony": Template(
+        points_px=((738, 954),)),
+    "zenyatta_discord": Template(
+        points_px=((1157, 954),)),
+    "mercy_staff": Template(
+        points_px=((1768, 958),)),
+    "mercy_pistol": Template(
+        points_px=((1669, 946),)),
+    "mercy_pistol_ult": Template(
+        points_px=((1669, 945),)),
+    "juno_weapon": Template(
+        points_px=((1679, 950),)),
+    "kiriko_weapon": Template(
+        points_px=((1682, 964),)),
+    "lucio_weapon": Template(
+        points_px=((1702, 958),)),
+    "zenyatta_weapon": Template(
+        points_px=((1717, 966),)),
+    "brigitte_weapon": Template(
+        points_px=((1697, 958),)),
+    "baptiste_weapon": Template(
+        points_px=((1722, 963),)),
+}
 
 
 TRIGGERS_GENERIC: list[Trigger] = [
@@ -237,6 +194,7 @@ TRIGGERS_GENERIC: list[Trigger] = [
             type=ResponseType.SILENCE),
         conditional=True),
 ]
+
 
 TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
     Hero.MERCY: [
@@ -359,8 +317,3 @@ TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
             conditional=True),
     ]
 }
-
-
-def hero_triggers(hero: Hero) -> Iterator[Trigger]:
-    yield from TRIGGERS_SPECIFIC.get(hero, [])
-    yield from TRIGGERS_GENERIC

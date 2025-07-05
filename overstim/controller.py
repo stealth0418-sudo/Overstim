@@ -28,8 +28,8 @@ from typing import NamedTuple
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
-from .triggers import Trigger, Response, Trigger2
-from .utils import Config, FPSCalculator, Hero
+from .model import Trigger, Response, Trigger2, Hero
+from .utils import Config, FPSCalculator
 from .vibe import VibeManager
 
 
