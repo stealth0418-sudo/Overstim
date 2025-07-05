@@ -24,8 +24,8 @@ from typing import NamedTuple
 
 import buttplug
 
-from .model import Trigger, Response, Trigger2
-from .utils import clamp_value, round_value_to_nearest_step, Config, format_enum
+from .model import Trigger, Response
+from .utils import clamp_value, round_value_to_nearest_step, Config
 
 
 class BuiltVibration(NamedTuple):
@@ -49,32 +49,32 @@ class VibeManager:
     def __init__(self, config: Config) -> None:
         self.config = config
         self.current_time = 0.0
-        self.last: dict[Trigger2, float] = defaultdict(float)
-        self.vibes: dict[Trigger2, list[Vibe]] = defaultdict(list)
+        self.last: dict[str, float] = defaultdict(float)
+        self.vibes: dict[str, list[Vibe]] = defaultdict(list)
         self.current_intensity = 0.0
         self.real_intensity = 0.0
-        self.all_intensities: dict[Trigger2, list[float]] = defaultdict(list)
+        self.all_intensities: dict[str, list[float]] = defaultdict(list)
 
     def add_vibe(self, trigger: Trigger, response: Response) -> None:
         vibe = Vibe(trigger, response, self.current_time)
-        self.vibes[trigger.enum].append(vibe)
+        self.vibes[trigger.name].append(vibe)
 
     def toggle_vibe_to_condition(self, trigger: Trigger, response: Response, condition: bool) -> None:
-        vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger.enum)
+        vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger.name)
         if condition:
             if not vibe_exists_for_trigger:
                 self.add_vibe(trigger, response)
-            self.last[trigger.enum] = self.current_time
+            self.last[trigger.name] = self.current_time
         else:
             if vibe_exists_for_trigger and \
-                    self.current_time - self.last[trigger.enum] > response.disconnect_buffer_secs:
-                self.clear_vibes(trigger.enum)
+                    self.current_time - self.last[trigger.name] > response.disconnect_buffer_secs:
+                self.clear_vibes(trigger.name)
 
-    def clear_vibes(self, trigger: Trigger2 | None = None) -> None:
-        if trigger is None:
+    def clear_vibes(self, trigger_name: str | None = None) -> None:
+        if trigger_name is None:
             self.vibes.clear()
         else:
-            self.vibes[trigger].clear()
+            self.vibes[trigger_name].clear()
 
     async def stop_all_devices(self, devices: Sequence[buttplug.Device]) -> None:
         self.clear_vibes()
@@ -84,21 +84,21 @@ class VibeManager:
         self.real_intensity = 0
         logging.info("Stopped all devices.")
 
-    def vibe_exists_for_trigger(self, trigger: Trigger2) -> bool:
-        return bool(self.vibes[trigger])
+    def vibe_exists_for_trigger(self, trigger_name: str) -> bool:
+        return bool(self.vibes[trigger_name])
 
     def _get_total_intensity(self) -> float:
         total_intensity = 0.0
         response_type_silence = False
         self.all_intensities.clear()
-        for trigger, vibes in self.vibes.items():
+        for trigger_name, vibes in self.vibes.items():
             for vibe in vibes:
                 intensity = vibe.get_intensity(self.current_time)
                 if intensity is None:
-                    self.vibes[vibe.trigger.enum].remove(vibe)
+                    self.vibes[trigger_name].remove(vibe)
                     continue
                 total_intensity += intensity
-                self.all_intensities[trigger].append(intensity)
+                self.all_intensities[trigger_name].append(intensity)
                 if intensity == -1.0:
                     response_type_silence = True
         if response_type_silence:
@@ -139,9 +139,9 @@ class VibeManager:
 
     def print_active_triggers(self) -> None:
         active_triggers = []
-        for trigger, vibes in self.vibes.items():
+        for trigger_name, vibes in self.vibes.items():
             if vibes:
-                active_triggers.append(f"{format_enum(trigger)} (x{len(vibes)})")
+                active_triggers.append(f"{trigger_name} (x{len(vibes)})")
         if active_triggers:
             logging.info(", ".join(active_triggers))
 

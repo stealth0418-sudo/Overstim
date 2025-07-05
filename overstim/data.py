@@ -20,300 +20,414 @@
 from .model import Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger2, Trigger
 
 
-TEMPLATES: dict[str, Template] = {
-    "elimination": Template(
+TEMPLATES = [
+    Template(
+        name="elimination",
         points_px=((833, 751), (833, 786), (833, 821)),
         add_size_px=(100, 0),
         detect_multiple=True,
         threshold=0.8),
-    "assist": Template(
+    Template(
+        name="assist",
         points_px=((833, 751), (833, 786), (833, 821)),
         add_size_px=(100, 0),
         detect_multiple=True,
         threshold=0.8),
-    "save": Template(
+    Template(
+        name="save",
         points_px=((729, 751), (729, 786), (729, 821)),
         add_size_px=(125, 0),
         detect_multiple=True,
         threshold=0.8),
-    "hacked": Template(
+    Template(
+        name="hacked",
         points_px=((172, 860),)),
-    "being_beamed": Template(
+    Template(
+        name="being_beamed",
         points_px=((461, 763),)),
-    "being_orbed": Template(
+    Template(
+        name="being_orbed",
         points_px=((465, 760),),
         add_size_px=(120, 0)),
-    "endorsement": Template(
+    Template(
+        name="endorsement",
         points_px=((73, 936), (73, 890), (73, 641), (73, 595))),
-    "overtime": Template(
+    Template(
+        name="overtime",
         points_px=((903, 37),)),
-    "victory": Template(
+    Template(
+        name="victory",
         points_px=((1065, 458),),
         threshold=0.8),
-    "defeat": Template(
+    Template(
+        name="defeat",
         points_px=((953, 459),),
         threshold=0.8),
-    "killcam": Template(
+    Template(
+        name="killcam",
         points_px=((41, 89),)),
-    "death_spec": Template(
+    Template(
+        name="death_spec",
         points_px=((1416, 66),)),
-    "mercy_resurrect_cd": Template(
+    Template(
+        name="mercy_resurrect_cd",
         # With controller, Flash Heal, both
         points_px=((1581, 931), (1563, 930), (1503, 928), (1485, 927),)),
-    "mercy_flash_heal": Template(
+    Template(
+        name="mercy_flash_heal",
         # With controller
         points_px=((1581, 934), (1563, 930),)),
-    "mercy_heal_beam": Template(
+    Template(
+        name="mercy_heal_beam",
         points_px=((807, 672),),
         threshold=0.8),
-    "mercy_damage_beam": Template(
+    Template(
+        name="mercy_damage_beam",
         points_px=((1080, 673),),
         threshold=0.7),
-    "juno_glide_boost": Template(
+    Template(
+        name="juno_glide_boost",
         points_px=((1425, 929),),
         threshold=0.85),
-    "juno_pulsar_torpedoes": Template(
+    Template(
+        name="juno_pulsar_torpedoes",
         points_px=((1581, 940),)),
-    "juno_pulsar_torpedoes_fire": Template(
+    Template(
+        name="juno_pulsar_torpedoes_fire",
         # Left and right muzzle flash
         points_px=((464, 346), (1456, 346)),
         threshold=0.98,
         color_check=1.0),
-    "lucio_heal": Template(
+    Template(
+        name="lucio_heal",
         points_px=((796, 668),)),
-    "lucio_speed": Template(
+    Template(
+        name="lucio_speed",
         points_px=((1093, 668),)),
-    "zenyatta_harmony": Template(
+    Template(
+        name="zenyatta_harmony",
         points_px=((738, 954),)),
-    "zenyatta_discord": Template(
+    Template(
+        name="zenyatta_discord",
         points_px=((1157, 954),)),
-    "mercy_staff": Template(
+    Template(
+        name="mercy_staff",
         points_px=((1768, 958),)),
-    "mercy_pistol": Template(
+    Template(
+        name="mercy_pistol",
         points_px=((1669, 946),)),
-    "mercy_pistol_ult": Template(
+    Template(
+        name="mercy_pistol_ult",
         points_px=((1669, 945),)),
-    "juno_weapon": Template(
+    Template(
+        name="juno_weapon",
         points_px=((1679, 950),)),
-    "kiriko_weapon": Template(
+    Template(
+        name="kiriko_weapon",
         points_px=((1682, 964),)),
-    "lucio_weapon": Template(
+    Template(
+        name="lucio_weapon",
         points_px=((1702, 958),)),
-    "zenyatta_weapon": Template(
+    Template(
+        name="zenyatta_weapon",
         points_px=((1717, 966),)),
-    "brigitte_weapon": Template(
+    Template(
+        name="brigitte_weapon",
         points_px=((1697, 958),)),
-    "baptiste_weapon": Template(
+    Template(
+        name="baptiste_weapon",
         points_px=((1722, 963),)),
-}
+]
 
 
-TRIGGERS_GENERIC: list[Trigger] = [
+TRIGGERS = [
     Trigger(
+        name="Resurrect",
+        enum=Trigger2.RESURRECT,
+        hero=Hero.MERCY,
+        template="mercy_resurrect_cd",
+        automatic=False,
+        conditional=False,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=1.0,
+            duration=8.0)),
+    Trigger(
+        name="Resurrect Cancelled",
+        enum=Trigger2.RESURRECT_CANCELLED,
+        hero=Hero.MERCY,
+        template="mercy_resurrect_cd",
+        automatic=False,
+        conditional=False,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.5,
+            duration=8.0)),
+    Trigger(
+        name="Flash Heal",
+        enum=Trigger2.FLASH_HEAL,
+        hero=Hero.MERCY,
+        template="mercy_flash_heal",
+        automatic=True,
+        conditional=False,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=1.0,
+            duration=0.5)),
+    Trigger(
+        name="Healing Beam",
+        enum=Trigger2.HEAL_BEAM,
+        hero=Hero.MERCY,
+        template="mercy_heal_beam",
+        automatic=True,
+        conditional=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.15,
+            disconnect_buffer_secs=0.3)),
+    Trigger(
+        name="Damage Beam",
+        enum=Trigger2.DAMAGE_BEAM,
+        hero=Hero.MERCY,
+        template="mercy_damage_beam",
+        automatic=True,
+        conditional=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.2,
+            disconnect_buffer_secs=0.3)),
+    Trigger(
+        name="Suzu with Save",
+        enum=Trigger2.SUZU_WITH_SAVE,
+        hero=Hero.KIRIKO,
+        template="kiriko_suzu",
+        automatic=True,
+        conditional=False,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=1.0,
+            duration=8.0)),
+    Trigger(
+        name="Swift Step",
+        enum=Trigger2.SWIFT_STEP,
+        hero=Hero.KIRIKO,
+        template="kiriko_swift_step",
+        automatic=True,
+        conditional=False,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=1.0,
+            duration=0.5)),
+    Trigger(
+        name="Glide Boost",
+        enum=Trigger2.GLIDE_BOOST,
+        hero=Hero.JUNO,
+        template="juno_glide_boost",
+        automatic=True,
+        conditional=True,
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            duration=4.0,
+            pattern=Pattern(
+                [Vibration(0.10, 0.8), Vibration(0.15, 0.8), Vibration(0.20, 0.8), Vibration(0.25, 10.0)]))),
+    Trigger(
+        name="Pulsar Torpedoes Lock",
+        enum=Trigger2.PULSAR_TORPEDOES_LOCK,
+        hero=Hero.JUNO,
+        template="juno_pulsar_torpedoes",
+        automatic=True,
+        conditional=True,
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
+                             Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5),
+                             Vibration(0.50, 10.0)]),
+            disconnect_buffer_secs=0.37)),
+    Trigger(
+        name="Pulsar Torpedoes Fire",
+        enum=Trigger2.PULSAR_TORPEDOES_FIRE,
+        hero=Hero.JUNO,
+        template="juno_pulsar_torpedoes_fire",
+        automatic=True,
+        conditional=False,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=1.0,
+            duration=1.3)),
+    Trigger(
+        name="Healing Song",
+        enum=Trigger2.HEALING_SONG,
+        hero=Hero.LUCIO,
+        template="lucio_heal",
+        automatic=True,
+        conditional=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.15,
+            disconnect_buffer_secs=0.2)),
+    Trigger(
+        name="Speed Song",
+        enum=Trigger2.SPEED_SONG,
+        hero=Hero.LUCIO,
+        template="lucio_speed",
+        automatic=True,
+        conditional=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.3,
+            disconnect_buffer_secs=0.2)),
+    Trigger(
+        name="Harmony Orb",
+        enum=Trigger2.HARMONY_ORB,
+        hero=Hero.ZENYATTA,
+        template="zenyatta_harmony",
+        automatic=True,
+        conditional=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.15,
+            disconnect_buffer_secs=0.9)),
+    Trigger(
+        name="Discord Orb",
+        enum=Trigger2.DISCORD_ORB,
+        hero=Hero.ZENYATTA,
+        template="zenyatta_discord",
+        automatic=True,
+        conditional=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.2,
+            disconnect_buffer_secs=0.9)),
+    Trigger(
+        name="Elimination",
         enum=Trigger2.ELIMINATION,
-        templates=["elimination"],
+        hero=None,
+        template="elimination",
+        automatic=True,
+        conditional=False,
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.3,
             duration=6.0)),
     Trigger(
+        name="Assist",
         enum=Trigger2.ASSIST,
-        templates=["assist"],
+        hero=None,
+        template="assist",
+        automatic=True,
+        conditional=False,
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.2,
             duration=3.0)),
     Trigger(
+        name="Save",
         enum=Trigger2.SAVE,
-        templates=["save"],
+        hero=None,
+        template="save",
+        automatic=True,
+        conditional=False,
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.5,
             duration=4.0)),
     Trigger(
+        name="Hacked by Sombra",
         enum=Trigger2.HACKED_BY_SOMBRA,
-        templates=["hacked"],
+        hero=None,
+        template="hacked",
+        automatic=True,
+        conditional=True,
         default_response=Response(
             type=ResponseType.SILENCE,
             pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.3, 0.5), Vibration(0.6, 0.5), Vibration(0.3, 0.25),
                              Vibration(1.0, 0.75), Vibration(0.0, 0.25), Vibration(1.0, 0.5), Vibration(0.0, 0.25),
-                             Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)])),
-        conditional=True),
+                             Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)]))),
     Trigger(
+        name="Beamed by Mercy",
         enum=Trigger2.BEAMED_BY_MERCY,
-        templates=["being_beamed"],
+        hero=None,
+        template="being_beamed",
+        automatic=True,
+        conditional=True,
         default_response=Response(
             type=ResponseType.CONSTANT,
-            intensity=0.3),
-        conditional=True),
+            intensity=0.3)),
     Trigger(
+        name="Orbed by Zenyatta",
         enum=Trigger2.ORBED_BY_ZENYATTA,
-        templates=["being_orbed"],
+        hero=None,
+        template="being_orbed",
+        automatic=True,
+        conditional=True,
         default_response=Response(
             type=ResponseType.CONSTANT,
-            intensity=0.3),
-        conditional=True),
+            intensity=0.3)),
     Trigger(
+        name="Overtime",
         enum=Trigger2.OVERTIME,
-        templates=["overtime"],
+        hero=None,
+        template="overtime",
+        automatic=True,
+        conditional=True,
         default_response=Response(
             type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(0.4, 0.5), Vibration(0.2, 1.0)])),
-        conditional=True),
+            pattern=Pattern([Vibration(0.4, 0.5), Vibration(0.2, 1.0)]))),
     Trigger(
+        name="Victory",
         enum=Trigger2.VICTORY,
-        templates=["victory"],
+        hero=None,
+        template="victory",
+        automatic=True,
+        conditional=False,
         default_response=Response(
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.5, 0.5)]),
             pattern_loop=7)),
     Trigger(
+        name="Defeat",
         enum=Trigger2.DEFEAT,
-        templates=["defeat"],
+        hero=None,
+        template="defeat",
+        automatic=True,
+        conditional=False,
         default_response=Response(
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(0.5, 0.5), Vibration(0.2, 0.5)]),
             pattern_loop=7)),
     Trigger(
+        name="Endorsement received",
         enum=Trigger2.ENDORSEMENT_RECEIVED,
-        templates=["endorsement"],
+        hero=None,
+        template="endorsement",
+        automatic=True,
+        conditional=False,
         default_response=Response(
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
                              Vibration(1.0, 3.5)]))),
     Trigger(
+        name="Killcam",
         enum=Trigger2.KILLCAM,
-        templates=["killcam"],
+        hero=None,
+        template="killcam",
+        automatic=True,
+        conditional=True,
         default_response=Response(
-            type=ResponseType.SILENCE),
-        conditional=True),
+            type=ResponseType.SILENCE)),
     Trigger(
+        name="Spectating",
         enum=Trigger2.SPECTATING,
-        templates=["death_spec"],
+        hero=None,
+        template="death_spec",
+        automatic=True,
+        conditional=True,
         default_response=Response(
-            type=ResponseType.SILENCE),
-        conditional=True),
+            type=ResponseType.SILENCE)),
 ]
 
 
-TRIGGERS_SPECIFIC: dict[Hero, list[Trigger]] = {
-    Hero.MERCY: [
-        Trigger(
-            enum=Trigger2.RESURRECT,
-            templates=["mercy_resurrect_cd", "save"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=1.0,
-                duration=8.0)),
-        Trigger(
-            enum=Trigger2.RESURRECT_CANCELLED,
-            templates=["mercy_resurrect_cd"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=0.5,
-                duration=8.0)),
-        Trigger(
-            enum=Trigger2.FLASH_HEAL,
-            templates=["mercy_flash_heal"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=1.0,
-                duration=0.5)),
-        Trigger(
-            enum=Trigger2.HEAL_BEAM,
-            templates=["mercy_heal_beam"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=0.15,
-                disconnect_buffer_secs=0.3),
-            conditional=True),
-        Trigger(
-            enum=Trigger2.DAMAGE_BEAM,
-            templates=["mercy_damage_beam"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=0.2,
-                disconnect_buffer_secs=0.3),
-            conditional=True),
-    ],
-    Hero.KIRIKO: [
-        Trigger(
-            enum=Trigger2.SUZU_WITH_SAVE,
-            templates=["kiriko_suzu", "save"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=1.0,
-                duration=8.0)),
-        Trigger(
-            enum=Trigger2.SWIFT_STEP,
-            templates=["kiriko_swift_step"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=1.0,
-                duration=0.5)),
-    ],
-    Hero.JUNO: [
-        Trigger(
-            enum=Trigger2.GLIDE_BOOST,
-            templates=["juno_glide_boost"],
-            default_response=Response(
-                type=ResponseType.PATTERN,
-                duration=4.0,
-                pattern=Pattern(
-                    [Vibration(0.10, 0.8), Vibration(0.15, 0.8), Vibration(0.20, 0.8), Vibration(0.25, 10.0)])),
-            conditional=True),
-        Trigger(
-            enum=Trigger2.PULSAR_TORPEDOES_LOCK,
-            templates=["juno_pulsar_torpedoes"],
-            default_response=Response(
-                type=ResponseType.PATTERN,
-                pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
-                                 Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5),
-                                 Vibration(0.50, 10.0)]),
-                disconnect_buffer_secs=0.37),
-            conditional=True),
-        Trigger(
-            enum=Trigger2.PULSAR_TORPEDOES_FIRE,
-            templates=["juno_pulsar_torpedoes_fire"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=1.0,
-                duration=1.3)),
-    ],
-    Hero.LUCIO: [
-        Trigger(
-            enum=Trigger2.HEALING_SONG,
-            templates=["lucio_heal"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=0.15,
-                disconnect_buffer_secs=0.2),
-            conditional=True),
-        Trigger(
-            enum=Trigger2.SPEED_SONG,
-            templates=["lucio_speed"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=0.3,
-                disconnect_buffer_secs=0.2),
-            conditional=True),
-    ],
-    Hero.ZENYATTA: [
-        Trigger(
-            enum=Trigger2.HARMONY_ORB,
-            templates=["zenyatta_harmony"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=0.15,
-                disconnect_buffer_secs=0.9),
-            conditional=True),
-        Trigger(
-            enum=Trigger2.DISCORD_ORB,
-            templates=["zenyatta_discord"],
-            default_response=Response(
-                type=ResponseType.CONSTANT,
-                intensity=0.2,
-                disconnect_buffer_secs=0.9),
-            conditional=True),
-    ]
-}
+TEMPLATES_DICT = {template.name: template for template in TEMPLATES}
+TRIGGERS_DICT = {trigger.name: trigger for trigger in TRIGGERS}
+TRIGGERS_HERO_DICT = {hero: [trigger for trigger in TRIGGERS if trigger.hero is None or trigger.hero is hero]
+                      for hero in Hero}

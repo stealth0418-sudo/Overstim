@@ -35,6 +35,7 @@ class Corner(enum.Enum):
 
 
 class Template(NamedTuple):
+    name: str
     corner: Corner = Corner.TOP_LEFT
     points_px: tuple[tuple[int, int], ...] = ()
     add_size_px: tuple[int, int] = (0, 0)
@@ -207,7 +208,10 @@ class Trigger2(enum.Enum):
 
 
 class Trigger(NamedTuple):
+    name: str
     enum: Trigger2
-    templates: list[str]
+    hero: Hero | None
+    template: str
+    automatic: bool
+    conditional: bool
     default_response: Response
-    conditional: bool = False

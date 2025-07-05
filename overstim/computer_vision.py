@@ -25,7 +25,7 @@ import cv2
 import dxcam_cpp
 import numpy
 
-from .data import TEMPLATES
+from .data import TEMPLATES_DICT
 from .utils import Config
 
 
@@ -64,7 +64,7 @@ class ComputerVision:
 
         # Prepare the template images
         self.template_images = {}
-        for key, template in TEMPLATES.items():
+        for key, template in TEMPLATES_DICT.items():
             if template.color_check is None:
                 filename = os.path.join(template_path, f"t_{key}.png")
                 template_image = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
@@ -118,7 +118,7 @@ class ComputerVision:
 
     def _detect(self, template_name: str) -> tuple[int, float]:
         # Get detection coordinates
-        template = TEMPLATES[template_name]
+        template = TEMPLATES_DICT[template_name]
         # Check each offset
         count = 0
         score = 0.0

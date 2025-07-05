@@ -110,6 +110,9 @@ class Controller:
         start_time = time.time()
         previous_detections: dict[str, int] = defaultdict(int)
 
+        # Special functions
+        resurrecting_time: float | None = None
+
         while not self.stop_request:
             # Gives main time to respond to pings from Intiface
             await asyncio.sleep(0)
@@ -126,27 +129,47 @@ class Controller:
             processing_time_start = time.time()
             self.computer_vision.capture_frame()
 
-            # Make all detections
-            detections: dict[str, int] = {}
-            scores: dict[str, float] = {}
+            # Special Resurrect trigger processing
+            resurrect_trigger = None
+            resurrect_response = None
+            resurrect_cancelled_trigger = None
+            resurrect_cancelled_response = None
             for trigger, response in self.responses[self.hero]:
-                for template in trigger.templates:
-                    if template not in detections:
-                        count, score = self.computer_vision.detect(template)
-                        detections[template] = count
-                        scores[template] = score
+                if trigger.name == "Resurrect":
+                    resurrect_trigger = trigger
+                    resurrect_response = response
+                elif trigger.name == "Resurrect Cancelled":
+                    resurrect_cancelled_trigger = trigger
+                    resurrect_cancelled_response = response
+            resurrect_flag = resurrect_trigger is not None or resurrect_cancelled_trigger is not None
+            if resurrect_flag:
+                count = self.computer_vision.detect("mercy_resurrect_cd")[0]
+                new_detections = count - previous_detections["mercy_resurrect_cd"]
+                previous_detections["mercy_resurrect_cd"] = count
+                if new_detections > 0:
+                    resurrecting_time = current_time
+                if resurrecting_time is not None:
+                    if current_time - resurrecting_time < 0.3:
+                        if self.computer_vision.detect("save")[0] > 0:
+                            if resurrect_trigger is not None:
+                                self.vibe_manager.add_vibe(resurrect_trigger, resurrect_response)
+                            resurrecting_time = None
+                    else:
+                        if resurrect_cancelled_trigger is not None:
+                            self.vibe_manager.add_vibe(resurrect_cancelled_trigger, resurrect_cancelled_response)
+                        resurrecting_time = None
 
-            # Calculate new detections
-            new_detections: dict[str, int] = {}
-            for template, count in detections.items():
-                new_detections[template] = max(count - previous_detections[template], 0)
-                previous_detections[template] = count
-
+            # Standard trigger process for triggers with assigned template
             trigger_infos = {}
             for trigger, response in self.responses[self.hero]:
-                score = min(scores[template] for template in trigger.templates)
-                condition = all(detections[template] > 0 for template in trigger.templates)
-                new_detections_ = min(new_detections[template] for template in trigger.templates)
+                if not trigger.automatic:
+                    continue
+                if trigger.name == "Save" and resurrect_flag:
+                    continue
+                count, score = self.computer_vision.detect(trigger.template)
+                condition = count > 0
+                new_detections = count - previous_detections[trigger.template]
+                previous_detections[trigger.template] = count
 
                 # Toggle conditional triggers
                 if trigger.conditional:
@@ -154,14 +177,17 @@ class Controller:
 
                 # Add non-conditional triggers
                 else:
-                    for num in range(new_detections_):
+                    for num in range(new_detections):
                         self.vibe_manager.add_vibe(trigger, response)
 
-                # Create trigger info
+            # Create trigger info
+            for trigger, response in self.responses[self.hero]:
+                count, score = self.computer_vision.detections.get(trigger.template, (0, None))
+                condition = count > 0
                 trigger_infos[trigger.enum] = TriggerInfo(
                     score=score,
                     condition=condition,
-                    intensities=self.vibe_manager.all_intensities[trigger.enum])
+                    intensities=self.vibe_manager.all_intensities[trigger.name])
 
             if self.hero_auto_detect and self.detected_hero is not self.hero:
                 logging.info(f"Hero switch detected: {self.detected_hero}")

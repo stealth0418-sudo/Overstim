@@ -22,7 +22,6 @@ import functools
 import logging
 import os
 from collections import defaultdict
-from itertools import chain
 
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
@@ -33,7 +32,7 @@ from PySide6.QtWidgets import (
 from pynput import keyboard
 
 from .controller import Controller, ControllerInfo, TriggerInfo
-from .data import TRIGGERS_SPECIFIC, TRIGGERS_GENERIC
+from .data import TRIGGERS_HERO_DICT
 from .model import Trigger, Response, ResponseType, Pattern, Hero
 from .utils import Config, format_enum
 
@@ -62,7 +61,7 @@ class MainWindow(QMainWindow):
         for hero in Hero:
             item = QTreeWidgetItem([format_enum(hero)])
             item.setData(0, Qt.UserRole, hero)
-            for trigger in chain(TRIGGERS_SPECIFIC.get(hero, []), TRIGGERS_GENERIC):
+            for trigger in TRIGGERS_HERO_DICT[hero]:
                 response = self.get_settings_response(hero, trigger)
                 enabled = self.get_settings_enabled(hero, trigger)
                 child = QTreeWidgetItem([format_enum(trigger.enum)])
