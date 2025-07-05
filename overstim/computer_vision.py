@@ -62,7 +62,7 @@ class ComputerVision:
                 new_height = int(self.user_resolution.width / self.base_aspect_ratio)
                 self.vertical_padding = (self.user_resolution.height - new_height) // 2
 
-        # Prepare the templates and the frame variable
+        # Prepare the template images
         self.template_images = {}
         for key, template in TEMPLATES.items():
             if template.color_check is None:
@@ -72,7 +72,10 @@ class ComputerVision:
             else:
                 template_image = numpy.empty((0, 0), dtype=numpy.uint8)
             self.template_images[key] = template_image
+
+        # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
+        self.detections: dict[str, tuple[int, float]] = {}
 
     def start_capturing(self, target_fps: int = 60) -> None:
         self.camera.start(target_fps=target_fps, video_mode=True)
@@ -86,6 +89,7 @@ class ComputerVision:
 
     def wait_for_frame(self) -> None:
         self.frame = self.camera.get_latest_frame()
+        self.detections.clear()
         # Workaround for DXCamera returning too large image for some resolutions
         # https://github.com/Fidelxyz/DXCam-CPP/issues/10
         self.frame = self.frame[:self.camera.height, :self.camera.width]
@@ -112,7 +116,7 @@ class ComputerVision:
             cv2.imshow("OverStim Preview Processed", preview)
             cv2.waitKey(1)
 
-    def detect(self, template_name: str) -> tuple[int, float]:
+    def _detect(self, template_name: str) -> tuple[int, float]:
         # Get detection coordinates
         template = TEMPLATES[template_name]
         # Check each offset
@@ -137,3 +141,8 @@ class ComputerVision:
                     break
         # Done
         return count, score
+
+    def detect(self, template_name: str) -> tuple[int, float]:
+        if template_name not in self.detections:
+            self.detections[template_name] = self._detect(template_name)
+        return self.detections[template_name]
