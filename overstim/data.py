@@ -54,7 +54,7 @@ TEMPLATES = [
         points_px=((73, 936), (73, 890), (73, 641), (73, 595))),
     Template(
         name="overtime",
-        points_px=((903, 37),)),
+        points_px=((911, 39),)),
     Template(
         name="victory",
         points_px=((1065, 458),),
@@ -364,7 +364,7 @@ TRIGGERS = [
         conditional=True,
         default_response=Response(
             type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(0.4, 0.5), Vibration(0.2, 1.0)]))),
+            pattern=Pattern([Vibration(0.4, 0.1), Vibration(0.2, 0.4)]))),
     Trigger(
         name="Victory",
         setting="VICTORY",
