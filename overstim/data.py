@@ -88,10 +88,10 @@ TEMPLATES = [
         threshold=0.7),
     Template(
         name="kiriko_suzu",
-        points_px=()),
+        points_px=((1378, 926),)),
     Template(
         name="kiriko_swift_step",
-        points_px=()),
+        points_px=((1308, 922),)),
     Template(
         name="juno_glide_boost",
         points_px=((1425, 929),),
