@@ -108,7 +108,8 @@ class Controller:
         # Initialize variables
         counter = 0
         start_time = time.time()
-        previous_detections: dict[str, int] = defaultdict(int)
+        previous_detections: dict[str, tuple[int, float | None]] = defaultdict(lambda: (0, None))
+        reduced_framerate_time = 0.0
 
         while not self.stop_request:
             # Gives main time to respond to pings from Intiface
@@ -120,6 +121,10 @@ class Controller:
             counter += 1
             devices = self.get_devices()
             current_time = time.time()
+            low_priority_flag = False
+            if current_time - reduced_framerate_time > 1.0 / self.config.low_priority_refresh_rate:
+                low_priority_flag = True
+                reduced_framerate_time = current_time
             await self.vibe_manager.update(devices, current_time)
 
             self.computer_vision.wait_for_frame()
@@ -129,10 +134,14 @@ class Controller:
             # Standard trigger process for triggers with assigned template
             trigger_infos = {}
             for trigger, response in self.responses[self.hero]:
-                count, score = self.computer_vision.detect(trigger.template)
+                # Make a new detection
+                if not trigger.low_priority or low_priority_flag or trigger.template not in previous_detections:
+                    count, score = self.computer_vision.detect(trigger.template)
+                else:
+                    count, score = previous_detections[trigger.template]
                 condition = count > 0
-                new_detections = count - previous_detections[trigger.template]
-                previous_detections[trigger.template] = count
+                new_detections = count - previous_detections[trigger.template][0]
+                previous_detections[trigger.template] = count, score
 
                 # Toggle conditional triggers
                 if trigger.conditional:

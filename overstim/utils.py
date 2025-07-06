@@ -33,6 +33,7 @@ class Config(NamedTuple):
     gpu_id: int = 0
     monitor_id: int = 0
     max_refresh_rate: int = 30
+    low_priority_refresh_rate: int = 3
     preview_window: bool = False
 
 

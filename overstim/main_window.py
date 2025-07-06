@@ -688,9 +688,16 @@ class ConfigDialog(QDialog):
         self.max_refresh_rate = QSpinBox()
         self.max_refresh_rate.setRange(1, 160)
         self.max_refresh_rate.setToolTip(
-            "How many times per second OverStim should check the screen. Higher values require a larger "
-            "BEAM_DISCONNECT_BUFFER, to prevent minor issues with Mercy's beam detection.")
+            "How many times per second OverStim should check the screen.")
         form_layout.addRow(QLabel("Max Refresh Rate:"), self.max_refresh_rate)
+
+        # Low priority refresh rate
+        self.low_priority_refresh_rate = QSpinBox()
+        self.low_priority_refresh_rate.setRange(1, 160)
+        self.low_priority_refresh_rate.setToolTip(
+            "How many times per second OverStim should check the screen for some low priority triggers, like Kill Cam"
+            " or Overtime.")
+        form_layout.addRow(QLabel("Low Priority Refresh Rate:"), self.low_priority_refresh_rate)
 
         # Preview window
         self.preview_window = QCheckBox()
@@ -733,6 +740,7 @@ class ConfigDialog(QDialog):
             gpu_id=self.gpu_id.value(),
             monitor_id=self.monitor_id.value(),
             max_refresh_rate=self.max_refresh_rate.value(),
+            low_priority_refresh_rate=self.low_priority_refresh_rate.value(),
             preview_window=self.preview_window.isChecked())
 
     def set_config(self, config: Config) -> None:
@@ -746,6 +754,7 @@ class ConfigDialog(QDialog):
         self.gpu_id.setValue(config.gpu_id)
         self.monitor_id.setValue(config.monitor_id)
         self.max_refresh_rate.setValue(config.max_refresh_rate)
+        self.low_priority_refresh_rate.setValue(config.low_priority_refresh_rate)
         self.preview_window.setChecked(config.preview_window)
 
 
