@@ -42,6 +42,7 @@ class Template(NamedTuple):
     detect_multiple: bool = False
     threshold: float = 0.9
     color_check: float | None = None
+    depends_on_template: str | None = None
 
 
 # RESPONSE #############################################################################################################
@@ -183,6 +184,5 @@ class Trigger(NamedTuple):
     setting: str
     hero: Hero | None
     template: str
-    automatic: bool
     conditional: bool
     default_response: Response

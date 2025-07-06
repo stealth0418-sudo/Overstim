@@ -26,6 +26,7 @@ import dxcam_cpp
 import numpy
 
 from .data import TEMPLATES_DICT
+from .model import Template
 from .utils import Config
 
 
@@ -75,7 +76,7 @@ class ComputerVision:
 
         # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
-        self.detections: dict[str, tuple[int, float]] = {}
+        self.detections: dict[str, tuple[int, float | None]] = {}
 
     def start_capturing(self, target_fps: int = 60) -> None:
         self.camera.start(target_fps=target_fps, video_mode=True)
@@ -116,13 +117,10 @@ class ComputerVision:
             cv2.imshow("OverStim Preview Processed", preview)
             cv2.waitKey(1)
 
-    def _detect(self, template_name: str) -> tuple[int, float]:
-        # Get detection coordinates
-        template = TEMPLATES_DICT[template_name]
-        # Check each offset
+    def _detect(self, template: Template) -> tuple[int, float]:
         count = 0
         score = 0.0
-        template_image = self.template_images[template_name]
+        template_image = self.template_images[template.name]
         height = template_image.shape[0] + template.add_size_px[1]
         width = template_image.shape[1] + template.add_size_px[0]
         for point in template.points_px:
@@ -142,7 +140,14 @@ class ComputerVision:
         # Done
         return count, score
 
-    def detect(self, template_name: str) -> tuple[int, float]:
+    def detect(self, template_name: str) -> tuple[int, float | None]:
+        # Get template object
+        template = TEMPLATES_DICT[template_name]
+        # Skip templates that depend on other
+        if template.depends_on_template is not None and self.detect(template.depends_on_template)[0] <= 0:
+                self.detections[template_name] = (0, None)
+        # Make detection if not in cache
         if template_name not in self.detections:
-            self.detections[template_name] = self._detect(template_name)
+            self.detections[template_name] = self._detect(template)
+        # Done
         return self.detections[template_name]

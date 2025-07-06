@@ -7,8 +7,8 @@
 ### Unreleased
 #### Added
 
-- New Mercy trigger: **Resurrect Cancelled**
-- New Kiriko triggers: **Suzu With Save**, **Swift Step** 
+- New Mercy trigger: **Resurrect Casting**
+- New Kiriko triggers: **Suzu with Save**, **Swift Step** 
 - New general triggers: **Overtime**, **Victory**, **Defeat**, **Killcam** (silence), **Spectating** (silence)
 - Added a **Reset** button for individual trigger options.
 
