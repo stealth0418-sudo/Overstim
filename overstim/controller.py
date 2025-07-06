@@ -28,7 +28,7 @@ from typing import NamedTuple
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
-from .model import Trigger, Response, Hero
+from .model import Trigger, Response, Hero, ResponseType
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
 
@@ -149,6 +149,10 @@ class Controller:
                     condition=condition,
                     intensities=self.vibe_manager.all_intensities[trigger.name])
 
+                # Skip further detections during Silence
+                if response.type == ResponseType.SILENCE and condition:
+                    break
+
             if self.hero_auto_detect and self.detected_hero is not self.hero:
                 logging.info(f"Hero switch detected: {self.detected_hero}")
                 self.vibe_manager.clear_vibes()
@@ -183,7 +187,10 @@ class Controller:
             responses: Mapping[Hero, Sequence[tuple[Trigger, Response]]],
     ) -> None:
         self.switch_hero(hero_auto_detect, hero)
-        self.responses = responses
+        # Sort responses to make sure Silence comes first
+        self.responses = {
+            hero_: sorted(trigger_response_list, key=lambda t_r: t_r[1].type is ResponseType.SILENCE, reverse=True)
+            for hero_, trigger_response_list in responses.items()}
 
     def switch_hero(self, hero_auto_detect: bool, hero: Hero) -> None:
         self.hero_auto_detect = hero_auto_detect
