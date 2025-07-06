@@ -625,13 +625,12 @@ class ConfigDialog(QDialog):
         self.max_vibe_intensity.setRange(0, 100)
         self.max_vibe_intensity.setSingleStep(5)
         self.max_vibe_intensity.setSuffix("%")
-        self.max_vibe_intensity.setValue(int(config.max_vibe_intensity * 100))
         self.max_vibe_intensity.setToolTip(
             "Allows you to limit the maximum vibration intensity. Cannot be less than 0 or greater than 1.")
         form_layout.addRow(QLabel("Max Vibe Intensity:"), self.max_vibe_intensity)
 
         # EMERGENCY_STOP_KEY_COMBO
-        self.emergency_stop_key_combo = QLineEdit(config.emergency_stop_key_combo)
+        self.emergency_stop_key_combo = QLineEdit()
         self.emergency_stop_key_combo.setToolTip(
             'Defines the key combination to trigger an emergency stop for the vibration and the application. Empty the '
             'field to restore the default of "<ctrl>+<shift>+<cmd>". Key combination strings are sequences of key '
@@ -643,7 +642,6 @@ class ConfigDialog(QDialog):
 
         # SCALE_ALL_INTENSITIES_BY_MAX_INTENSITY
         self.scale_all_intensities = QCheckBox()
-        self.scale_all_intensities.setChecked(config.scale_all_intensities_by_max_intensity)
         self.scale_all_intensities.setToolTip(
             "Multiplies all intensities by MAX_VIBE_INTENSITY e.g. if MAX_VIBE_INTENSITY is 0.5 then all vibration "
             "triggers will be half as intense. Recommended True. When false, intensity is capped by MAX_INTENSITY but "
@@ -653,45 +651,40 @@ class ConfigDialog(QDialog):
 
         # CONTINUOUS_SCANNING
         self.continuous_scanning = QCheckBox()
-        self.continuous_scanning.setChecked(config.continuous_scanning)
         self.continuous_scanning.setToolTip("Keep scanning for new devices until program closes.")
         form_layout.addRow(QLabel("Continuous Scanning:"), self.continuous_scanning)
 
         # EXCLUDED_DEVICE_NAMES
-        self.excluded_device_names = QLineEdit("; ".join(config.excluded_device_names))
+        self.excluded_device_names = QLineEdit()
         self.excluded_device_names.setToolTip(
             "Exclude devices from having their vibration controlled. Separate entries with a semicolon (;).")
         form_layout.addRow(QLabel("Excluded Device Names:"), self.excluded_device_names)
 
         # USING_INTIFACE
         self.using_intiface = QCheckBox()
-        self.using_intiface.setChecked(config.using_intiface)
         self.using_intiface.setToolTip("Disable if you want to test without Intiface.")
         form_layout.addRow(QLabel("Using Intiface:"), self.using_intiface)
 
         # WEBSOCKET_ADDRESS
-        self.websocket_address = QLineEdit(config.websocket_address)
+        self.websocket_address = QLineEdit()
         self.websocket_address.setToolTip("Must match whatever is set in Intiface.")
         form_layout.addRow(QLabel("WebSocket Address:"), self.websocket_address)
 
         # GPU_ID
         self.gpu_id = QSpinBox()
         self.gpu_id.setRange(0, 10)
-        self.gpu_id.setValue(config.gpu_id)
         self.gpu_id.setToolTip("Select the GPU that Overwatch is running on, starting count at 0.")
         form_layout.addRow(QLabel("GPU ID:"), self.gpu_id)
 
         # MONITOR_ID
         self.monitor_id = QSpinBox()
         self.monitor_id.setRange(0, 10)
-        self.monitor_id.setValue(config.monitor_id)
         self.monitor_id.setToolTip("Select the Monitor that Overwatch is running on, starting count at 0.")
         form_layout.addRow(QLabel("Monitor ID:"), self.monitor_id)
 
         # MAX_REFRESH_RATE
         self.max_refresh_rate = QSpinBox()
         self.max_refresh_rate.setRange(1, 160)
-        self.max_refresh_rate.setValue(config.max_refresh_rate)
         self.max_refresh_rate.setToolTip(
             "How many times per second OverStim should check the screen. Higher values require a larger "
             "BEAM_DISCONNECT_BUFFER, to prevent minor issues with Mercy's beam detection.")
@@ -699,16 +692,19 @@ class ConfigDialog(QDialog):
 
         # Preview window
         self.preview_window = QCheckBox()
-        self.preview_window.setChecked(config.preview_window)
         self.preview_window.setToolTip(
             "Show a preview window of the screen visible to OverStim at 1/4 of the size. This is only for testing "
             "purposes and might increase the CPU load a little.")
         form_layout.addRow(QLabel("Preview window:"), self.preview_window)
 
+        # Set current config
+        self.set_config(config)
+
         # Add OK and Cancel buttons
-        button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel | QDialogButtonBox.Reset)
         button_box.accepted.connect(self.accept)
         button_box.rejected.connect(self.reject)
+        button_box.button(QDialogButtonBox.Reset).clicked.connect(functools.partial(self.set_config, Config()))
 
         # Set the main layout
         layout = QVBoxLayout()
@@ -736,6 +732,19 @@ class ConfigDialog(QDialog):
             monitor_id=self.monitor_id.value(),
             max_refresh_rate=self.max_refresh_rate.value(),
             preview_window=self.preview_window.isChecked())
+
+    def set_config(self, config: Config) -> None:
+        self.max_vibe_intensity.setValue(int(config.max_vibe_intensity * 100))
+        self.emergency_stop_key_combo.setText(config.emergency_stop_key_combo)
+        self.scale_all_intensities.setChecked(config.scale_all_intensities_by_max_intensity)
+        self.continuous_scanning.setChecked(config.continuous_scanning)
+        self.excluded_device_names.setText("; ".join(config.excluded_device_names))
+        self.using_intiface.setChecked(config.using_intiface)
+        self.websocket_address.setText(config.websocket_address)
+        self.gpu_id.setValue(config.gpu_id)
+        self.monitor_id.setValue(config.monitor_id)
+        self.max_refresh_rate.setValue(config.max_refresh_rate)
+        self.preview_window.setChecked(config.preview_window)
 
 
 class AboutDialog(QDialog):
