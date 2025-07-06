@@ -764,13 +764,18 @@ class AboutDialog(QDialog):
         Controls sex toys based on the game Overwatch 2</p>
 
         <p>Copyright © 2023-2025 cryo-es<br>
-        Copyright © 2024-2025 Pharmercy69</p>
+        Copyright © 2024-2025 <a href="mailto:pharmercy69@protonmail.ch">Pharmercy69</a></p>
 
-        <p>To find usage instructions, contact info, and the source code, visit the homepage at
-        <a href="https://codeberg.org/pharmercy/OverStim">https://codeberg.org/pharmercy/OverStim</a>.</p>
+        <p>Read how to get started and download updates:<br>
+        <a href="https://overstim.pharmercy.de/">https://overstim.pharmercy.de/</a></p>
 
-        <p>For update announcements and technical support, join the Discord server at
-        <a href="https://discord.gg/J8eS2BtbDk">https://discord.gg/J8eS2BtbDk</a>.</p>
+        <p>Join the group chat to get help and update notifications:<br>
+        <a href="https://discord.gg/J8eS2BtbDk">Discord server</a>,
+        <a href="https://signal.group/#CjQKIIG38gu5f6hUx6D2q92USiCDy1DzovMCDdkpTYgeV8xWEhDX2NyUNC8Q8qVhEeYtJzLO">Signal group</a>,
+        <a href="xmpp:qorazu@conference.conversations.im?join">XMPP group chat</a></p>
+
+        <p>Get the source code and contribute changes:<br>
+        <a href="https://codeberg.org/pharmercy/OverStim">https://codeberg.org/pharmercy/OverStim</a></p>
 
         <p>Have fun &hearts;</p>
         """

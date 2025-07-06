@@ -20,8 +20,8 @@
   when switching between Mercy's beams, Lucio's songs, or Zenyatta's orbs.
 - The **detection score** from the computer vision routine is now displayed for each trigger. This is mostly useful for
   debugging purposes.
-- To improve performance, low priority triggers are detected in a reduced interval.
-- To improve performance, other triggers are skipped when a silence trigger is detected.
+- To improve performance, some low priority triggers (like Kill Cam or Hacked by Sombra) are detected at a reduced
+  interval. It can be configured with the setting **Low Priority Refresh Rate**.
 
 #### Removed
 
