@@ -9,7 +9,7 @@
 
 - New Mercy trigger: **Resurrect Casting**
 - New Kiriko triggers: **Suzu with Save**, **Swift Step** 
-- New general triggers: **Overtime**, **Victory**, **Defeat**, **Killcam** (silence), **Spectating** (silence)
+- New general triggers: **Overtime**, **Victory**, **Defeat**
 - Added **Reset** buttons to the settings dialog and to individual trigger options.
 
 #### Changed
@@ -27,6 +27,7 @@
 
 #### Fixed
 
+- Fixed the detection of **Kill Cam** and **Spectating** triggers to silence everything.
 - Fixed a bug that broke all detections on some monitor resolutions.
 
 ### 2.1.3 - 2025-06-18

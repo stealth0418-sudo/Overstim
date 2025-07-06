@@ -425,7 +425,9 @@ class MainWindow(QMainWindow):
                 if trigger_info.intensities:
                     child.setForeground(0, self.color_highlight)
                     child.setForeground(4, self.color_highlight)
-                    if len(trigger_info.intensities) == 1:
+                    if -1.0 in trigger_info.intensities:
+                        intensities_str = "Silence"
+                    elif len(trigger_info.intensities) == 1:
                         intensities_str = f"{sum(trigger_info.intensities) * 100:+.0f}%"
                     else:
                         intensities_str = (f"{sum(trigger_info.intensities) * 100:+.0f}% "
@@ -468,9 +470,9 @@ class MainWindow(QMainWindow):
         message_box = QMessageBox(self)
         message_box.setIcon(QMessageBox.Warning)
         message_box.setWindowTitle("Reset")
-        message_box.setText("Are you sure you want to reset the vibration customization for all triggers, "
-                            "as well as all settings, to the default values?\n"
-                            "If you press Yes, you have to restart OverStim.")
+        message_box.setText("Are you sure you want to reset everything?\n"
+                            "If you press Yes, you have to restart OverStim.\n\n"
+                            "Alternatively, you can reset the settings or specific triggers individually.")
         message_box.setStandardButtons(QMessageBox.Yes | QMessageBox.Cancel)
         message_box.setDefaultButton(QMessageBox.Cancel)
         result = message_box.exec()

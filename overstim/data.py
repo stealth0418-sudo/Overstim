@@ -26,13 +26,13 @@ TEMPLATES = [
         points_px=((833, 751), (833, 786), (833, 821)),
         add_size_px=(100, 0),
         detect_multiple=True,
-        threshold=0.8),
+        threshold=0.87),
     Template(
         name="assist",
         points_px=((833, 751), (833, 786), (833, 821)),
         add_size_px=(100, 0),
         detect_multiple=True,
-        threshold=0.8),
+        threshold=0.87),
     Template(
         name="save",
         points_px=((729, 751), (729, 786), (729, 821)),
@@ -65,10 +65,12 @@ TEMPLATES = [
         threshold=0.8),
     Template(
         name="killcam",
-        points_px=((41, 89),)),
+        points_px=((874, 983),),
+        threshold=0.8),
     Template(
         name="death_spec",
-        points_px=((1416, 66),)),
+        points_px=((1466, 63),),
+        threshold=0.8),
     Template(
         name="mercy_resurrect_cd",
         # With controller, Flash Heal, both
@@ -337,7 +339,8 @@ TRIGGERS = [
             type=ResponseType.SILENCE,
             pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.3, 0.5), Vibration(0.6, 0.5), Vibration(0.3, 0.25),
                              Vibration(1.0, 0.75), Vibration(0.0, 0.25), Vibration(1.0, 0.5), Vibration(0.0, 0.25),
-                             Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)]))),
+                             Vibration(0.6, 0.5), Vibration(0.3, 0.5), Vibration(1.0, 0.5)]),
+            disconnect_buffer_secs=0.5)),
     Trigger(
         name="Beamed by Mercy",
         setting="BEAMED_BY_MERCY",
@@ -386,7 +389,7 @@ TRIGGERS = [
             pattern=Pattern([Vibration(0.5, 0.5), Vibration(0.2, 0.5)]),
             pattern_loop=7)),
     Trigger(
-        name="Endorsement received",
+        name="Endorsement Received",
         setting="ENDORSEMENT_RECEIVED",
         hero=None,
         template="endorsement",
@@ -396,13 +399,14 @@ TRIGGERS = [
             pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
                              Vibration(1.0, 3.5)]))),
     Trigger(
-        name="Killcam",
+        name="Kill Cam",
         setting="KILLCAM",
         hero=None,
         template="killcam",
         conditional=True,
         default_response=Response(
-            type=ResponseType.SILENCE)),
+            type=ResponseType.SILENCE,
+            disconnect_buffer_secs=0.5)),
     Trigger(
         name="Spectating",
         setting="SPECTATING",
@@ -410,7 +414,8 @@ TRIGGERS = [
         template="death_spec",
         conditional=True,
         default_response=Response(
-            type=ResponseType.SILENCE)),
+            type=ResponseType.SILENCE,
+            disconnect_buffer_secs=0.5)),
 ]
 
 
