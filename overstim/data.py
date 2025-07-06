@@ -54,15 +54,17 @@ TEMPLATES = [
         points_px=((73, 936), (73, 890), (73, 641), (73, 595))),
     Template(
         name="overtime",
-        points_px=((911, 39),)),
+        points_px=((906, 39),),
+        add_size_px=(17, 0),
+        threshold=0.6),
     Template(
         name="victory",
         points_px=((1065, 458),),
-        threshold=0.8),
+        threshold=0.75),
     Template(
         name="defeat",
         points_px=((953, 459),),
-        threshold=0.8),
+        threshold=0.75),
     Template(
         name="killcam",
         points_px=((874, 983),),
@@ -388,7 +390,8 @@ TRIGGERS = [
         low_priority=True,
         default_response=Response(
             type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(0.4, 0.1), Vibration(0.2, 0.4)]))),
+            pattern=Pattern([Vibration(0.4, 0.1), Vibration(0.2, 0.4)]),
+            disconnect_buffer_secs=1.0)),
     Trigger(
         name="Victory",
         setting="VICTORY",
