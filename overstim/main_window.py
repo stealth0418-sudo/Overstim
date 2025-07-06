@@ -522,33 +522,28 @@ class ResponseDialog(QDialog):
         # Create widgets
         self.type_combo = QComboBox()
         self.type_combo.addItems([format_enum(response_type) for response_type in ResponseType])
-        self.type_combo.setCurrentIndex(response.type.value - 1)
         self.type_combo.currentIndexChanged.connect(self.hide_ui)
         self.intensity_spin = QSpinBox()
         self.intensity_spin.setRange(0, 100)
         self.intensity_spin.setSingleStep(5)
         self.intensity_spin.setSuffix("%")
-        self.intensity_spin.setValue(int(response.intensity * 100))
         self.duration_spin = QDoubleSpinBox()
         self.duration_spin.setRange(0.0, 60.0)
         self.duration_spin.setDecimals(1)
         self.duration_spin.setSingleStep(1.0)
         self.duration_spin.setSuffix("s")
-        self.duration_spin.setValue(response.duration)
-        self.pattern_edit = QLineEdit(str(response.pattern))
+        self.pattern_edit = QLineEdit()
         self.pattern_edit.setToolTip("List of intensity and duration pairs.\n"
                                      "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
                                      "Equivalent: 20 2.5, 65 1, 5 4")
         self.pattern_loop_spin = QSpinBox()
         self.pattern_loop_spin.setRange(1, 1000)
-        self.pattern_loop_spin.setValue(response.pattern_loop)
         self.pattern_loop_spin.setToolTip("How often the pattern is repeated.")
         self.disconnect_buffer_spin = QDoubleSpinBox()
         self.disconnect_buffer_spin.setRange(0.0, 5.0)
         self.disconnect_buffer_spin.setDecimals(2)
         self.disconnect_buffer_spin.setSingleStep(0.1)
         self.disconnect_buffer_spin.setSuffix("s")
-        self.disconnect_buffer_spin.setValue(response.disconnect_buffer_secs)
 
         # Form layout
         self.form_layout = QFormLayout()
@@ -559,10 +554,15 @@ class ResponseDialog(QDialog):
         self.form_layout.addRow(QLabel("Loop count:"), self.pattern_loop_spin)
         self.form_layout.addRow(QLabel("Disconnect buffer:"), self.disconnect_buffer_spin)
 
+        # Set current response
+        self.set_response(response)
+
         # Buttons
-        button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel | QDialogButtonBox.Reset)
         button_box.accepted.connect(self.accept)
         button_box.rejected.connect(self.reject)
+        button_box.button(QDialogButtonBox.Reset).clicked.connect(
+            functools.partial(self.set_response, trigger.default_response))
 
         # Set the main layout
         layout = QVBoxLayout()
@@ -602,6 +602,14 @@ class ResponseDialog(QDialog):
                             disconnect_buffer_secs=self.disconnect_buffer_spin.value())
         response.validate()
         return response
+
+    def set_response(self, response: Response) -> None:
+        self.type_combo.setCurrentIndex(response.type.value - 1)
+        self.intensity_spin.setValue(int(response.intensity * 100))
+        self.duration_spin.setValue(response.duration)
+        self.pattern_edit.setText(str(response.pattern))
+        self.pattern_loop_spin.setValue(response.pattern_loop)
+        self.disconnect_buffer_spin.setValue(response.disconnect_buffer_secs)
 
 
 class ConfigDialog(QDialog):
