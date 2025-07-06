@@ -93,9 +93,11 @@ class ComputerVision:
         self.detections.clear()
         # Workaround for DXCamera returning too large image for some resolutions
         # https://github.com/Fidelxyz/DXCam-CPP/issues/10
-        self.frame = self.frame[:self.camera.height, :self.camera.width]
-        assert self.frame.shape[0] == self.camera.height
+        if self.frame.shape[1] != self.base_resolution.width or self.frame.shape[0] != self.base_resolution.height:
+            self.frame = self.frame[:self.camera.height, :self.camera.width]
+        # Make sure the frame has the correct size
         assert self.frame.shape[1] == self.camera.width
+        assert self.frame.shape[0] == self.camera.height
 
     def capture_frame(self) -> None:
         # Show preview window with original

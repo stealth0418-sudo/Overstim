@@ -31,6 +31,7 @@
 
 - Fixed the detection of **Kill Cam** and **Spectating** triggers to silence everything.
 - Fixed a bug that broke all detections on some monitor resolutions.
+  ([DXCam-CPP #10](https://github.com/Fidelxyz/DXCam-CPP/issues/10))
 
 ### 2.1.3 - 2025-06-18
 #### Fixed
