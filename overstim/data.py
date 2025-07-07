@@ -17,143 +17,157 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
-from .model import Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
+from .model import Reference, Point, Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
 
 
 TEMPLATES = [
     Template(
         name="elimination",
-        points_px=((833, 751), (833, 786), (833, 821)),
+        points=(Point(833, 751, Reference.CENTER),
+                Point(833, 786, Reference.CENTER),
+                Point(833, 821, Reference.CENTER)),
         add_size_px=(100, 0),
         detect_multiple=True,
         threshold=0.87),
     Template(
         name="assist",
-        points_px=((833, 751), (833, 786), (833, 821)),
+        points=(Point(833, 751, Reference.CENTER),
+                Point(833, 786, Reference.CENTER),
+                Point(833, 821, Reference.CENTER)),
         add_size_px=(100, 0),
         detect_multiple=True,
         threshold=0.87),
     Template(
         name="save",
-        points_px=((729, 751), (729, 786), (729, 821)),
+        points=(Point(729, 751, Reference.CENTER),
+                Point(729, 786, Reference.CENTER),
+                Point(729, 821, Reference.CENTER)),
         add_size_px=(125, 0),
         detect_multiple=True,
         threshold=0.8),
     Template(
         name="hacked",
-        points_px=((172, 860),)),
+        points=(Point(172, 860, Reference.LEFT),)),
     Template(
         name="being_beamed",
-        points_px=((461, 763),)),
+        points=(Point(461, 763, Reference.LEFT),)),
     Template(
         name="being_orbed",
-        points_px=((465, 760),),
+        points=(Point(465, 760, Reference.LEFT),),
         add_size_px=(120, 0)),
     Template(
         name="endorsement",
-        points_px=((73, 936), (73, 890), (73, 641), (73, 595))),
+        points=(Point(73, 936, Reference.LEFT),
+                Point(73, 890, Reference.LEFT),
+                Point(73, 641, Reference.LEFT),
+                Point(73, 595, Reference.LEFT))),
     Template(
         name="overtime",
-        points_px=((906, 39),),
+        points=(Point(906, 39, Reference.CENTER),),
         add_size_px=(17, 0),
         threshold=0.6),
     Template(
         name="victory",
-        points_px=((1065, 458),),
+        points=(Point(1065, 458, Reference.CENTER),),
         threshold=0.75),
     Template(
         name="defeat",
-        points_px=((953, 459),),
+        points=(Point(953, 459, Reference.CENTER),),
         threshold=0.75),
     Template(
         name="killcam",
-        points_px=((874, 983),),
+        points=(Point(874, 983, Reference.CENTER),),
         threshold=0.8),
     Template(
         name="death_spec",
-        points_px=((1466, 63),),
+        points=(Point(1466, 63, Reference.RIGHT),),
         threshold=0.8),
     Template(
         name="mercy_resurrect_cd",
         # With controller, Flash Heal, both
-        points_px=((1581, 931), (1563, 930), (1503, 928), (1485, 927),),
+        points=(Point(1581, 931, Reference.RIGHT),
+                Point(1563, 930, Reference.RIGHT),
+                Point(1503, 928, Reference.RIGHT),
+                Point(1485, 927, Reference.RIGHT),),
         threshold=0.89,
         depends_on_template="save"),
     Template(
         name="mercy_resurrect_casting",
-        points_px=((1589, 935),),
+        points=(Point(1589, 935, Reference.RIGHT),),
         threshold=0.8),
     Template(
         name="mercy_flash_heal",
         # With controller
-        points_px=((1581, 934), (1563, 930),)),
+        points=(Point(1581, 934, Reference.RIGHT),
+                Point(1563, 930, Reference.RIGHT),)),
     Template(
         name="mercy_heal_beam",
-        points_px=((807, 672),),
+        points=(Point(807, 672, Reference.CENTER),),
         threshold=0.8),
     Template(
         name="mercy_damage_beam",
-        points_px=((1080, 673),),
+        points=(Point(1080, 673, Reference.CENTER),),
         threshold=0.7),
     Template(
         name="kiriko_suzu",
-        points_px=((1378, 926),),
+        points=(Point(1378, 926, Reference.RIGHT),),
         depends_on_template="save"),
     Template(
         name="kiriko_swift_step",
-        points_px=((1308, 922),)),
+        points=(Point(1308, 922, Reference.RIGHT),)),
     Template(
         name="juno_glide_boost",
-        points_px=((1425, 929),),
+        points=(Point(1425, 929, Reference.RIGHT),),
         threshold=0.85),
     Template(
         name="juno_pulsar_torpedoes",
-        points_px=((1581, 940),)),
+        points=(Point(1581, 940, Reference.RIGHT),)),
     Template(
         name="juno_pulsar_torpedoes_fire",
         # Left and right muzzle flash
-        points_px=((464, 346), (1456, 346)),
+        points=(Point(464, 346, Reference.LEFT),
+                Point(1456, 346, Reference.RIGHT)),
         threshold=0.98,
         color_check=1.0),
     Template(
         name="lucio_heal",
-        points_px=((796, 668),)),
+        points=(Point(796, 668, Reference.CENTER),)),
     Template(
         name="lucio_speed",
-        points_px=((1093, 668),)),
+        points=(Point(1093, 668, Reference.CENTER),)),
     Template(
         name="zenyatta_harmony",
-        points_px=((738, 954),)),
+        points=(Point(738, 954, Reference.CENTER),)),
     Template(
         name="zenyatta_discord",
-        points_px=((1157, 954),)),
+        points=(Point(1157, 954, Reference.CENTER),)),
     Template(
         name="mercy_staff",
-        points_px=((1768, 958),)),
+        points=(Point(1768, 958, Reference.RIGHT),)),
     Template(
         name="mercy_pistol",
-        points_px=((1669, 946),)),
+        points=(Point(1669, 946, Reference.RIGHT),)),
     Template(
         name="mercy_pistol_ult",
-        points_px=((1669, 945),)),
+        points=(Point(1669, 945, Reference.RIGHT),)),
     Template(
         name="juno_weapon",
-        points_px=((1679, 950),)),
+        points=(Point(1679, 950, Reference.RIGHT),)),
     Template(
         name="kiriko_weapon",
-        points_px=((1682, 964),)),
+        points=(Point(1682, 964, Reference.RIGHT),)),
     Template(
         name="lucio_weapon",
-        points_px=((1702, 958),)),
+        points=(Point(1702, 958, Reference.RIGHT),)),
     Template(
         name="zenyatta_weapon",
-        points_px=((1717, 966),)),
+        points=(Point(1717, 966, Reference.RIGHT),)),
     Template(
         name="brigitte_weapon",
-        points_px=((1697, 958),)),
+        points=(Point(1697, 958, Reference.RIGHT),)),
     Template(
         name="baptiste_weapon",
-        points_px=((1722, 963),)),
+        points=(Point(1722, 963, Reference.RIGHT),)),
 ]
 
 

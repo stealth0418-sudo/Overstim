@@ -19,49 +19,24 @@
 
 import logging
 import os
-from typing import NamedTuple
 
 import cv2
 import dxcam_cpp
 import numpy
 
 from .data import TEMPLATES_DICT
-from .model import Template
+from .model import Template, BASE_HEIGHT_PX
 from .utils import Config
-
-
-class Resolution(NamedTuple):
-    width: int
-    height: int
 
 
 class ComputerVision:
     def __init__(self, config: Config, template_path: str) -> None:
         self.config = config
 
-        # Define the base screen resolution used for all detections
-        self.base_resolution = Resolution(width=1920, height=1080)
-        self.base_aspect_ratio = self.base_resolution.width / self.base_resolution.height
-
         # Detect the user's screen resolution
         self.camera = dxcam_cpp.create(self.config.gpu_id, self.config.monitor_id, max_buffer_len=1)
-        self.user_resolution = Resolution(width=self.camera.width, height=self.camera.height)
-        self.user_aspect_ratio = self.user_resolution.width / self.user_resolution.height
-        logging.info(f"Detected monitor resolution {self.user_resolution} "
-                     f"and aspect ratio {self.user_aspect_ratio:.3f}:1")
-
-        # Enable frame cropping, if the users aspect ratio differs from the base aspect ratio
-        self.horizontal_padding: int | None = None
-        self.vertical_padding: int | None = None
-        if self.user_aspect_ratio != self.base_aspect_ratio:
-            logging.warning("Please ensure that your in-game aspect ratio is set to 16:9! "
-                            "If it already is, disregard this message.")
-            if self.user_aspect_ratio > self.base_aspect_ratio:
-                new_width = int(self.user_resolution.height * self.base_aspect_ratio)
-                self.horizontal_padding = (self.user_resolution.width - new_width) // 2
-            else:
-                new_height = int(self.user_resolution.width / self.base_aspect_ratio)
-                self.vertical_padding = (self.user_resolution.height - new_height) // 2
+        logging.info(f"Detected monitor resolution {self.camera.width}x{self.camera.height} "
+                     f"and aspect ratio {self.camera.width / self.camera.height:.3f}:1")
 
         # Prepare the template images
         self.template_images = {}
@@ -93,7 +68,7 @@ class ComputerVision:
         self.detections.clear()
         # Workaround for DXCamera returning too large image for some resolutions
         # https://github.com/Fidelxyz/DXCam-CPP/issues/10
-        if self.frame.shape[1] != self.base_resolution.width or self.frame.shape[0] != self.base_resolution.height:
+        if self.frame.shape[1] != self.camera.width or self.frame.shape[0] != self.camera.height:
             self.frame = self.frame[:self.camera.height, :self.camera.width]
         # Make sure the frame has the correct size
         assert self.frame.shape[1] == self.camera.width
@@ -105,13 +80,13 @@ class ComputerVision:
             preview = cv2.resize(self.frame, (self.frame.shape[1] // 4, self.frame.shape[0] // 4))
             preview = cv2.cvtColor(preview, cv2.COLOR_RGB2BGR)
             cv2.imshow("OverStim Preview Original", preview)
-        # Prepare the frame
-        if self.horizontal_padding is not None:
-            self.frame = self.frame[:, self.horizontal_padding:-self.horizontal_padding]
-        elif self.vertical_padding is not None:
-            self.frame = self.frame[self.vertical_padding:-self.vertical_padding, :]
-        if self.frame.shape[1] != self.base_resolution.width or self.frame.shape[0] != self.base_resolution.height:
-            self.frame = cv2.resize(self.frame, (self.base_resolution.width, self.base_resolution.height))
+        # Scale the frame to the target height
+        if self.frame.shape[0] != BASE_HEIGHT_PX:
+            scale_factor = BASE_HEIGHT_PX / self.frame.shape[0]
+            width_target = int(self.frame.shape[1] * scale_factor)
+            self.frame = cv2.resize(self.frame, (width_target, BASE_HEIGHT_PX))
+        assert self.frame.shape[0] == BASE_HEIGHT_PX
+        # Convert color to grayscale
         self.frame = cv2.cvtColor(self.frame, cv2.COLOR_BGR2GRAY)
         # Show preview window
         if self.config.preview_window:
@@ -123,16 +98,17 @@ class ComputerVision:
         count = 0
         score = 0.0
         template_image = self.template_images[template.name]
-        height = template_image.shape[0] + template.add_size_px[1]
-        width = template_image.shape[1] + template.add_size_px[0]
-        for point in template.points_px:
-            left, top = point
+        height_px = template_image.shape[0] + template.add_size_px[1]
+        width_px = template_image.shape[1] + template.add_size_px[0]
+        for point in template.points:
+            frame_y_px = point.base_y_px
+            frame_x_px = point.frame_x_px(self.frame.shape[1])
             if template.color_check is None:
-                cropped_frame = self.frame[top:top + height, left:left + width]
+                cropped_frame = self.frame[frame_y_px:frame_y_px + height_px, frame_x_px:frame_x_px + width_px]
                 result = cv2.matchTemplate(cropped_frame, template_image, cv2.TM_CCOEFF_NORMED)
                 score_ = float(numpy.nanmax(result))
             else:
-                color = self.frame[top, left] / 255.0
+                color = self.frame[frame_y_px, frame_x_px] / 255.0
                 score_ = 1.0 - abs(color - template.color_check)
             score = max(score_, score)
             if score_ > template.threshold:

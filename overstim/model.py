@@ -26,18 +26,40 @@ from .utils import format_enum, format_float
 
 # TEMPLATE #############################################################################################################
 
-class Corner(enum.Enum):
-    TOP_LEFT = 1
-    TOP_RIGHT = 2
-    BOTTOM_LEFT = 3
-    BOTTOM_RIGHT = 4
-    CENTER = 5
+BASE_WIDTH_PX = 1920
+BASE_HEIGHT_PX = 1080
+
+
+class Reference(enum.Enum):
+    LEFT = 1
+    CENTER = 2
+    RIGHT = 3
+
+
+class Point(NamedTuple):
+    base_x_px: int
+    base_y_px: int
+    reference: Reference
+
+    def frame_x_px(self, frame_width_px: int) -> int:
+        if self.reference is Reference.LEFT:
+            reference_base_px = 0
+            reference_frame_px = 0
+        elif self.reference is Reference.CENTER:
+            reference_base_px = BASE_WIDTH_PX // 2
+            reference_frame_px = frame_width_px // 2
+        elif self.reference is Reference.RIGHT:
+            reference_base_px = BASE_WIDTH_PX
+            reference_frame_px = frame_width_px
+        else:
+            raise RuntimeError(f"Invalid reference: {self.reference}")
+        offset_px = self.base_x_px - reference_base_px
+        return reference_frame_px + offset_px
 
 
 class Template(NamedTuple):
     name: str
-    corner: Corner = Corner.TOP_LEFT
-    points_px: tuple[tuple[int, int], ...] = ()
+    points: tuple[Point, ...] = ()
     add_size_px: tuple[int, int] = (0, 0)
     detect_multiple: bool = False
     threshold: float = 0.9
