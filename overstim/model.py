@@ -28,6 +28,7 @@ from .utils import format_enum, format_float
 
 BASE_WIDTH_PX = 1920
 BASE_HEIGHT_PX = 1080
+CONTROLLER_OFFSET = (-18, -1)
 
 
 class Reference(enum.Enum):
@@ -60,6 +61,7 @@ class Point(NamedTuple):
 class Template(NamedTuple):
     name: str
     points: tuple[Point, ...] = ()
+    controller_offset: bool = False
     add_size_px: tuple[int, int] = (0, 0)
     detect_multiple: bool = False
     threshold: float = 0.9

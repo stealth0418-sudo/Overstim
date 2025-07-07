@@ -316,6 +316,7 @@ class MainWindow(QMainWindow):
             self.slot_crash_dialog("Failed to start the controller thread.", e)
             return
         self.action_start.setEnabled(False)
+        self.action_config.setEnabled(False)
         self.action_stop.setEnabled(True)
         self.controller_thread.signal_crash.connect(self.slot_crash_dialog)
         self.controller_thread.signal_update_info.connect(self.update_controller_info)
@@ -328,6 +329,7 @@ class MainWindow(QMainWindow):
         if self.controller_thread is None:
             return
         self.action_start.setEnabled(True)
+        self.action_config.setEnabled(True)
         self.action_stop.setEnabled(False)
         self.controller_thread.quit()
         self.controller_thread.wait()
@@ -700,11 +702,18 @@ class ConfigDialog(QDialog):
         form_layout.addRow(QLabel("Low Priority Refresh Rate:"), self.low_priority_refresh_rate)
 
         # Preview window
+        self.using_controller = QCheckBox()
+        self.using_controller.setToolTip(
+            "Enable this if you're using a controller instead of mouse and keyboard. This makes sure the ability "
+            "buttons in the bottom right corner of the interface get detected correctly.")
+        form_layout.addRow(QLabel("Using Controller:"), self.using_controller)
+
+        # Preview window
         self.preview_window = QCheckBox()
         self.preview_window.setToolTip(
             "Show a preview window of the screen visible to OverStim at 1/4 of the size. This is only for testing "
             "purposes and might increase the CPU load a little.")
-        form_layout.addRow(QLabel("Preview window:"), self.preview_window)
+        form_layout.addRow(QLabel("Preview Window:"), self.preview_window)
 
         # Set current config
         self.set_config(config)
@@ -741,6 +750,7 @@ class ConfigDialog(QDialog):
             monitor_id=self.monitor_id.value(),
             max_refresh_rate=self.max_refresh_rate.value(),
             low_priority_refresh_rate=self.low_priority_refresh_rate.value(),
+            using_controller=self.using_controller.isChecked(),
             preview_window=self.preview_window.isChecked())
 
     def set_config(self, config: Config) -> None:
@@ -755,6 +765,7 @@ class ConfigDialog(QDialog):
         self.monitor_id.setValue(config.monitor_id)
         self.max_refresh_rate.setValue(config.max_refresh_rate)
         self.low_priority_refresh_rate.setValue(config.low_priority_refresh_rate)
+        self.using_controller.setChecked(config.using_controller)
         self.preview_window.setChecked(config.preview_window)
 
 

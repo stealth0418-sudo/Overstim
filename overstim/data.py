@@ -84,22 +84,21 @@ TEMPLATES = [
         threshold=0.8),
     Template(
         name="mercy_resurrect_cd",
-        # With controller, Flash Heal, both
         points=(Point(1581, 931, Reference.RIGHT),
-                Point(1563, 930, Reference.RIGHT),
-                Point(1503, 928, Reference.RIGHT),
-                Point(1485, 927, Reference.RIGHT),),
+                Point(1503, 928, Reference.RIGHT),),  # Moved by Flash Heal
+        controller_offset=True,
         threshold=0.89,
         depends_on_template="save"),
     Template(
         name="mercy_resurrect_casting",
-        points=(Point(1589, 935, Reference.RIGHT),),
-        threshold=0.8),
+        points=(Point(1589, 935, Reference.RIGHT),
+                Point(1511, 932, Reference.RIGHT)),  # Moved by Flash Heal
+        controller_offset=True,
+        threshold=0.75),
     Template(
         name="mercy_flash_heal",
-        # With controller
-        points=(Point(1581, 934, Reference.RIGHT),
-                Point(1563, 930, Reference.RIGHT),)),
+        points=(Point(1581, 934, Reference.RIGHT),),
+        controller_offset=True),
     Template(
         name="mercy_heal_beam",
         points=(Point(807, 672, Reference.CENTER),),
@@ -124,9 +123,8 @@ TEMPLATES = [
         points=(Point(1581, 940, Reference.RIGHT),)),
     Template(
         name="juno_pulsar_torpedoes_fire",
-        # Left and right muzzle flash
-        points=(Point(464, 346, Reference.LEFT),
-                Point(1456, 346, Reference.RIGHT)),
+        points=(Point(464, 346, Reference.LEFT),  # Left muzzle flash
+                Point(1456, 346, Reference.RIGHT)),  # Right muzzle flash
         threshold=0.98,
         color_check=1.0),
     Template(

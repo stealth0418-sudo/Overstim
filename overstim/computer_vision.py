@@ -25,7 +25,7 @@ import dxcam_cpp
 import numpy
 
 from .data import TEMPLATES_DICT
-from .model import Template, BASE_HEIGHT_PX
+from .model import Template, BASE_HEIGHT_PX, CONTROLLER_OFFSET
 from .utils import Config
 
 
@@ -101,8 +101,11 @@ class ComputerVision:
         height_px = template_image.shape[0] + template.add_size_px[1]
         width_px = template_image.shape[1] + template.add_size_px[0]
         for point in template.points:
-            frame_y_px = point.base_y_px
             frame_x_px = point.frame_x_px(self.frame.shape[1])
+            frame_y_px = point.base_y_px
+            if self.config.using_controller and template.controller_offset:
+                frame_x_px += CONTROLLER_OFFSET[0]
+                frame_y_px += CONTROLLER_OFFSET[1]
             if template.color_check is None:
                 cropped_frame = self.frame[frame_y_px:frame_y_px + height_px, frame_x_px:frame_x_px + width_px]
                 result = cv2.matchTemplate(cropped_frame, template_image, cv2.TM_CCOEFF_NORMED)
