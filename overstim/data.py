@@ -68,11 +68,11 @@ TEMPLATES = [
         threshold=0.6),
     Template(
         name="victory",
-        points=(Point(1065, 458, Reference.CENTER),),
+        points=(Point(1059, 463, Reference.CENTER),),
         threshold=0.75),
     Template(
         name="defeat",
-        points=(Point(953, 459, Reference.CENTER),),
+        points=(Point(951, 464, Reference.CENTER),),
         threshold=0.75),
     Template(
         name="killcam",
