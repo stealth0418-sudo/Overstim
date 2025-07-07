@@ -192,8 +192,8 @@ class Response(NamedTuple):
 
 class Hero(enum.Enum):
     MERCY = 1
-    JUNO = 2
-    KIRIKO = 3
+    KIRIKO = 2
+    JUNO = 3
     LUCIO = 4
     ZENYATTA = 5
     BRIGITTE = 6

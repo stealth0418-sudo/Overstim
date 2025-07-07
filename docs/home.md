@@ -5,7 +5,7 @@ screen recording and computer vision. It interfaces with the hardware through
 [Intiface® Central](https://intiface.com/central/) from the [Buttplug](https://buttplug.io/) project and the
 [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) library.
 
-This is a hobby project that is released completely free of charge under the copyleft
+This is a hobby project that is released completely free of charge under the open source and copyleft
 [AGPL](https://www.gnu.org/licenses/licenses.html) license. It was originally created and maintained by
 [cryo-es](https://github.com/cryo-es/OverStim). As of May 2025, the development and maintenance have been taken over by
 me, Pharmercy69.
@@ -23,11 +23,14 @@ available to specific heroes while the generic triggers work with all heroes.
 
 | Hero     | Trigger               | Vibe    | Duration |
 |----------|-----------------------|---------|----------|
-| Mercy    | Heal Beam             | 10%     |          |
-| Mercy    | Damage Beam           | 30%     |          |
-| Mercy    | Resurrect             | 100%    | 4 secs   |
+| Mercy    | Resurrect Casting     | 67%     |          |
+| Mercy    | Resurrect             | 100%    | 8 secs   |
 | Mercy    | Flash Heal            | 100%    | 0.5 secs |
-| Juno     | Glide Boost           | Pattern | 1 loops  |
+| Mercy    | Heal Beam             | 15%     |          |
+| Mercy    | Damage Beam           | 20%     |          |
+| Kiriko   | Suzu with Save        | 100%    | 8 secs   |
+| Kiriko   | Swift Step            | 100%    | 0.5 secs |
+| Juno     | Glide Boost           | Pattern |          |
 | Juno     | Pulsar Torpedoes Lock | Pattern |          |
 | Juno     | Pulsar Torpedoes Fire | 100%    | 1.3 secs |
 | Lucio    | Healing Song          | 15%     |          |
@@ -35,9 +38,14 @@ available to specific heroes while the generic triggers work with all heroes.
 | Zenyatta | Harmony Orb           | 15%     |          |
 | Zenyatta | Discord Orb           | 20%     |          |
 | All      | Elimination           | 30%     | 6 secs   |
-| All      | Assist                | 15%     | 3 secs   |
+| All      | Assist                | 20%     | 3 secs   |
 | All      | Save                  | 50%     | 4 secs   |
-| All      | Hacked By Sombra      | Silence |          |
-| All      | Beamed By Mercy       | 30%     |          |
-| All      | Orbed By Zenyatta     | 30%     |          |
-| All      | Endorsement Received  | Pattern |          |
+| All      | Hacked by Sombra      | Silence |          |
+| All      | Beamed by Mercy       | 30%     |          |
+| All      | Orbed by Zenyatta     | 30%     |          |
+| All      | Overtime              | Pattern |          |
+| All      | Victory               | Pattern | 7 loops  |
+| All      | Defeat                | Pattern | 7 loops  |
+| All      | Endorsement Received  | Pattern | 1 loops  |
+| All      | Kill Cam              | Silence |          |
+| All      | Spectating            | Silence |          |
