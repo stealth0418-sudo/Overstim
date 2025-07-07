@@ -28,15 +28,15 @@ available to specific heroes while the generic triggers work with all heroes.
 | Mercy    | Flash Heal            | 100%    | 0.5 secs |
 | Mercy    | Heal Beam             | 15%     |          |
 | Mercy    | Damage Beam           | 20%     |          |
-| Kiriko   | Suzu with Save        | 100%    | 8 secs   |
+| Kiriko   | Protection Suzu       | 70%     | 4 secs   |
 | Kiriko   | Swift Step            | 100%    | 0.5 secs |
 | Juno     | Glide Boost           | Pattern |          |
 | Juno     | Pulsar Torpedoes Lock | Pattern |          |
 | Juno     | Pulsar Torpedoes Fire | 100%    | 1.3 secs |
-| Lucio    | Healing Song          | 15%     |          |
-| Lucio    | Speed Song            | 30%     |          |
-| Zenyatta | Harmony Orb           | 15%     |          |
-| Zenyatta | Discord Orb           | 20%     |          |
+| Lucio    | Healing Boost         | 15%     |          |
+| Lucio    | Speed Boost           | 30%     |          |
+| Zenyatta | Orb of Harmony        | 15%     |          |
+| Zenyatta | Orb of Discord        | 20%     |          |
 | All      | Elimination           | 30%     | 6 secs   |
 | All      | Assist                | 20%     | 3 secs   |
 | All      | Save                  | 50%     | 4 secs   |
@@ -44,8 +44,8 @@ available to specific heroes while the generic triggers work with all heroes.
 | All      | Beamed by Mercy       | 30%     |          |
 | All      | Orbed by Zenyatta     | 30%     |          |
 | All      | Overtime              | Pattern |          |
-| All      | Victory               | Pattern | 7 loops  |
-| All      | Defeat                | Pattern | 7 loops  |
+| All      | Victory               | Pattern | 8 loops  |
+| All      | Defeat                | Pattern | 6 loops  |
 | All      | Endorsement Received  | Pattern | 1 loops  |
 | All      | Kill Cam              | Silence |          |
 | All      | Spectating            | Silence |          |

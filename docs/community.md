@@ -10,13 +10,12 @@ If you want to chat, need help, or have a suggestion, you can find the official 
 ## How to report a problem
 
 Check if you find a solution in the [known issues](getting_started.md#known-issues) list. If you still experience
-a problem, feel free to get in contact via the community links above or by creating an
-[issue on Codeberg](https://codeberg.org/pharmercy/OverStim/issues).
+a problem, feel free to get in contact via the community links above.
 
-In any case, make sure to include the following information:
+Make sure to include the following information:
 
 - Screenshot of Overwatch video settings
-- Screenshot of Overwatch in-game where you experience the problem
+- Screenshot of Overwatch in-game where you experience the problem (the whole screen, not cropped)
 - OverStim log files (click the "Log" button to see them)  
   The log files will contain your Windows account username. You can redact it with the Replace function of your text
   editor before sending them.

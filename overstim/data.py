@@ -110,10 +110,11 @@ TEMPLATES = [
     Template(
         name="kiriko_suzu",
         points=(Point(1378, 926, Reference.RIGHT),),
-        depends_on_template="save"),
+        threshold=0.8),
     Template(
         name="kiriko_swift_step",
-        points=(Point(1308, 922, Reference.RIGHT),)),
+        points=(Point(1308, 922, Reference.RIGHT),),
+        threshold=0.8),
     Template(
         name="juno_glide_boost",
         points=(Point(1425, 929, Reference.RIGHT),),
@@ -135,10 +136,12 @@ TEMPLATES = [
         points=(Point(1093, 668, Reference.CENTER),)),
     Template(
         name="zenyatta_harmony",
-        points=(Point(738, 954, Reference.CENTER),)),
+        points=(Point(738, 954, Reference.CENTER),),
+        threshold=0.8),
     Template(
         name="zenyatta_discord",
-        points=(Point(1157, 954, Reference.CENTER),)),
+        points=(Point(1157, 954, Reference.CENTER),),
+        threshold=0.8),
     Template(
         name="mercy_staff",
         points=(Point(1768, 958, Reference.RIGHT),)),
@@ -226,16 +229,16 @@ TRIGGERS = [
             intensity=0.2,
             disconnect_buffer_secs=0.3)),
     Trigger(
-        name="Suzu with Save",
-        setting="SUZU_WITH_SAVE",
+        name="Protection Suzu",
+        setting="PROTECTION_SUZU",
         hero=Hero.KIRIKO,
         template="kiriko_suzu",
         conditional=False,
         low_priority=False,
         default_response=Response(
             type=ResponseType.CONSTANT,
-            intensity=1.0,
-            duration=8.0)),
+            intensity=0.7,
+            duration=4.0)),
     Trigger(
         name="Swift Step",
         setting="SWIFT_STEP",
@@ -284,7 +287,7 @@ TRIGGERS = [
             intensity=1.0,
             duration=1.3)),
     Trigger(
-        name="Healing Song",
+        name="Healing Boost",
         setting="HEALING_SONG",
         hero=Hero.LUCIO,
         template="lucio_heal",
@@ -295,7 +298,7 @@ TRIGGERS = [
             intensity=0.15,
             disconnect_buffer_secs=0.2)),
     Trigger(
-        name="Speed Song",
+        name="Speed Boost",
         setting="SPEED_SONG",
         hero=Hero.LUCIO,
         template="lucio_speed",
@@ -306,7 +309,7 @@ TRIGGERS = [
             intensity=0.3,
             disconnect_buffer_secs=0.2)),
     Trigger(
-        name="Harmony Orb",
+        name="Orb of Harmony",
         setting="HARMONY_ORB",
         hero=Hero.ZENYATTA,
         template="zenyatta_harmony",
@@ -317,7 +320,7 @@ TRIGGERS = [
             intensity=0.15,
             disconnect_buffer_secs=0.9)),
     Trigger(
-        name="Discord Orb",
+        name="Orb of Discord",
         setting="DISCORD_ORB",
         hero=Hero.ZENYATTA,
         template="zenyatta_discord",
@@ -358,8 +361,8 @@ TRIGGERS = [
         low_priority=False,
         default_response=Response(
             type=ResponseType.CONSTANT,
-            intensity=0.5,
-            duration=4.0)),
+            intensity=0.8,
+            duration=6.0)),
     Trigger(
         name="Hacked by Sombra",
         setting="HACKED_BY_SOMBRA",
@@ -414,7 +417,7 @@ TRIGGERS = [
         default_response=Response(
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.5, 0.5)]),
-            pattern_loop=7)),
+            pattern_loop=8)),
     Trigger(
         name="Defeat",
         setting="DEFEAT",
@@ -425,7 +428,7 @@ TRIGGERS = [
         default_response=Response(
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(0.5, 0.5), Vibration(0.2, 0.5)]),
-            pattern_loop=7)),
+            pattern_loop=6)),
     Trigger(
         name="Endorsement Received",
         setting="ENDORSEMENT_RECEIVED",

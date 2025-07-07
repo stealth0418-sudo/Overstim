@@ -8,7 +8,7 @@
 #### Added
 
 - New Mercy trigger: **Resurrect Casting**
-- New Kiriko triggers: **Suzu with Save**, **Swift Step** 
+- New Kiriko triggers: **Protection Suzu**, **Swift Step** 
 - New general triggers: **Overtime**, **Victory**, **Defeat**
 - Added **Reset** buttons to the settings dialog and to individual trigger options.
 

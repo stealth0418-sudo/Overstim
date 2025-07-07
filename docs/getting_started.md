@@ -14,14 +14,14 @@
 Check these known issues, to be sure you are aware of them before using the program:
 
 - Only Windows is officially supported.
-- The text language in the game settings of Overwatch in the Battle.net launcher must be set to English.
-- The aspect ratio in the Overwatch video settings must be set to 16:9, even when your monitor has a different aspect
-  ratio.
+- For some triggers, the text language in the game settings of Overwatch in the Battle.net launcher must be set to
+  English.
 - The display mode in the Overwatch video settings must be set to fullscreen or borderless windowed.
+- There must not be any black bars on your screen; so the aspect ratio in the Overwatch video settings must be set to
+  the monitor's native value.
+- The Spectating trigger will not work when using a controller.
 - Triggers will not work while the scoreboard or menu is open.
 - If some abilities are still not detected, please [report the problem](community.md).
-- High latency to the game server causes Mercy's beam to reconnect to people slower when switching beam types. This can
-  cause temporary gaps in vibration.
 
 ## Intiface central
 
