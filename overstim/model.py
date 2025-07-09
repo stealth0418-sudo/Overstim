@@ -209,5 +209,6 @@ class Trigger(NamedTuple):
     hero: Hero | None
     template: str
     conditional: bool
+    block_out_secs: float
     low_priority: bool
     default_response: Response
