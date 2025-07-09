@@ -87,7 +87,7 @@ TEMPLATES = [
         points=(Point(1581, 931, Reference.RIGHT),
                 Point(1503, 928, Reference.RIGHT),),  # Moved by Flash Heal
         controller_offset=True,
-        threshold=0.89,
+        threshold=0.79,
         depends_on_template="save"),
     Template(
         name="mercy_resurrect_casting",

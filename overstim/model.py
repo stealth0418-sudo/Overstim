@@ -200,7 +200,7 @@ class Hero(enum.Enum):
     ZENYATTA = 5
     BRIGITTE = 6
     BAPTISTE = 7
-    OTHER = 5
+    OTHER = 8
 
 
 class Trigger(NamedTuple):
