@@ -11,7 +11,7 @@
 - New Kiriko triggers: **Protection Suzu**, **Swift Step** 
 - New general triggers: **Overtime**, **Victory**, **Defeat**
 - Added **Reset** buttons to the settings dialog and to individual trigger options.
-- Added a new setting **Show detection score** to display debug information from the computer vision routine.
+- Added a new setting **Show Debug Information** to display the status of the computer vision routine.
 
 #### Changed
 
