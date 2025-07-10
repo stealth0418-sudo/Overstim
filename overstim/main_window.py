@@ -792,15 +792,10 @@ class AboutDialog(QDialog):
         <p>Copyright © 2023-2025 cryo-es<br>
         Copyright © 2024-2025 <a href="mailto:pharmercy69@protonmail.ch">Pharmercy69</a></p>
 
-        <p>Read how to get started and download updates:<br>
+        <p>Homepage:<br>
         <a href="https://overstim.pharmercy.de/">https://overstim.pharmercy.de/</a></p>
 
-        <p>Join the group chat to get help and update notifications:<br>
-        <a href="https://discord.gg/J8eS2BtbDk">Discord server</a>,
-        <a href="https://signal.group/#CjQKIIG38gu5f6hUx6D2q92USiCDy1DzovMCDdkpTYgeV8xWEhDX2NyUNC8Q8qVhEeYtJzLO">Signal group</a>,
-        <a href="xmpp:qorazu@conference.conversations.im?join">XMPP group chat</a></p>
-
-        <p>Get the source code and contribute changes:<br>
+        <p>Repository:<br>
         <a href="https://codeberg.org/pharmercy/OverStim">https://codeberg.org/pharmercy/OverStim</a></p>
 
         <p>Have fun &hearts;</p>
