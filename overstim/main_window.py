@@ -420,7 +420,7 @@ class MainWindow(QMainWindow):
                         trigger_str = trigger.name
                     child.setText(0, trigger_str)
                 # Detections
-                if trigger_info.condition:
+                if trigger_info.triggers > 0:
                     child.setForeground(0, self.color_highlight)
                 else:
                     child.setForeground(0, self.color_default)
