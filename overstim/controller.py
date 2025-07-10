@@ -104,7 +104,7 @@ class Controller:
                 logging.info("Disconnected.")
 
     async def loop(self) -> None:
-        self.computer_vision.start_capturing(self.config.max_refresh_rate)
+        self.computer_vision.start_capturing()
 
         # Initialize variables
         counter = 0
@@ -123,7 +123,7 @@ class Controller:
             current_time = time.time()
             await self.vibe_manager.update(devices, current_time)
 
-            self.computer_vision.wait_for_frame()
+            self.computer_vision.wait_for_frame(current_time)
             processing_time_start = time.time()
             self.computer_vision.capture_frame()
 

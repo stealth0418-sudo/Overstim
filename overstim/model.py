@@ -67,6 +67,7 @@ class Template(NamedTuple):
     threshold: float = 0.9
     color_check: float | None = None
     depends_on_template: str | None = None
+    low_priority: bool = False
 
 
 # RESPONSE #############################################################################################################
@@ -210,5 +211,4 @@ class Trigger(NamedTuple):
     template: str
     conditional: bool
     expiry_secs: float
-    low_priority: bool
     default_response: Response

@@ -24,7 +24,7 @@ import cv2
 import dxcam_cpp
 import numpy
 
-from .data import TEMPLATES_DICT
+from .data import TEMPLATES_DICT, TEMPLATES
 from .model import Template, BASE_HEIGHT_PX, CONTROLLER_OFFSET
 from .utils import Config
 
@@ -40,21 +40,22 @@ class ComputerVision:
 
         # Prepare the template images
         self.template_images = {}
-        for key, template in TEMPLATES_DICT.items():
+        for template in TEMPLATES:
             if template.color_check is None:
-                filename = os.path.join(template_path, f"t_{key}.png")
+                filename = os.path.join(template_path, f"t_{template.name}.png")
                 template_image = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
                 assert template_image is not None, f"Failed to read template {filename}"
             else:
                 template_image = numpy.empty((0, 0), dtype=numpy.uint8)
-            self.template_images[key] = template_image
+            self.template_images[template.name] = template_image
 
         # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
         self.detections: dict[str, tuple[int, float | None]] = {}
+        self.low_priority_timer: float = 0.0
 
-    def start_capturing(self, target_fps: int = 60) -> None:
-        self.camera.start(target_fps=target_fps, video_mode=True)
+    def start_capturing(self) -> None:
+        self.camera.start(target_fps=self.config.max_refresh_rate, video_mode=True)
 
     def stop_capturing(self) -> None:
         self.camera.stop()
@@ -63,9 +64,8 @@ class ComputerVision:
         if self.config.preview_window:
             cv2.destroyAllWindows()
 
-    def wait_for_frame(self) -> None:
+    def wait_for_frame(self, current_time: float) -> None:
         self.frame = self.camera.get_latest_frame()
-        self.detections.clear()
         # Workaround for DXCamera returning too large image for some resolutions
         # https://github.com/Fidelxyz/DXCam-CPP/issues/10
         if self.frame.shape[1] != self.camera.width or self.frame.shape[0] != self.camera.height:
@@ -73,6 +73,16 @@ class ComputerVision:
         # Make sure the frame has the correct size
         assert self.frame.shape[1] == self.camera.width
         assert self.frame.shape[0] == self.camera.height
+        # Drop old detection results
+        if drop_low_priority_detections := (current_time - self.low_priority_timer >
+                                            1.0 / self.config.low_priority_refresh_rate):
+            self.low_priority_timer = current_time
+        if drop_low_priority_detections:
+            self.detections.clear()
+        else:
+            for template in TEMPLATES:
+                if not template.low_priority and template.name in self.detections:
+                    del self.detections[template.name]
 
     def capture_frame(self) -> None:
         # Show preview window with original
