@@ -35,6 +35,7 @@ class Config(NamedTuple):
     max_refresh_rate: int = 30
     low_priority_refresh_rate: int = 3
     using_controller: bool = False
+    show_detection_scores: bool = False
     preview_window: bool = False
 
 

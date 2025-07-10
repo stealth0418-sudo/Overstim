@@ -57,7 +57,7 @@ class MainWindow(QMainWindow):
 
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
-        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Detect", "Intensity"])
+        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active"])
         for hero in Hero:
             item = QTreeWidgetItem([format_enum(hero)])
             item.setData(0, Qt.UserRole, hero)
@@ -407,26 +407,26 @@ class MainWindow(QMainWindow):
             # Update live trigger infos
             for index_ in range(item.childCount()):
                 child = item.child(index_)
+                trigger = child.data(0, Qt.UserRole)
                 if hero is self.current_hero:
-                    trigger = child.data(0, Qt.UserRole)
                     trigger_info = controller_info.trigger_infos.get(trigger.name, TriggerInfo())
                 else:
                     trigger_info = TriggerInfo()
                 # Score
-                if trigger_info.score is not None:
-                    score_str = f"{trigger_info.score * 100:.1f}%"
-                else:
-                    score_str = ""
-                child.setText(3, score_str)
+                if self.config.show_detection_scores:
+                    if trigger_info.score is not None:
+                        trigger_str = f"{trigger.name} ({trigger_info.score * 100:.1f}%)"
+                    else:
+                        trigger_str = trigger.name
+                    child.setText(0, trigger_str)
                 # Detections
                 if trigger_info.condition:
-                    child.setForeground(3, self.color_highlight)
+                    child.setForeground(0, self.color_highlight)
                 else:
-                    child.setForeground(3, self.color_default)
+                    child.setForeground(0, self.color_default)
                 # Active intensities
                 if trigger_info.intensities:
-                    child.setForeground(0, self.color_highlight)
-                    child.setForeground(4, self.color_highlight)
+                    child.setForeground(3, self.color_highlight)
                     if -1.0 in trigger_info.intensities:
                         intensities_str = "Silence"
                     elif len(trigger_info.intensities) == 1:
@@ -435,10 +435,9 @@ class MainWindow(QMainWindow):
                         intensities_str = (f"{sum(trigger_info.intensities) * 100:+.0f}% "
                                            f"({len(trigger_info.intensities)}x)")
                 else:
-                    child.setForeground(0, self.color_default)
-                    child.setForeground(4, self.color_default)
+                    child.setForeground(3, self.color_default)
                     intensities_str = ""
-                child.setText(4, intensities_str)
+                child.setText(3, intensities_str)
 
     def update_trigger_table(self) -> None:
         self.trigger_tree.blockSignals(True)
@@ -701,12 +700,19 @@ class ConfigDialog(QDialog):
             " or Overtime.")
         form_layout.addRow(QLabel("Low Priority Refresh Rate:"), self.low_priority_refresh_rate)
 
-        # Preview window
+        # Using controller
         self.using_controller = QCheckBox()
         self.using_controller.setToolTip(
             "Enable this if you're using a controller instead of mouse and keyboard. This makes sure the ability "
             "buttons in the bottom right corner of the interface get detected correctly.")
         form_layout.addRow(QLabel("Using Controller:"), self.using_controller)
+
+        # Show detection scores
+        self.show_detection_scores = QCheckBox()
+        self.show_detection_scores.setToolTip(
+            "The detection score from the computer vision routine is now displayed behind the trigger names. This is "
+            "mostly useful for debugging purposes.")
+        form_layout.addRow(QLabel("Show Detection Scores:"), self.show_detection_scores)
 
         # Preview window
         self.preview_window = QCheckBox()
@@ -751,6 +757,7 @@ class ConfigDialog(QDialog):
             max_refresh_rate=self.max_refresh_rate.value(),
             low_priority_refresh_rate=self.low_priority_refresh_rate.value(),
             using_controller=self.using_controller.isChecked(),
+            show_detection_scores=self.show_detection_scores.isChecked(),
             preview_window=self.preview_window.isChecked())
 
     def set_config(self, config: Config) -> None:
@@ -766,6 +773,7 @@ class ConfigDialog(QDialog):
         self.max_refresh_rate.setValue(config.max_refresh_rate)
         self.low_priority_refresh_rate.setValue(config.low_priority_refresh_rate)
         self.using_controller.setChecked(config.using_controller)
+        self.show_detection_scores.setChecked(config.show_detection_scores)
         self.preview_window.setChecked(config.preview_window)
 
 

@@ -11,6 +11,7 @@
 - New Kiriko triggers: **Protection Suzu**, **Swift Step** 
 - New general triggers: **Overtime**, **Victory**, **Defeat**
 - Added **Reset** buttons to the settings dialog and to individual trigger options.
+- Added a new setting **Show detection score** to display debug information from the computer vision routine.
 
 #### Changed
 
@@ -20,8 +21,6 @@
   when switching between Mercy's beams, Lucio's songs, or Zenyatta's orbs.
 - When using a controller, you must now enable the appropriate setting **Using Controller**. For some reason (only)
   Mercy's ability buttons are shifted with controller button prompts.
-- The **detection score** from the computer vision routine is now displayed for each trigger. This is mostly useful for
-  debugging purposes.
 - To improve performance, some low priority triggers (like Kill Cam or Hacked by Sombra) are detected at a reduced
   **Low Priority Refresh Rate**. It can be configured in the settings.
 
