@@ -74,9 +74,9 @@ class MainWindow(QMainWindow):
         self.trigger_tree.header().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_tree.itemChanged.connect(self.slot_trigger_changed)
         self.trigger_tree.itemDoubleClicked.connect(self.slot_trigger_double_click)
-        self.trigger_tree.setColumnHidden(4, True)
-        self.trigger_tree.setColumnHidden(5, True)
-        self.trigger_tree.setColumnHidden(6, True)
+        self.trigger_tree.setColumnHidden(4, not self.config.show_debug_info)
+        self.trigger_tree.setColumnHidden(5, not self.config.show_debug_info)
+        self.trigger_tree.setColumnHidden(6, not self.config.show_debug_info)
         self.update_trigger_table()
 
         # Hero selection box
