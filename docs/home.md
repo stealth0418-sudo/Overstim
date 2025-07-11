@@ -44,8 +44,6 @@ available to specific heroes while the generic triggers work with all heroes.
 | All      | Beamed by Mercy       | 30%     |          |
 | All      | Orbed by Zenyatta     | 30%     |          |
 | All      | Overtime              | Pattern |          |
-| All      | Victory               | Pattern | 8 loops  |
-| All      | Defeat                | Pattern | 6 loops  |
 | All      | Endorsement Received  | Pattern | 1 loops  |
 | All      | Kill Cam              | Silence |          |
 | All      | Spectating            | Silence |          |

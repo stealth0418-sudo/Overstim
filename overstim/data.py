@@ -414,28 +414,28 @@ TRIGGERS = [
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(0.4, 0.1), Vibration(0.2, 0.4)]),
             disconnect_buffer_secs=2.0)),
-    Trigger(
-        name="Victory",
-        setting="VICTORY",
-        hero=None,
-        template="victory",
-        conditional=False,
-        expiry_secs=10.0,
-        default_response=Response(
-            type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.5, 0.5)]),
-            pattern_loop=8)),
-    Trigger(
-        name="Defeat",
-        setting="DEFEAT",
-        hero=None,
-        template="defeat",
-        conditional=False,
-        expiry_secs=10.0,
-        default_response=Response(
-            type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(0.5, 0.5), Vibration(0.2, 0.5)]),
-            pattern_loop=6)),
+    # Trigger(
+    #     name="Victory",
+    #     setting="VICTORY",
+    #     hero=None,
+    #     template="victory",
+    #     conditional=False,
+    #     expiry_secs=10.0,
+    #     default_response=Response(
+    #         type=ResponseType.PATTERN,
+    #         pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.5, 0.5)]),
+    #         pattern_loop=8)),
+    # Trigger(
+    #     name="Defeat",
+    #     setting="DEFEAT",
+    #     hero=None,
+    #     template="defeat",
+    #     conditional=False,
+    #     expiry_secs=10.0,
+    #     default_response=Response(
+    #         type=ResponseType.PATTERN,
+    #         pattern=Pattern([Vibration(0.5, 0.5), Vibration(0.2, 0.5)]),
+    #         pattern_loop=6)),
     Trigger(
         name="Endorsement Received",
         setting="ENDORSEMENT_RECEIVED",
