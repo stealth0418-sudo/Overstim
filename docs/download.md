@@ -4,7 +4,7 @@
 <p style="text-align:center;">[Download older releases](releases/)</p>
 
 ## News
-### Unreleased
+### 2.2.9 - 2025-07-11
 #### Added
 
 - New Mercy trigger: **Resurrect Casting**
@@ -32,9 +32,9 @@
 
 - Fixed the detection of **Kill Cam** and **Spectating** triggers to silence everything.
 - Fixed the detection of Mercy's **Flash Heal** when using a controller.
-- Fixed the detection when playing on **in-game aspect ratios other than 16:9**, like ultrawide monitors or the Steam
-  Deck. The in-game aspect ratio must now always be equal to the native aspect ratio of the monitor. The image must not
-  have any black bars anymore.
+- Fixed the detection when playing on **in-game aspect ratios other than 16:9**. The in-game aspect ratio must now
+  always be equal to the native aspect ratio of the monitor, so that the image does not have any black bars. This is
+  only tested on a 21:9 ultrawide monitor; feedback for more non-standard aspect ratios is welcome.
 - Fixed a bug that broke all detections on some monitor resolutions.
   ([DXCam-CPP #10](https://github.com/Fidelxyz/DXCam-CPP/issues/10))
 
