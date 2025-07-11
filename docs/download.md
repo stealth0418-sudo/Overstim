@@ -4,6 +4,12 @@
 <p style="text-align:center;">[Download older releases](releases/)</p>
 
 ## News
+### 2.3.1 - 2025-07-11
+#### Added
+
+- New setting **Actuator Index Filter** to select one or more specific actuators to be used. Indices start counting
+  at 0. Leave empty to use all actuators (the default).
+
 ### 2.2.9 - 2025-07-11
 #### Added
 

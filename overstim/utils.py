@@ -28,6 +28,7 @@ class Config(NamedTuple):
     scale_all_intensities_by_max_intensity: bool = True
     continuous_scanning: bool = True
     excluded_device_names: list[str] = ["XBox (XInput) Compatible Gamepad"]
+    actuator_index_filter: list[int] = []
     using_intiface: bool = True
     websocket_address: str = "ws://localhost:12345"
     gpu_id: int = 0

@@ -112,7 +112,7 @@ class VibeManager:
                 actuator_intensities = []
                 for actuator in device.actuators:
 
-                    if self.config.device_index_filter and actuator.index not in self.config.device_index_filter:
+                    if self.config.actuator_index_filter and actuator.index not in self.config.actuator_index_filter:
                         continue
 
                     # Set actuator intensity to the closest step supported by that actuator, and limit it to the

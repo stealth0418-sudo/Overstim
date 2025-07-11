@@ -668,12 +668,12 @@ class ConfigDialog(QDialog):
             "Exclude devices from having their vibration controlled. Separate entries with a semicolon (;).")
         form_layout.addRow(QLabel("Excluded Device Names:"), self.excluded_device_names)
 
-        # Device index filter
-        self.device_index_filter = QLineEdit()
-        self.device_index_filter.setToolTip(
-            "Include device indices in the vibration control. Separate entries with a semicolon (;). Leave empty to "
+        # Actuator Index Filter
+        self.actuator_index_filter = QLineEdit()
+        self.actuator_index_filter.setToolTip(
+            "Include actuator indices in the vibration control. Separate entries with a semicolon (;). Leave empty to "
             "disable the filter.")
-        form_layout.addRow(QLabel("Device Index Filter:"), self.device_index_filter)
+        form_layout.addRow(QLabel("Actuator Index Filter:"), self.actuator_index_filter)
 
         # USING_INTIFACE
         self.using_intiface = QCheckBox()
@@ -765,8 +765,8 @@ class ConfigDialog(QDialog):
             continuous_scanning=self.continuous_scanning.isChecked(),
             excluded_device_names=([name.strip() for name in self.excluded_device_names.text().split(';')]
                                    if self.excluded_device_names.text().strip() else []),
-            device_index_filter=([int(index.strip()) for index in self.device_index_filter.text().split(';')]
-                                 if self.device_index_filter.text().strip() else []),
+            actuator_index_filter=([int(index.strip()) for index in self.actuator_index_filter.text().split(';')]
+                                   if self.actuator_index_filter.text().strip() else []),
             using_intiface=self.using_intiface.isChecked(),
             websocket_address=self.websocket_address.text(),
             gpu_id=self.gpu_id.value(),
@@ -783,7 +783,7 @@ class ConfigDialog(QDialog):
         self.scale_all_intensities.setChecked(config.scale_all_intensities_by_max_intensity)
         self.continuous_scanning.setChecked(config.continuous_scanning)
         self.excluded_device_names.setText("; ".join(config.excluded_device_names))
-        self.device_index_filter.setText("; ".join(str(index) for index in config.device_index_filter))
+        self.actuator_index_filter.setText("; ".join(str(index) for index in config.actuator_index_filter))
         self.using_intiface.setChecked(config.using_intiface)
         self.websocket_address.setText(config.websocket_address)
         self.gpu_id.setValue(config.gpu_id)
