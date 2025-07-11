@@ -152,10 +152,12 @@ class Controller:
                     # Calculate new triggers
                     new_trigger_count = max(detection_count - trigger_count, 0)
 
-                    # Save new trigger and add vibration
-                    for _ in range(new_trigger_count):
-                        trigger_starting_times[trigger.name].append(current_time)
-                        self.vibe_manager.add_vibe(trigger, response)
+                    # Workaround to prevent Save for Resurrects
+                    if trigger.name != "Save" or not trigger_starting_times["Resurrect"]:
+                        # Save new trigger and add vibration
+                        for _ in range(new_trigger_count):
+                            trigger_starting_times[trigger.name].append(current_time)
+                            self.vibe_manager.add_vibe(trigger, response)
 
                 # Create trigger info
                 trigger_infos[trigger.name] = TriggerInfo(

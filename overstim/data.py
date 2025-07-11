@@ -42,7 +42,7 @@ TEMPLATES = [
         points=(Point(729, 751, Reference.CENTER),
                 Point(729, 786, Reference.CENTER),
                 Point(729, 821, Reference.CENTER)),
-        add_size_px=(125, 0),
+        add_size_px=(130, 0),
         detect_multiple=True,
         threshold=0.8),
     Template(
