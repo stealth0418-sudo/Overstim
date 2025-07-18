@@ -1,4 +1,4 @@
-% OverStim - Community
+# OverStim - Community
 
 If you want to chat, need help, or have a suggestion, you can find the official community here:
 
@@ -9,7 +9,7 @@ If you want to chat, need help, or have a suggestion, you can find the official 
 
 ## How to report a problem
 
-Check if you find a solution in the [known issues](getting_started.md#known-issues) list. If you still experience
+Check if you find a solution in the [known issues](2_getting_started.md#known-issues) list. If you still experience
 a problem, feel free to get in contact via the community links above.
 
 Make sure to include the following information:

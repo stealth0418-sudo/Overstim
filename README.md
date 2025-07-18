@@ -18,12 +18,12 @@ connected with Blizzard or Overwatch.
 
 ## Documentation
 
-* [Features](docs/home.md)
-* [Getting started](docs/getting_started.md)
-* [Changelog](docs/download.md)
-* [Community](docs/community.md)
-* [Developer notes](docs/source_code.md)
-* [Contact](docs/contact.md)
+* [Features](docs/1_home.md)
+* [Getting started](docs/2_getting_started.md)
+* [Changelog](docs/3_download.md)
+* [Community](docs/4_community.md)
+* [Developer notes](docs/5_source_code.md)
+* [Contact](docs/6_contact.md)
 
 ## Acknowledgements
 
@@ -39,4 +39,4 @@ This project is possible thanks to the following awesome open-source software:
 - [Python](https://www.python.org/) - programming language
 - [PyInstaller](https://pyinstaller.org/) - bundles Python applications and dependencies
 - [Inno Setup](https://jrsoftware.org/isinfo.php) - installer for Windows programs
-- [Pandoc](https://pandoc.org/) - document converter
+- [markdown-it-py](https://markdown-it-py.readthedocs.io/) - Markdown parser

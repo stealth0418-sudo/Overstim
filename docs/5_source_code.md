@@ -1,4 +1,4 @@
-% OverStim - Source code
+# OverStim - Source code
 
 The development is happening in public on the
 [Codeberg source code repository](https://codeberg.org/pharmercy/OverStim). Here you can also find

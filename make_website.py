@@ -4,40 +4,33 @@
 
 import os
 import shutil
-import subprocess
+import string
+from typing import NamedTuple
+
+from markdown_it import MarkdownIt
 
 directory_in = "docs"
 directory_out = "html"
-temporary_header = os.path.join(directory_out, "header.html")
-include_in_header = os.path.join(directory_in, "include_in_header.html")
-version_filename = "overstim\\version.txt"
-pandoc_exe = r"C:\Program Files\Pandoc\pandoc.exe"
+html_template = "template.html"
+version_filename = os.path.join("overstim", "version.txt")
 
-pandoc_options = [
-    "--standalone",
-    "--variable=mainfont=Sans-Serif",
-    "--variable=fontcolor=white",
-    "--variable=linkcolor=#FE0080",
-    "--variable=monobackgroundcolor=#363636",
-    "--variable=backgroundcolor=#1E1E1E",
-    "--variable=maxwidth=38em",
-    "--lua-filter=links_to_html.lua",
-    f"--include-in-header={include_in_header}",
-    f"--include-before-body={temporary_header}",
-]
 
-pages = [
-    ("home", "Home"),
-    ("getting_started", "Getting started"),
-    ("download", "Download"),
-    ("community", "Community"),
-    ("source_code", "Source code"),
-    ("contact", "Contact"),
-]
+class Page(NamedTuple):
+    name: str
+    name_short: str
+    title: str
+    title_short: str
+    content_md: str
 
 
 def main() -> None:
     print(f"Current working directory | {os.getcwd()}")
+
+    # Get the HTML template
+    print(f"Read | {html_template}")
+    with open(html_template) as file:
+        template_raw = file.read()
+    template = string.Template(template_raw)
 
     # Get version number
     print(f"Read | {version_filename}")
@@ -52,48 +45,67 @@ def main() -> None:
         print(f"Delete | {file_path}")
         os.unlink(file_path)
 
+    # Load pages
+    pages: list[Page] = []
+    md = MarkdownIt("commonmark")
+    md.enable("table")
+    for filename in os.listdir(directory_in):
+
+        # Read markdown file
+        name, extension = os.path.splitext(filename)
+        if extension != ".md":
+            continue
+        name_short = name.partition("_")[2]
+        file_path = os.path.join(directory_in, filename)
+        print(f"Read | {file_path}")
+        with open(file_path) as file:
+            content_md = file.read()
+
+        # Extract title
+        title = content_md.partition("\n")[0]
+        title = title.strip("#").strip()
+        title_short = title.partition("-")[2]
+        title_short = title_short.strip()
+
+        # Save to pages list
+        pages.append(Page(name, name_short, title, title_short, content_md))
+
     # Create pages
-    for page, title in pages:
+    for page in pages:
 
         # Generate header
-        print(f"Generate | {temporary_header}")
-        with open(temporary_header, "w") as file:
-            file.write("<nav>")
-            file.write("<p>")
-            for index, (page_, title_) in enumerate(pages):
-                if page_ == page:
-                    file.write("<b>")
-                file.write(f'<a href="{page_}.html">{title_}</a>')
-                if index != len(pages) - 1:
-                    file.write(" | ")
-                if page_ == page:
-                    file.write("</b>")
-            file.write("</p>")
-            file.write('<hr style="border-top: 2px solid gray;">')
-            file.write("</nav>")
+        header_parts = ["<p>"]
+        for index, page_ in enumerate(pages):
+            if page_.name == page.name:
+                header_parts.append("<b>")
+            header_parts.append(f'<a href="{page_.name_short}.html">{page_.title_short}</a>')
+            if page_.name == page.name:
+                header_parts.append("</b>")
+            if index != len(pages) - 1:
+                header_parts.append(" | ")
+        header_parts.append("</p>")
+        header_html = "".join(header_parts)
 
-        # Generate HTML
-        file_path = os.path.join(directory_in, f"{page}.md")
-        output = os.path.join(directory_out, f"{page}.html")
-        args = [pandoc_exe]
-        args.extend(pandoc_options)
-        args.extend([file_path, "-o", output])
-        print(f"Run | {' '.join(args)}")
-        completed_process = subprocess.run(args, shell=True)
-        completed_process.check_returncode()
+        # Convert to HTML
+        content_html = md.render(page.content_md)
+
+        # Replace inline links
+        for page_ in pages:
+            content_html = content_html.replace(f"{page_.name}.md", f"{page_.name_short}.html")
 
         # Replace version number
-        if page == "download":
-            print(f"Replace version | {output} | {version}")
-            with open(output, "r", encoding="utf_8") as file:
-                content = file.read()
-            new_content = content.replace("X.Y.Z", version)
-            with open(output, "w", encoding="utf_8") as file:
-                file.write(new_content)
+        if page.name_short == "download":
+            content_html = content_html.replace("X.Y.Z", version)
 
-    # Delete temporary header
-    print(f"Delete | {temporary_header}")
-    os.unlink(temporary_header)
+        # Write output page
+        output = os.path.join(directory_out, f"{page.name_short}.html")
+        print(f"Write | {output}")
+        page_html = template.substitute({
+            "title": page.title,
+            "navigation": header_html,
+            "content": content_html})
+        with open(output, "w") as file:
+            file.write(page_html)
 
     # Copy remaining files in input directory
     for filename in os.listdir(directory_in):

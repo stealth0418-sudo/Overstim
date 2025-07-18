@@ -1,7 +1,7 @@
-% OverStim - Download
+# OverStim - Download
 
-<p style="text-align:center;">**[Download OverStim X.Y.Z](releases/OverStim_X.Y.Z.exe)**</p>
-<p style="text-align:center;">[Download older releases](releases/)</p>
+<p style="text-align: center;"><strong><a href="releases/OverStim_X.Y.Z.exe">Download OverStim X.Y.Z</a></strong></p>
+<p style="text-align: center;"><a href="releases/">Download older releases</a></p>
 
 ## News
 ### 2.3.1 - 2025-07-11

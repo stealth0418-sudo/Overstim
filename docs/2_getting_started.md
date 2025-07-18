@@ -1,7 +1,7 @@
-% OverStim - Getting started
+# OverStim - Getting started
 
 1. Download and install [Intiface Central](https://intiface.com/central/).
-2. Download and install [OverStim](download.md).
+2. Download and install [OverStim](3_download.md).
 3. Read the notes below before starting anything.
 4. Open Intiface Central.
 5. In Intiface Central, click the big play button in the top left (Start Server).
@@ -24,7 +24,7 @@ Check these known issues, to be sure you are aware of them before using the prog
 - The Spectating trigger will not work when using a controller.
 - Triggers will not work while the scoreboard or menu is open.
 
-If some abilities are still not detected, please [report the problem](community.md).
+If some abilities are still not detected, please [report the problem](4_community.md).
 
 ## Intiface central
 
@@ -67,4 +67,4 @@ There are no known cases of OverStim getting flagged as malware. If you experien
 double-check with a developer or the community.
 
 The source code is publicly available. If you are familiar with Python programming and want to know exactly what
-OverStim does, feel free to [have a look inside](source_code.md).
+OverStim does, feel free to [have a look inside](5_source_code.md).

@@ -1,4 +1,4 @@
-% OverStim
+# OverStim - Home
 
 OverStim is a software tool that syncs your vibrator or sex toy with gameplay events in the game Overwatch 2, using
 screen recording and computer vision. It interfaces with the hardware through
