@@ -1,11 +1,13 @@
 # OverStim - Community
 
-If you want to chat, need help, or have a suggestion, you can find the official community here:
-
 * [Discord server](https://discord.gg/J8eS2BtbDk)
 * [Signal group](https://signal.group/#CjQKIIG38gu5f6hUx6D2q92USiCDy1DzovMCDdkpTYgeV8xWEhDX2NyUNC8Q8qVhEeYtJzLO)
 * [XMPP group chat](xmpp:qorazu@conference.conversations.im?join)
 * [Matrix room](https://matrix.to/#/!WfBfcroBvDmFgBWrXS:tchncs.de?via=tchncs.de)
+
+Join to chat, get help, make suggestions, and vote on features!
+
+If you find any other online or social media pages for OverStim that are not linked here, then they are not official.
 
 ## How to report a problem
 

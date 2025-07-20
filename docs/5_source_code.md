@@ -1,8 +1,7 @@
 # OverStim - Source code
 
-The development is happening in public on the
-[Codeberg source code repository](https://codeberg.org/pharmercy/OverStim). Here you can also find
-[open issues](https://codeberg.org/pharmercy/OverStim/issues) (planned features or open bugs).
+* [Codeberg repository](https://codeberg.org/pharmercy/OverStim)
+* [Issues list](https://codeberg.org/pharmercy/OverStim/issues) with planned features and open bugs
 
 ## How to run the program from source
 

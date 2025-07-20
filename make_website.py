@@ -118,6 +118,12 @@ def main() -> None:
         print(f"Copy | {file_path} | {output}")
         shutil.copy(file_path, output)
 
+    # Copy style sheet
+    file_path = "style.css"
+    output = os.path.join(directory_out, "style.css")
+    print(f"Copy | {file_path} | {output}")
+    shutil.copy(file_path, output)
+
     # Copy favicon
     file_path = r"assets\icon.ico"
     output = os.path.join(directory_out, "favicon.ico")

@@ -21,29 +21,33 @@ There are three vibration responses to choose from: a constant vibration value, 
 silence that disables all vibration. Each trigger can be customized or disabled individually. Some triggers are only
 available to specific heroes while the generic triggers work with all heroes.
 
-| Hero     | Trigger               | Vibe    | Duration |
-|----------|-----------------------|---------|----------|
-| Mercy    | Resurrect Casting     | 67%     |          |
-| Mercy    | Resurrect             | 100%    | 8 secs   |
-| Mercy    | Flash Heal            | 100%    | 0.5 secs |
-| Mercy    | Heal Beam             | 15%     |          |
-| Mercy    | Damage Beam           | 20%     |          |
-| Kiriko   | Protection Suzu       | 70%     | 4 secs   |
-| Kiriko   | Swift Step            | 100%    | 0.5 secs |
-| Juno     | Glide Boost           | Pattern |          |
-| Juno     | Pulsar Torpedoes Lock | Pattern |          |
-| Juno     | Pulsar Torpedoes Fire | 100%    | 1.3 secs |
-| Lucio    | Healing Boost         | 15%     |          |
-| Lucio    | Speed Boost           | 30%     |          |
-| Zenyatta | Orb of Harmony        | 15%     |          |
-| Zenyatta | Orb of Discord        | 20%     |          |
-| All      | Elimination           | 30%     | 6 secs   |
-| All      | Assist                | 20%     | 3 secs   |
-| All      | Save                  | 50%     | 4 secs   |
-| All      | Hacked by Sombra      | Silence |          |
-| All      | Beamed by Mercy       | 30%     |          |
-| All      | Orbed by Zenyatta     | 30%     |          |
-| All      | Overtime              | Pattern |          |
-| All      | Endorsement Received  | Pattern | 1 loops  |
-| All      | Kill Cam              | Silence |          |
-| All      | Spectating            | Silence |          |
+* Mercy
+  * Resurrect Casting
+  * Resurrect
+  * Flash Heal
+  * Heal Beam
+  * Damage Beam
+* Kiriko
+  * Protection Suzu
+  * Swift Step
+* Juno
+  * Glide Boost
+  * Pulsar Torpedoes Lock
+  * Pulsar Torpedoes Fire
+* Lucio
+  * Healing Boost
+  * Speed Boost
+* Zenyatta
+  * Orb of Harmony
+  * Orb of Discord
+* All
+  * Elimination
+  * Assist
+  * Save
+  * Hacked by Sombra
+  * Beamed by Mercy
+  * Orbed by Zenyatta
+  * Overtime
+  * Endorsement Received
+  * Kill Cam
+  * Spectating

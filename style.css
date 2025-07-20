@@ -1,0 +1,60 @@
+body {
+    background-color: #202020;
+    color: white;
+    max-width: 38em;
+    margin: 0 auto;
+    padding: 8px;
+    font-family: sans-serif;
+    overflow-wrap: break-word;
+}
+
+@media print {
+    body {
+        background-color: transparent;
+        color: black;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+}
+
+a {
+    color: #fe0080;
+}
+
+a:visited {
+    color: #c200c8;
+}
+
+img {
+    max-width: 100%;
+}
+
+h1 {
+    text-align: center;
+}
+
+code {
+    font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+    background-color: #363636;
+    padding: .2em .4em;
+    font-size: 85%;
+    margin: 0;
+}
+
+pre {
+    margin: 1em 0;
+    background-color: #363636;
+    padding: 1em;
+    overflow: auto;
+}
+
+pre code {
+    padding: 0;
+    overflow: visible;
+    overflow-wrap: normal;
+}
+
+code {
+    white-space: pre-wrap;
+}
