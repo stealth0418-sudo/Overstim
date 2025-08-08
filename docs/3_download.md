@@ -4,6 +4,12 @@
 * [Download older releases](releases/)
 
 ## News
+### 2.4.0 - unreleased
+#### Changed
+
+- The new setting **Scale All Intensities** now provides an independent scaling factor; before it was linked to the Max
+  Vibe Intensity setting.
+
 ### 2.3.1 - 2025-07-11
 #### Added
 

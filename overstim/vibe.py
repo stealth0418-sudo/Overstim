@@ -151,9 +151,7 @@ class VibeManager:
     async def update(self, devices: Sequence[buttplug.Device], current_time: float) -> None:
         self.current_time = current_time
         latest_intensity = self._get_total_intensity()
-        if self.config.scale_all_intensities_by_max_intensity:
-            latest_intensity *= self.config.max_vibe_intensity
-        latest_intensity = abs(round(latest_intensity, 4))
+        latest_intensity *= self.config.scale_all_intensities
         if self.current_intensity != latest_intensity:
             self.current_intensity = latest_intensity
             latest_clamped_intensity = clamp_value(self.current_intensity, self.config.max_vibe_intensity,
