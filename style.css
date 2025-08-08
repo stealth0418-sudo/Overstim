@@ -1,6 +1,8 @@
+:root {
+    color-scheme: dark light;
+}
+
 body {
-    background-color: #202020;
-    color: white;
     max-width: 38em;
     margin: 0 auto;
     padding: .5em;
@@ -10,8 +12,6 @@ body {
 
 @media print {
     body {
-        background-color: transparent;
-        color: black;
         max-width: 100%;
         margin: 0;
         padding: 0;
@@ -19,11 +19,11 @@ body {
 }
 
 a {
-    color: #fe0080;
+    color: rgb(255, 0, 128);
 }
 
 a:visited {
-    color: #d300da;
+    color: rgb(211, 0, 218);
 }
 
 img {
@@ -35,7 +35,7 @@ h1 {
 }
 
 pre, code {
-    background-color: #393939;
+    background-color: rgba(143, 143, 143, 0.3);
 }
 
 pre {
@@ -49,4 +49,5 @@ code {
 
 pre code {
     padding: 0;
+    background-color: transparent;
 }
