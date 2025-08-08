@@ -92,15 +92,20 @@ class VibeManager:
         response_type_silence = False
         self.all_intensities.clear()
         for trigger_name, vibes in self.vibes.items():
+            total_trigger_intensity = 0.0
             for vibe in vibes:
                 intensity = vibe.get_intensity(self.current_time)
                 if intensity is None:
                     self.vibes[trigger_name].remove(vibe)
                     continue
-                total_intensity += intensity
+                total_trigger_intensity += intensity
                 self.all_intensities[trigger_name].append(intensity)
                 if intensity == -1.0:
                     response_type_silence = True
+            if self.config.stack_intensities:
+                total_intensity += total_trigger_intensity
+            else:
+                total_intensity = max(total_trigger_intensity, total_intensity)
         if response_type_silence:
             return 0.0
         return total_intensity

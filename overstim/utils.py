@@ -25,6 +25,7 @@ from typing import NamedTuple
 class Config(NamedTuple):
     max_vibe_intensity: float = 1.0
     scale_all_intensities: float = 1.0
+    stack_intensities: bool = True
     emergency_stop_key_combo: str = "<ctrl>+<shift>+<cmd>"
     continuous_scanning: bool = True
     excluded_device_names: list[str] = ["XBox (XInput) Compatible Gamepad"]

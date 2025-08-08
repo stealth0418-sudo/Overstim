@@ -646,6 +646,14 @@ class ConfigDialog(QDialog):
             "Multiplies all intensities by this value e.g. for 0.5 all vibration triggers will be half as intense.")
         form_layout.addRow(QLabel("Scale All Intensities:"), self.scale_all_intensities)
 
+        # Stack Intensities
+        self.stack_intensities = QCheckBox()
+        self.stack_intensities.setToolTip(
+            "This controls how intensity values from different triggers are handled. Intensity values from the same "
+            "trigger are always stacked. If enabled, different triggers will be summed. If disabled, the maximum "
+            "intensity out of all triggers will be used.")
+        form_layout.addRow(QLabel("Stack Intensities:"), self.stack_intensities)
+
         # EMERGENCY_STOP_KEY_COMBO
         self.emergency_stop_key_combo = QLineEdit()
         self.emergency_stop_key_combo.setToolTip(
@@ -761,6 +769,7 @@ class ConfigDialog(QDialog):
         return Config(
             max_vibe_intensity=self.max_vibe_intensity.value() / 100.0,
             scale_all_intensities=self.scale_all_intensities.value() / 100.0,
+            stack_intensities=self.stack_intensities.isChecked(),
             emergency_stop_key_combo=emergency_stop_key_combo,
             continuous_scanning=self.continuous_scanning.isChecked(),
             excluded_device_names=([name.strip() for name in self.excluded_device_names.text().split(';')]
@@ -780,6 +789,7 @@ class ConfigDialog(QDialog):
     def set_config(self, config: Config) -> None:
         self.max_vibe_intensity.setValue(int(config.max_vibe_intensity * 100))
         self.scale_all_intensities.setValue(int(config.scale_all_intensities * 100))
+        self.stack_intensities.setChecked(config.stack_intensities)
         self.emergency_stop_key_combo.setText(config.emergency_stop_key_combo)
         self.continuous_scanning.setChecked(config.continuous_scanning)
         self.excluded_device_names.setText("; ".join(config.excluded_device_names))
