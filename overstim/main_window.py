@@ -28,7 +28,7 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
 from PySide6.QtWidgets import (
     QMainWindow, QVBoxLayout, QWidget, QGridLayout, QComboBox, QLabel, QDialog, QMessageBox, QProgressBar, QTreeWidget,
     QTreeWidgetItem, QLineEdit, QSpinBox, QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox,
-    QDialogButtonBox, QHBoxLayout, QSizePolicy)
+    QDialogButtonBox, QHBoxLayout, QSizePolicy, QGroupBox)
 from pynput import keyboard
 
 from .controller import Controller, ControllerInfo, TriggerInfo
@@ -626,7 +626,9 @@ class ConfigDialog(QDialog):
         self.setWindowTitle("Settings")
 
         # Create a form layout for the settings
-        form_layout = QFormLayout()
+        layout_1 = QFormLayout()
+        box_1 = QGroupBox("Vibration")
+        box_1.setLayout(layout_1)
 
         # MAX_VIBE_INTENSITY
         self.max_vibe_intensity = QSpinBox()
@@ -635,7 +637,7 @@ class ConfigDialog(QDialog):
         self.max_vibe_intensity.setSuffix("%")
         self.max_vibe_intensity.setToolTip(
             "Allows you to limit the maximum vibration intensity. Cannot be less than 0 or greater than 1.")
-        form_layout.addRow(QLabel("Max Vibe Intensity:"), self.max_vibe_intensity)
+        layout_1.addRow(QLabel("Max Vibe Intensity:"), self.max_vibe_intensity)
 
         # Scale All Intensities
         self.scale_all_intensities = QSpinBox()
@@ -644,7 +646,7 @@ class ConfigDialog(QDialog):
         self.scale_all_intensities.setSuffix("%")
         self.scale_all_intensities.setToolTip(
             "Multiplies all intensities by this value e.g. for 0.5 all vibration triggers will be half as intense.")
-        form_layout.addRow(QLabel("Scale All Intensities:"), self.scale_all_intensities)
+        layout_1.addRow(QLabel("Scale All Intensities:"), self.scale_all_intensities)
 
         # Stack Intensities
         self.stack_intensities = QCheckBox()
@@ -652,7 +654,12 @@ class ConfigDialog(QDialog):
             "This controls how intensity values from different triggers are handled. Intensity values from the same "
             "trigger are always stacked. If enabled, different triggers will be summed. If disabled, the maximum "
             "intensity out of all triggers will be used.")
-        form_layout.addRow(QLabel("Stack Intensities:"), self.stack_intensities)
+        layout_1.addRow(QLabel("Stack Intensities:"), self.stack_intensities)
+
+        # Create a form layout for the settings
+        layout_2 = QFormLayout()
+        box_2 = QGroupBox("General")
+        box_2.setLayout(layout_2)
 
         # EMERGENCY_STOP_KEY_COMBO
         self.emergency_stop_key_combo = QLineEdit()
@@ -663,54 +670,38 @@ class ConfigDialog(QDialog):
             'such as "a", or special key names identified by names enclosed by brackets, such as "<ctrl>". This must '
             'not contain any spaces. The special key names are listed at '
             '<https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key>.')
-        form_layout.addRow(QLabel("Emergency Stop Key Combo:"), self.emergency_stop_key_combo)
+        layout_2.addRow(QLabel("Emergency Stop Key Combo:"), self.emergency_stop_key_combo)
 
-        # CONTINUOUS_SCANNING
-        self.continuous_scanning = QCheckBox()
-        self.continuous_scanning.setToolTip("Keep scanning for new devices until program closes.")
-        form_layout.addRow(QLabel("Continuous Scanning:"), self.continuous_scanning)
+        # Using controller
+        self.using_controller = QCheckBox()
+        self.using_controller.setToolTip(
+            "Enable this if you're using a controller instead of mouse and keyboard. This makes sure the ability "
+            "buttons in the bottom right corner of the interface get detected correctly.")
+        layout_2.addRow(QLabel("Using Controller:"), self.using_controller)
 
-        # EXCLUDED_DEVICE_NAMES
-        self.excluded_device_names = QLineEdit()
-        self.excluded_device_names.setToolTip(
-            "Exclude devices from having their vibration controlled. Separate entries with a semicolon (;).")
-        form_layout.addRow(QLabel("Excluded Device Names:"), self.excluded_device_names)
-
-        # Actuator Index Filter
-        self.actuator_index_filter = QLineEdit()
-        self.actuator_index_filter.setToolTip(
-            "Include actuator indices in the vibration control. Separate entries with a semicolon (;). Leave empty to "
-            "disable the filter.")
-        form_layout.addRow(QLabel("Actuator Index Filter:"), self.actuator_index_filter)
-
-        # USING_INTIFACE
-        self.using_intiface = QCheckBox()
-        self.using_intiface.setToolTip("Disable if you want to test without Intiface.")
-        form_layout.addRow(QLabel("Using Intiface:"), self.using_intiface)
-
-        # WEBSOCKET_ADDRESS
-        self.websocket_address = QLineEdit()
-        self.websocket_address.setToolTip("Must match whatever is set in Intiface.")
-        form_layout.addRow(QLabel("WebSocket Address:"), self.websocket_address)
+        # Create a form layout for the settings
+        layout_3 = QFormLayout()
+        box_3 = QGroupBox("Detection")
+        box_3.setLayout(layout_3)
 
         # GPU_ID
         self.gpu_id = QSpinBox()
         self.gpu_id.setRange(0, 10)
         self.gpu_id.setToolTip("Select the GPU that Overwatch is running on, starting count at 0.")
-        form_layout.addRow(QLabel("GPU ID:"), self.gpu_id)
+        layout_3.addRow(QLabel("GPU ID:"), self.gpu_id)
 
         # MONITOR_ID
         self.monitor_id = QSpinBox()
         self.monitor_id.setRange(0, 10)
         self.monitor_id.setToolTip("Select the Monitor that Overwatch is running on, starting count at 0.")
-        form_layout.addRow(QLabel("Monitor ID:"), self.monitor_id)
+        layout_3.addRow(QLabel("Monitor ID:"), self.monitor_id)
 
         # MAX_REFRESH_RATE
         self.max_refresh_rate = QSpinBox()
         self.max_refresh_rate.setRange(1, 160)
         self.max_refresh_rate.setToolTip(
             "How many times per second OverStim should check the screen.")
-        form_layout.addRow(QLabel("Max Refresh Rate:"), self.max_refresh_rate)
+        layout_3.addRow(QLabel("Max Refresh Rate:"), self.max_refresh_rate)
 
         # Low priority refresh rate
         self.low_priority_refresh_rate = QSpinBox()
@@ -718,14 +709,7 @@ class ConfigDialog(QDialog):
         self.low_priority_refresh_rate.setToolTip(
             "How many times per second OverStim should check the screen for some low priority triggers, like Kill Cam"
             " or Overtime.")
-        form_layout.addRow(QLabel("Low Priority Refresh Rate:"), self.low_priority_refresh_rate)
-
-        # Using controller
-        self.using_controller = QCheckBox()
-        self.using_controller.setToolTip(
-            "Enable this if you're using a controller instead of mouse and keyboard. This makes sure the ability "
-            "buttons in the bottom right corner of the interface get detected correctly.")
-        form_layout.addRow(QLabel("Using Controller:"), self.using_controller)
+        layout_3.addRow(QLabel("Low Priority Refresh Rate:"), self.low_priority_refresh_rate)
 
         # Show detection scores
         self.show_debug_info = QCheckBox()
@@ -734,14 +718,47 @@ class ConfigDialog(QDialog):
             "SCR = Computer Vision detection dcore. "
             "DTC = Live number of detections based on the score. "
             "TRG = Live number of active triggers based on their individual expiry time.")
-        form_layout.addRow(QLabel("Show Debug Information:"), self.show_debug_info)
+        layout_3.addRow(QLabel("Show Debug Information:"), self.show_debug_info)
 
         # Preview window
         self.preview_window = QCheckBox()
         self.preview_window.setToolTip(
             "Show a preview window of the screen visible to OverStim at 1/4 of the size. This is only for testing "
             "purposes and might increase the CPU load a little.")
-        form_layout.addRow(QLabel("Preview Window:"), self.preview_window)
+        layout_3.addRow(QLabel("Preview Window:"), self.preview_window)
+
+        # Create a form layout for the settings
+        layout_4 = QFormLayout()
+        box_4 = QGroupBox("Intiface")
+        box_4.setLayout(layout_4)
+
+        # WEBSOCKET_ADDRESS
+        self.websocket_address = QLineEdit()
+        self.websocket_address.setToolTip("Must match whatever is set in Intiface.")
+        layout_4.addRow(QLabel("WebSocket Address:"), self.websocket_address)
+
+        # EXCLUDED_DEVICE_NAMES
+        self.excluded_device_names = QLineEdit()
+        self.excluded_device_names.setToolTip(
+            "Exclude devices from having their vibration controlled. Separate entries with a semicolon (;).")
+        layout_4.addRow(QLabel("Excluded Device Names:"), self.excluded_device_names)
+
+        # Actuator Index Filter
+        self.actuator_index_filter = QLineEdit()
+        self.actuator_index_filter.setToolTip(
+            "Include actuator indices in the vibration control. Separate entries with a semicolon (;). Leave empty to "
+            "disable the filter.")
+        layout_4.addRow(QLabel("Actuator Index Filter:"), self.actuator_index_filter)
+
+        # CONTINUOUS_SCANNING
+        self.continuous_scanning = QCheckBox()
+        self.continuous_scanning.setToolTip("Keep scanning for new devices until program closes.")
+        layout_4.addRow(QLabel("Continuous Scanning:"), self.continuous_scanning)
+
+        # USING_INTIFACE
+        self.using_intiface = QCheckBox()
+        self.using_intiface.setToolTip("Disable if you want to test without Intiface.")
+        layout_4.addRow(QLabel("Using Intiface:"), self.using_intiface)
 
         # Set current config
         self.set_config(config)
@@ -753,9 +770,11 @@ class ConfigDialog(QDialog):
         button_box.button(QDialogButtonBox.Reset).clicked.connect(functools.partial(self.set_config, Config()))
 
         # Set the main layout
-        layout = QVBoxLayout()
-        layout.addLayout(form_layout)
-        layout.addWidget(button_box)
+        layout = QGridLayout()
+        layout.addWidget(box_1, 0, 0)
+        layout.addWidget(box_2, 0, 1)
+        layout.addWidget(box_3, 1, 0)
+        layout.addWidget(box_4, 1, 1)
         self.setLayout(layout)
 
     def get_config(self) -> Config:

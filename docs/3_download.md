@@ -5,10 +5,17 @@
 
 ## News
 ### 2.4.0 - unreleased
+#### Added
+
+- The new setting **Stack Intensities** controls how intensities from different triggers are combined. If enabled, all
+  triggers are added up (the default). If disabled, only the maximum intensity across all triggers is used. This can
+  help to keep high intensity triggers special if you are overwhelmed by a constant high intensity.
+
 #### Changed
 
 - The new setting **Scale All Intensities** now provides an independent scaling factor; before it was linked to the Max
   Vibe Intensity setting.
+- The settings are now grouped in boxes for Vibration, General, Detection, and Intiface.
 
 ### 2.3.1 - 2025-07-11
 #### Added
