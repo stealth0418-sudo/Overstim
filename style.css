@@ -3,7 +3,7 @@ body {
     color: white;
     max-width: 38em;
     margin: 0 auto;
-    padding: 8px;
+    padding: .5em;
     font-family: sans-serif;
     overflow-wrap: break-word;
 }
@@ -23,7 +23,7 @@ a {
 }
 
 a:visited {
-    color: #c200c8;
+    color: #d300da;
 }
 
 img {
@@ -34,27 +34,19 @@ h1 {
     text-align: center;
 }
 
-code {
-    font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
-    background-color: #363636;
-    padding: .2em .4em;
-    font-size: 85%;
-    margin: 0;
+pre, code {
+    background-color: #393939;
 }
 
 pre {
-    margin: 1em 0;
-    background-color: #363636;
-    padding: 1em;
+    padding: .5em;
     overflow: auto;
+}
+
+code {
+    padding: .2em .4em;
 }
 
 pre code {
     padding: 0;
-    overflow: visible;
-    overflow-wrap: normal;
-}
-
-code {
-    white-space: pre-wrap;
 }
