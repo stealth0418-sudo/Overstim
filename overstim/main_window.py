@@ -775,6 +775,7 @@ class ConfigDialog(QDialog):
         layout.addWidget(box_2, 0, 1)
         layout.addWidget(box_3, 1, 0)
         layout.addWidget(box_4, 1, 1)
+        layout.addWidget(button_box, 2, 0, 1, 2)
         self.setLayout(layout)
 
     def get_config(self) -> Config:
