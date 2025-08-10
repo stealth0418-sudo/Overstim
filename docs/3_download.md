@@ -13,6 +13,8 @@
 
 #### Changed
 
+- Juno's **Pulsar Torpedoes Fire** trigger now always activates after a target was locked, even when the ability is
+  cancelled. This was done to increase detection reliability.
 - The new setting **Scale All Intensities** now provides an independent scaling factor; before it was linked to the Max
   Vibe Intensity setting.
 - The settings are now grouped in boxes for Vibration, General, Detection, and Intiface.

@@ -266,7 +266,8 @@ TRIGGERS = [
             type=ResponseType.PATTERN,
             duration=4.0,
             pattern=Pattern(
-                [Vibration(0.10, 0.8), Vibration(0.15, 0.8), Vibration(0.20, 0.8), Vibration(0.25, 10.0)]))),
+                [Vibration(0.10, 0.8), Vibration(0.15, 0.8), Vibration(0.20, 0.8), Vibration(0.25, 10.0)]),
+            disconnect_buffer_secs=0.3)),
     Trigger(
         name="Pulsar Torpedoes Lock",
         setting="PULSAR_TORPEDOES_LOCK",
@@ -279,7 +280,7 @@ TRIGGERS = [
             pattern=Pattern([Vibration(0.15, 0.5), Vibration(0.20, 0.5), Vibration(0.25, 0.5), Vibration(0.30, 0.5),
                              Vibration(0.35, 0.5), Vibration(0.40, 0.5), Vibration(0.45, 0.5),
                              Vibration(0.50, 10.0)]),
-            disconnect_buffer_secs=0.37)),
+            disconnect_buffer_secs=0.3)),
     Trigger(
         name="Pulsar Torpedoes Fire",
         setting="PULSAR_TORPEDOES_FIRE",

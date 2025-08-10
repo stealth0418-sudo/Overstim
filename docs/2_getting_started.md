@@ -20,7 +20,8 @@ Check these known issues, to be sure you are aware of them before using the prog
 - For some triggers, the text language in the game settings of Overwatch in the Battle.net launcher must be set to
   English.
 - Only the standard Unranked Quick Play mode is officially supported. Other modes may work as well, but there is no
-  guarantee.
+  guarantee. Especially Stadium Powers that change ability cooldowns will cause detection problems (for example Mercy's
+  Equivalent Exchange and Kiriko's Two-Zu)
 - The Spectating trigger will not work when using a controller.
 - Triggers will not work while the scoreboard or menu is open.
 
