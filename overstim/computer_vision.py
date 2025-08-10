@@ -41,12 +41,9 @@ class ComputerVision:
         # Prepare the template images
         self.template_images = {}
         for template in TEMPLATES:
-            if template.color_check is None:
-                filename = os.path.join(template_path, f"t_{template.name}.png")
-                template_image = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
-                assert template_image is not None, f"Failed to read template {filename}"
-            else:
-                template_image = numpy.empty((0, 0), dtype=numpy.uint8)
+            filename = os.path.join(template_path, f"t_{template.name}.png")
+            template_image = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
+            assert template_image is not None, f"Failed to read template {filename}"
             self.template_images[template.name] = template_image
 
         # Temporary data, resets for each frame
@@ -116,13 +113,9 @@ class ComputerVision:
             if self.config.using_controller and template.controller_offset:
                 frame_x_px += CONTROLLER_OFFSET[0]
                 frame_y_px += CONTROLLER_OFFSET[1]
-            if template.color_check is None:
-                cropped_frame = self.frame[frame_y_px:frame_y_px + height_px, frame_x_px:frame_x_px + width_px]
-                result = cv2.matchTemplate(cropped_frame, template_image, cv2.TM_CCOEFF_NORMED)
-                score_ = float(numpy.nanmax(result))
-            else:
-                color = self.frame[frame_y_px, frame_x_px] / 255.0
-                score_ = 1.0 - abs(color - template.color_check)
+            cropped_frame = self.frame[frame_y_px:frame_y_px + height_px, frame_x_px:frame_x_px + width_px]
+            result = cv2.matchTemplate(cropped_frame, template_image, cv2.TM_CCOEFF_NORMED)
+            score_ = float(numpy.nanmax(result))
             score = max(score_, score)
             if score_ > template.threshold:
                 count += 1

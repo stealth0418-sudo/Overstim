@@ -65,7 +65,6 @@ class Template(NamedTuple):
     add_size_px: tuple[int, int] = (0, 0)
     detect_multiple: bool = False
     threshold: float = 0.9
-    color_check: float | None = None
     depends_on_template: str | None = None
     low_priority: bool = False
 

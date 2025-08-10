@@ -131,10 +131,8 @@ TEMPLATES = [
         points=(Point(1581, 940, Reference.RIGHT),)),
     Template(
         name="juno_pulsar_torpedoes_fire",
-        points=(Point(464, 346, Reference.LEFT),  # Left muzzle flash
-                Point(1456, 346, Reference.RIGHT)),  # Right muzzle flash
-        threshold=0.98,
-        color_check=1.0),
+        points=(Point(1579, 936, Reference.LEFT),),
+        threshold=0.8),
     Template(
         name="lucio_heal",
         points=(Point(796, 668, Reference.CENTER),)),
