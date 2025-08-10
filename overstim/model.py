@@ -67,6 +67,8 @@ class Template(NamedTuple):
     threshold: float = 0.9
     depends_on_template: str | None = None
     low_priority: bool = False
+    enemy_ui_color_inverted: bool = False
+    friendly_ui_color_inverted: bool = False
 
 
 # RESPONSE #############################################################################################################

@@ -9,15 +9,21 @@
 
 - The new setting **Stack Intensities** controls how intensities from different triggers are combined. If enabled, all
   triggers are added up (the default). If disabled, only the maximum intensity across all triggers is used. This can
-  help to keep high intensity triggers special if you are overwhelmed by a constant high intensity.
+  help to reduce overstimulation and keep high intensity triggers special.
 
 #### Changed
 
-- Juno's **Pulsar Torpedoes Fire** trigger now always activates after a target was locked, even when the ability is
-  cancelled. This was done to increase detection reliability.
 - The new setting **Scale All Intensities** now provides an independent scaling factor; before it was linked to the Max
   Vibe Intensity setting.
-- The settings are now grouped in boxes for Vibration, General, Detection, and Intiface.
+- The redesigned settings dialog makes settings easier to find.
+
+#### Fixed
+
+- Juno's **Pulsar Torpedoes Fire** trigger now always activates after a target was locked, even when the ability is
+  cancelled. This was done to increase detection reliability.
+- Fixed the Elimination, Assist, and Save triggers when the UI Color is set to Yellow, Lime Green, or Neon Blue. In this
+  case you need to configure the new settings **Enemy UI Color Inverted** and **Friendly UI Color Inverted**
+  appropriately.
 
 ### 2.3.1 - 2025-07-11
 #### Added

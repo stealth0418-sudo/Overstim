@@ -679,6 +679,20 @@ class ConfigDialog(QDialog):
             "buttons in the bottom right corner of the interface get detected correctly.")
         layout_2.addRow(QLabel("Using Controller:"), self.using_controller)
 
+        # Enemy UI Color Inverted
+        self.enemy_ui_color_inverted = QCheckBox()
+        self.enemy_ui_color_inverted.setToolTip(
+            "Enable this if you have selected Yellow, Lime Green, or Neon Blue as the Enemy UI Color in the Color "
+            "Blindness settings. This will enable the detection of the inverted Elimination and Assist icons.")
+        layout_2.addRow(QLabel("Enemy UI Color Inverted:"), self.enemy_ui_color_inverted)
+
+        # Friendly UI Color Inverted
+        self.friendly_ui_color_inverted = QCheckBox()
+        self.friendly_ui_color_inverted.setToolTip(
+            "Enable this if you have selected Yellow, Lime Green, or Neon Blue as the Friendly UI Color in the Color "
+            "Blindness settings. This will enable the detection of the inverted Save icon.")
+        layout_2.addRow(QLabel("Friendly UI Color Inverted:"), self.friendly_ui_color_inverted)
+
         # Create a form layout for the settings
         layout_3 = QFormLayout()
         box_3 = QGroupBox("Detection")
@@ -763,6 +777,10 @@ class ConfigDialog(QDialog):
         # Set current config
         self.set_config(config)
 
+        # Tool tip notice
+        notice = QLabel("For additional information check each item's tool tip by hovering your mouse over it.")
+        notice.setAlignment(Qt.AlignCenter)
+
         # Add OK and Cancel buttons
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel | QDialogButtonBox.Reset)
         button_box.accepted.connect(self.accept)
@@ -775,7 +793,8 @@ class ConfigDialog(QDialog):
         layout.addWidget(box_2, 0, 1)
         layout.addWidget(box_3, 1, 0)
         layout.addWidget(box_4, 1, 1)
-        layout.addWidget(button_box, 2, 0, 1, 2)
+        layout.addWidget(notice, 2, 0, 1, 2)
+        layout.addWidget(button_box, 3, 0, 1, 2)
         self.setLayout(layout)
 
     def get_config(self) -> Config:
@@ -791,38 +810,42 @@ class ConfigDialog(QDialog):
             scale_all_intensities=self.scale_all_intensities.value() / 100.0,
             stack_intensities=self.stack_intensities.isChecked(),
             emergency_stop_key_combo=emergency_stop_key_combo,
-            continuous_scanning=self.continuous_scanning.isChecked(),
-            excluded_device_names=([name.strip() for name in self.excluded_device_names.text().split(';')]
-                                   if self.excluded_device_names.text().strip() else []),
-            actuator_index_filter=([int(index.strip()) for index in self.actuator_index_filter.text().split(';')]
-                                   if self.actuator_index_filter.text().strip() else []),
-            using_intiface=self.using_intiface.isChecked(),
-            websocket_address=self.websocket_address.text(),
+            using_controller=self.using_controller.isChecked(),
+            enemy_ui_color_inverted=self.enemy_ui_color_inverted.isChecked(),
+            friendly_ui_color_inverted=self.friendly_ui_color_inverted.isChecked(),
             gpu_id=self.gpu_id.value(),
             monitor_id=self.monitor_id.value(),
             max_refresh_rate=self.max_refresh_rate.value(),
             low_priority_refresh_rate=self.low_priority_refresh_rate.value(),
-            using_controller=self.using_controller.isChecked(),
             show_debug_info=self.show_debug_info.isChecked(),
-            preview_window=self.preview_window.isChecked())
+            preview_window=self.preview_window.isChecked(),
+            websocket_address=self.websocket_address.text(),
+            excluded_device_names=([name.strip() for name in self.excluded_device_names.text().split(';')]
+                                   if self.excluded_device_names.text().strip() else []),
+            actuator_index_filter=([int(index.strip()) for index in self.actuator_index_filter.text().split(';')]
+                                   if self.actuator_index_filter.text().strip() else []),
+            continuous_scanning=self.continuous_scanning.isChecked(),
+            using_intiface=self.using_intiface.isChecked())
 
     def set_config(self, config: Config) -> None:
         self.max_vibe_intensity.setValue(int(config.max_vibe_intensity * 100))
         self.scale_all_intensities.setValue(int(config.scale_all_intensities * 100))
         self.stack_intensities.setChecked(config.stack_intensities)
         self.emergency_stop_key_combo.setText(config.emergency_stop_key_combo)
-        self.continuous_scanning.setChecked(config.continuous_scanning)
-        self.excluded_device_names.setText("; ".join(config.excluded_device_names))
-        self.actuator_index_filter.setText("; ".join(str(index) for index in config.actuator_index_filter))
-        self.using_intiface.setChecked(config.using_intiface)
-        self.websocket_address.setText(config.websocket_address)
+        self.using_controller.setChecked(config.using_controller)
+        self.enemy_ui_color_inverted.setChecked(config.enemy_ui_color_inverted)
+        self.friendly_ui_color_inverted.setChecked(config.friendly_ui_color_inverted)
         self.gpu_id.setValue(config.gpu_id)
         self.monitor_id.setValue(config.monitor_id)
         self.max_refresh_rate.setValue(config.max_refresh_rate)
         self.low_priority_refresh_rate.setValue(config.low_priority_refresh_rate)
-        self.using_controller.setChecked(config.using_controller)
         self.show_debug_info.setChecked(config.show_debug_info)
         self.preview_window.setChecked(config.preview_window)
+        self.websocket_address.setText(config.websocket_address)
+        self.excluded_device_names.setText("; ".join(config.excluded_device_names))
+        self.actuator_index_filter.setText("; ".join(str(index) for index in config.actuator_index_filter))
+        self.continuous_scanning.setChecked(config.continuous_scanning)
+        self.using_intiface.setChecked(config.using_intiface)
 
 
 class AboutDialog(QDialog):

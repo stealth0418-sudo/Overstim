@@ -44,6 +44,9 @@ class ComputerVision:
             filename = os.path.join(template_path, f"t_{template.name}.png")
             template_image = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
             assert template_image is not None, f"Failed to read template {filename}"
+            if template.enemy_ui_color_inverted and self.config.enemy_ui_color_inverted or \
+                    template.friendly_ui_color_inverted and self.config.friendly_ui_color_inverted:
+                template_image = cv2.bitwise_not(template_image)
             self.template_images[template.name] = template_image
 
         # Temporary data, resets for each frame

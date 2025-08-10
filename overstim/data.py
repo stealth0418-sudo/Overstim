@@ -28,7 +28,8 @@ TEMPLATES = [
                 Point(833, 821, Reference.CENTER)),
         add_size_px=(100, 0),
         detect_multiple=True,
-        threshold=0.87),
+        threshold=0.87,
+        enemy_ui_color_inverted=True),
     Template(
         name="assist",
         points=(Point(833, 751, Reference.CENTER),
@@ -36,7 +37,8 @@ TEMPLATES = [
                 Point(833, 821, Reference.CENTER)),
         add_size_px=(100, 0),
         detect_multiple=True,
-        threshold=0.87),
+        threshold=0.87,
+        enemy_ui_color_inverted=True),
     Template(
         name="save",
         points=(Point(729, 751, Reference.CENTER),
@@ -44,7 +46,8 @@ TEMPLATES = [
                 Point(729, 821, Reference.CENTER)),
         add_size_px=(130, 0),
         detect_multiple=True,
-        threshold=0.8),
+        threshold=0.8,
+        friendly_ui_color_inverted=True),
     Template(
         name="hacked",
         points=(Point(172, 860, Reference.LEFT),),
