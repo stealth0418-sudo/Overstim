@@ -4,7 +4,7 @@
 * [Download older releases](releases/)
 
 ## News
-### 2.4.0 - unreleased
+### 2.4.1 - 2025-08-10
 #### Added
 
 - The new setting **Stack Intensities** controls how intensities from different triggers are combined. If enabled, all
