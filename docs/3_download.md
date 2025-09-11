@@ -4,6 +4,14 @@
 * [Download older releases](releases/)
 
 ## News
+### Unreleased
+#### Added
+
+- Introducing a special Ultimate trigger that is active for the duration of an ultimate. It is special, because it
+  has a unique mechanic that allows the player to interactively control the intensity by repeatedly pressing the
+  ultimate key (Q). This gives the user agency over the intensity (in contrast to the other triggers) and serves as a
+  special reward, and maybe a setup for a happy end!
+
 ### 2.4.2 - 2025-08-10
 #### Added
 

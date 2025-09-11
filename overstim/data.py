@@ -60,6 +60,11 @@ TEMPLATES = [
         points=(Point(465, 760, Reference.LEFT),),
         add_size_px=(120, 0)),
     Template(
+        name="ultimate",
+        points=(Point(950, 912, Reference.CENTER),),
+        threshold=0.75,
+        low_priority=True),
+    Template(
         name="endorsement",
         points=(Point(73, 936, Reference.LEFT),
                 Point(73, 890, Reference.LEFT),
@@ -405,6 +410,17 @@ TRIGGERS = [
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.3)),
+    Trigger(
+        name="Ultimate",
+        setting="ULTIMATE",
+        hero=None,
+        template="ultimate",
+        conditional=True,
+        expiry_secs=0.0,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.05,
+            disconnect_buffer_secs=0.5)),
     Trigger(
         name="Overtime",
         setting="OVERTIME",
