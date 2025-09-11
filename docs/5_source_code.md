@@ -38,13 +38,13 @@
 
 3. Add the Inno Setup installation directory to the `Path` variable. In the Windows start menu, open "Edit environment
    variables for your account". Select `Path` and click "Edit...". Click "New" and enter
-   `C:\Program Files (x86)\Inno Setup 6`. Click OK two times.
+   `C:\Program Files (x86)\Inno Setup 6`. Click OK twice. Make sure to restart your terminal.
 
 4. Update the version number in `overstim\version.txt`, if desired.
 
 5. Run the build script which will call PyInstaller and Inno Setup:
    ```shell
-   build_and_package.bat
+   build_and_package.ps1
    ```
 
 The executable will be located in the `dist` directory. Temporary files will be located in the `build` directory. The
