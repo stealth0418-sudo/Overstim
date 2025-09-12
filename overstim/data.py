@@ -182,6 +182,11 @@ TEMPLATES = [
     Template(
         name="baptiste_weapon",
         points=(Point(1722, 963, Reference.RIGHT),)),
+    Template(
+        name="mercy_beams_pharah",
+        points=(Point(926,655, Reference.CENTER),),
+        threshold=0.8,
+        low_priority=True),
 ]
 
 
@@ -240,6 +245,17 @@ TRIGGERS = [
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.2,
+            disconnect_buffer_secs=0.3)),
+    Trigger(
+        name="Beams Pharah",
+        setting="BEAMS_PHARAH",
+        hero=Hero.MERCY,
+        template="mercy_beams_pharah",
+        conditional=True,
+        expiry_secs=0.0,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.05,
             disconnect_buffer_secs=0.3)),
     Trigger(
         name="Protection Suzu",

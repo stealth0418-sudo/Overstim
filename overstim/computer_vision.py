@@ -39,15 +39,19 @@ class ComputerVision:
                      f"and aspect ratio {self.camera.width / self.camera.height:.3f}:1")
 
         # Prepare the template images
-        self.template_images = {}
+        self.template_images: dict[str, numpy.ndarray] = {}
+        self.mask_images: dict[str, numpy.ndarray | None] = {}
         for template in TEMPLATES:
-            filename = os.path.join(template_path, f"t_{template.name}.png")
-            template_image = cv2.imread(filename, cv2.IMREAD_GRAYSCALE)
-            assert template_image is not None, f"Failed to read template {filename}"
+            template_filename = os.path.join(template_path, f"{template.name}.png")
+            mask_filename = os.path.join(template_path, f"{template.name}_mask.png")
+            template_image = cv2.imread(template_filename, cv2.IMREAD_GRAYSCALE)
+            mask_image = cv2.imread(mask_filename, cv2.IMREAD_GRAYSCALE)
+            assert template_image is not None, f"Failed to read template {template_filename}"
             if template.enemy_ui_color_inverted and self.config.enemy_ui_color_inverted or \
                     template.friendly_ui_color_inverted and self.config.friendly_ui_color_inverted:
                 template_image = cv2.bitwise_not(template_image)
             self.template_images[template.name] = template_image
+            self.mask_images[template.name] = mask_image
 
         # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
