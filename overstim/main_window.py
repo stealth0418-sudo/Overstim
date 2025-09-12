@@ -92,13 +92,20 @@ class MainWindow(QMainWindow):
         hero_select.addWidget(QLabel("Playing hero:"))
         hero_select.addWidget(self.hero_select_combo)
 
+        # Modifier progress bar
+        self.modifier_bar = QProgressBar()
+        self.modifier_bar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.modifier_bar.setRange(0, 1000)
+        vibe_intensity = QGridLayout()
+        vibe_intensity.addWidget(QLabel("Modifier:"), 0, 0)
+        vibe_intensity.addWidget(self.modifier_bar, 0, 1)
+
         # Vibration progress bar
         self.vibe_intensity_bar = QProgressBar()
         self.vibe_intensity_bar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.vibe_intensity_bar.setRange(0, 1000)
-        vibe_intensity = QHBoxLayout()
-        vibe_intensity.addWidget(QLabel("Intensity:"))
-        vibe_intensity.addWidget(self.vibe_intensity_bar)
+        vibe_intensity.addWidget(QLabel("Intensity:"), 1, 0)
+        vibe_intensity.addWidget(self.vibe_intensity_bar, 1, 1)
 
         # Widget layout
         central_layout = QVBoxLayout()
@@ -390,6 +397,7 @@ class MainWindow(QMainWindow):
             hero_changed = False
             self.current_hero = None
         # Update status bar
+        self.modifier_bar.setValue(round(controller_info.modifier * 1000))
         self.vibe_intensity_bar.setValue(round(controller_info.vibe_intensity * 1000))
         self.status_program.setText(program_status)
         self.status_devices.setText(f"{controller_info.devices_connected:d} Devices")

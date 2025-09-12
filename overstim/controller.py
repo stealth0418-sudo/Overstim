@@ -41,6 +41,7 @@ class TriggerInfo(NamedTuple):
 
 
 class ControllerInfo(NamedTuple):
+    modifier: float = 0.0
     vibe_intensity: float = 0.0
     current_hero: Hero = Hero.OTHER
     devices_connected: int = 0
@@ -173,6 +174,7 @@ class Controller:
 
             processing_time_end = time.time()
             self.update_info(ControllerInfo(
+                modifier=0.0,
                 vibe_intensity=self.vibe_manager.real_intensity,
                 current_hero=self.hero,
                 devices_connected=len(devices),
