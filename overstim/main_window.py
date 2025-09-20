@@ -28,11 +28,11 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
 from PySide6.QtWidgets import (
     QMainWindow, QVBoxLayout, QWidget, QGridLayout, QComboBox, QLabel, QDialog, QMessageBox, QProgressBar, QTreeWidget,
     QTreeWidgetItem, QLineEdit, QSpinBox, QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox,
-    QDialogButtonBox, QHBoxLayout, QSizePolicy, QGroupBox)
+    QDialogButtonBox, QSizePolicy, QGroupBox)
 from pynput import keyboard
 
 from .controller import Controller, ControllerInfo, TriggerInfo
-from .data import TRIGGERS_HERO_DICT
+from .data import TRIGGERS_HERO_DICT, HEROES
 from .model import Trigger, Response, ResponseType, Pattern, Hero
 from .utils import Config, format_enum
 
@@ -51,7 +51,11 @@ class MainWindow(QMainWindow):
         # INITIALIZE SETTINGS ##########################################################################################
 
         self.settings = QSettings("OverStim", "OverStim")
+        for key in self.settings.allKeys():
+            logging.debug(f"Setting {key} = {self.settings.value(key)}")
         self.config = self.get_settings_config()
+        for field in self.config._fields:
+            logging.debug(f"Config {field} = {getattr(self.config, field)}")
 
         # INITIALIZE USER INTERFACE ####################################################################################
 
@@ -79,29 +83,35 @@ class MainWindow(QMainWindow):
         self.trigger_tree.setColumnHidden(6, not self.config.show_debug_info)
         self.update_trigger_table()
 
-        # Hero selection box
-        # FIXME: Fix and re-enable auto-detect
-        hero_select_items = []  # ["Auto-detect"]
-        hero_select_items.extend(format_enum(hero) for hero in Hero)
-        hero_select_index: int = self.settings.value("playing_hero", defaultValue=0, type=int)
+        # Hero selection
+        hero_select_enable: bool = self.settings.value("hero_select_enable", defaultValue=True, type=bool)
+        self.hero_select_checkbox = QCheckBox("Enable Special Triggers for Hero:")
+        self.hero_select_checkbox.setChecked(hero_select_enable)
+        self.hero_select_checkbox.checkStateChanged.connect(self.update_controller)
+        hero_select_items = [format_enum(hero) for hero in Hero]
+        hero_select_index: int = self.settings.value("hero_select", defaultValue=0, type=int)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.hero_select_combo.addItems(hero_select_items)
         self.hero_select_combo.setCurrentIndex(hero_select_index)
         self.hero_select_combo.currentIndexChanged.connect(self.update_controller)
-        partner_hero_items = [format_enum(hero) for hero in Hero]
-        partner_hero_index: int = self.settings.value("partner_hero", defaultValue=0, type=int)
+
+        # Partner hero
+        partner_hero_enable: bool = self.settings.value("partner_hero_enable", defaultValue=False, type=bool)
+        self.partner_hero_checkbox = QCheckBox("Exclusive Vibe for Teammate:")
+        self.partner_hero_checkbox.setChecked(partner_hero_enable)
+        self.partner_hero_checkbox.checkStateChanged.connect(self.update_controller)
+        partner_hero: str = self.settings.value("partner_hero", defaultValue="Pharah", type=str)
         self.partner_hero_combo = QComboBox()
         self.partner_hero_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.partner_hero_combo.addItems(partner_hero_items)
-        self.partner_hero_combo.setCurrentIndex(partner_hero_index)
+        self.partner_hero_combo.addItems(HEROES)
+        self.partner_hero_combo.setCurrentText(partner_hero)
         self.partner_hero_combo.currentIndexChanged.connect(self.update_controller)
-        hero_select = QHBoxLayout()
-        hero_select.addWidget(QLabel("Playing hero:"))
-        hero_select.addWidget(self.hero_select_combo)
-        hero_select.addSpacing(20)
-        hero_select.addWidget(QLabel("Partner hero:"))
-        hero_select.addWidget(self.partner_hero_combo)
+        hero_layout = QGridLayout()
+        hero_layout.addWidget(self.hero_select_checkbox, 0, 0)
+        hero_layout.addWidget(self.hero_select_combo, 0, 1)
+        hero_layout.addWidget(self.partner_hero_checkbox, 1, 0)
+        hero_layout.addWidget(self.partner_hero_combo, 1, 1)
 
         # Modifier progress bar
         self.modifier_bar = QProgressBar()
@@ -120,7 +130,7 @@ class MainWindow(QMainWindow):
 
         # Widget layout
         central_layout = QVBoxLayout()
-        central_layout.addLayout(hero_select)
+        central_layout.addLayout(hero_layout)
         central_layout.addWidget(self.trigger_tree)
         central_layout.addLayout(vibe_intensity)
         central_widget = QWidget()
@@ -313,22 +323,26 @@ class MainWindow(QMainWindow):
         self.update_trigger_table()
 
     def slot_control_start_button(self) -> None:
+        # Ignore start button when already started
         if self.controller_thread is not None:
             return
+        # Create the controller thread
         try:
             self.controller_thread = ControllerThread(self.config, self.path_assets)
         except Exception as e:
             self.slot_crash_dialog("Failed to start the controller thread.", e)
             return
+        # Disable start button after a successful start
         self.action_start.setEnabled(False)
         self.action_config.setEnabled(False)
         self.action_stop.setEnabled(True)
+        # Apply current user settings
+        self.update_controller()
+        # Start the thread
         self.controller_thread.signal_crash.connect(self.slot_crash_dialog)
         self.controller_thread.signal_update_info.connect(self.update_controller_info)
         self.controller_thread.finished.connect(self.slot_controller_finished)
         self.controller_thread.start()
-        # Apply current user settings
-        self.update_controller()
 
     def slot_controller_finished(self) -> None:
         if self.controller_thread is None:
@@ -349,10 +363,14 @@ class MainWindow(QMainWindow):
 
     def update_controller(self) -> None:
         # Remember current choice
-        index = self.hero_select_combo.currentIndex()
-        self.settings.setValue("playing_hero", index)
-        index = self.partner_hero_combo.currentIndex()
-        self.settings.setValue("partner_hero", index)
+        hero_select_enable = self.hero_select_checkbox.isChecked()
+        self.settings.setValue("hero_select_enable", hero_select_enable)
+        hero_select_index = self.hero_select_combo.currentIndex()
+        self.settings.setValue("hero_select", hero_select_index)
+        partner_hero_enable = self.partner_hero_checkbox.isChecked()
+        self.settings.setValue("partner_hero_enable", partner_hero_enable)
+        partner_hero = self.partner_hero_combo.currentText()
+        self.settings.setValue("partner_hero", partner_hero)
         # Only update the controller if it is running
         if self.controller_thread is None:
             return
@@ -364,7 +382,7 @@ class MainWindow(QMainWindow):
         #     hero_auto_detect = False
         #     hero = Hero2(index)
         hero_auto_detect = False
-        hero = Hero(index + 1)
+        hero = Hero(hero_select_index + 1)
         # Get trigger config
         responses = defaultdict(list)
         for index in range(self.trigger_tree.topLevelItemCount()):
@@ -380,7 +398,9 @@ class MainWindow(QMainWindow):
         self.controller_thread.controller.update_user_settings(
             hero_auto_detect=hero_auto_detect,
             hero=hero,
-            responses=responses)
+            responses=responses,
+            partner_hero_enable=partner_hero_enable,
+            partner_hero=partner_hero)
 
     def update_controller_info(self, controller_info: ControllerInfo | None = None) -> None:
         # Get status texts
@@ -488,7 +508,7 @@ class MainWindow(QMainWindow):
         message_box.setDefaultButton(QMessageBox.Cancel)
         result = message_box.exec()
         if result == QMessageBox.Yes:
-            logging.info("All settings will be deleted.")
+            logging.info("Deleting all settings ...")
             self.settings.clear()
             self.close()
 

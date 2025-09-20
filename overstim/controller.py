@@ -72,6 +72,8 @@ class Controller:
         self.detected_hero_time = 0.0
         self.last_hero_detection_attempt_time = 0.0
         self.hero_auto_detect = True
+        self.partner_hero_enable = False
+        self.partner_hero = ""
 
     async def run(self) -> None:
         scanning = False
@@ -200,9 +202,13 @@ class Controller:
             hero_auto_detect: bool,
             hero: Hero,
             responses: Mapping[Hero, Sequence[tuple[Trigger, Response]]],
+            partner_hero_enable: bool,
+            partner_hero: str,
     ) -> None:
         self.switch_hero(hero_auto_detect, hero)
         self.responses = responses
+        self.partner_hero_enable = partner_hero_enable
+        self.partner_hero = partner_hero
 
     def switch_hero(self, hero_auto_detect: bool, hero: Hero) -> None:
         self.hero_auto_detect = hero_auto_detect

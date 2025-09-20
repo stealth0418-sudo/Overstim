@@ -19,6 +19,53 @@
 
 from .model import Reference, Point, Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
 
+HEROES = [
+    'Ana',
+    'Ashe',
+    'Babtiste',
+    'Bastion',
+    'Brigitte',
+    'Cassidy',
+    'Doomfist',
+    'D.Va',
+    'Echo',
+    'Freja',
+    'Genji',
+    'Hanzo',
+    'Hazard',
+    'Illari',
+    'Junker Queen',
+    'Junkrat',
+    'Juno',
+    'Kiriko',
+    'Lifeweaver',
+    'Lúcio',
+    'Mauga',
+    'Mei',
+    'Mercy',
+    'Moira',
+    'Orisa',
+    'Pharah',
+    'Ramattra',
+    'Reaper',
+    'Reinhardt',
+    'Roadhog',
+    'Sigma',
+    'Sojourn',
+    'Soldier: 76',
+    'Sombra',
+    'Symmetra',
+    'Torbjörn',
+    'Tracer',
+    'Venture',
+    'Widowmaker',
+    'Winston',
+    'Wrecking Ball',
+    'Wuyang',
+    'Zarya',
+    'Zenyatta',
+]
+
 
 TEMPLATES = [
     Template(
