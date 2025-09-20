@@ -83,14 +83,25 @@ class MainWindow(QMainWindow):
         # FIXME: Fix and re-enable auto-detect
         hero_select_items = []  # ["Auto-detect"]
         hero_select_items.extend(format_enum(hero) for hero in Hero)
+        hero_select_index: int = self.settings.value("playing_hero", defaultValue=0, type=int)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.hero_select_combo.addItems(hero_select_items)
-        self.hero_select_combo.setCurrentIndex(self.get_settings_playing_hero())
+        self.hero_select_combo.setCurrentIndex(hero_select_index)
         self.hero_select_combo.currentIndexChanged.connect(self.update_controller)
+        partner_hero_items = [format_enum(hero) for hero in Hero]
+        partner_hero_index: int = self.settings.value("partner_hero", defaultValue=0, type=int)
+        self.partner_hero_combo = QComboBox()
+        self.partner_hero_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.partner_hero_combo.addItems(partner_hero_items)
+        self.partner_hero_combo.setCurrentIndex(partner_hero_index)
+        self.partner_hero_combo.currentIndexChanged.connect(self.update_controller)
         hero_select = QHBoxLayout()
         hero_select.addWidget(QLabel("Playing hero:"))
         hero_select.addWidget(self.hero_select_combo)
+        hero_select.addSpacing(20)
+        hero_select.addWidget(QLabel("Partner hero:"))
+        hero_select.addWidget(self.partner_hero_combo)
 
         # Modifier progress bar
         self.modifier_bar = QProgressBar()
@@ -247,17 +258,6 @@ class MainWindow(QMainWindow):
             new_values[name] = value
         return Config(**new_values)
 
-    def get_settings_playing_hero(self) -> int:
-        key = "playing_hero"
-        value = 0
-        try:
-            value = self.settings.value(key, defaultValue=value, type=int)
-            logging.info(f"Setting load: {key}={value}")
-            value = int(value)
-        except Exception as e:
-            logging.error("Failed to load setting; using default.", exc_info=e)
-        return value
-
     def set_settings_response(self, hero: Hero, trigger: Trigger, response: Response) -> None:
         key = f"{hero.name}/{trigger.setting}/response"
         # TODO: Save each parameter as its own setting
@@ -275,11 +275,6 @@ class MainWindow(QMainWindow):
             key = f"config/{name}"
             logging.info(f"Setting update: {key}={value}")
             self.settings.setValue(key, value)
-
-    def set_settings_playing_hero(self, value: int) -> None:
-        key = "playing_hero"
-        logging.info(f"Setting update: {key}={value}")
-        self.settings.setValue(key, value)
 
     def slot_trigger_changed(self, item: QTreeWidgetItem, column: int) -> None:
         if column != 1:
@@ -355,7 +350,9 @@ class MainWindow(QMainWindow):
     def update_controller(self) -> None:
         # Remember current choice
         index = self.hero_select_combo.currentIndex()
-        self.set_settings_playing_hero(index)
+        self.settings.setValue("playing_hero", index)
+        index = self.partner_hero_combo.currentIndex()
+        self.settings.setValue("partner_hero", index)
         # Only update the controller if it is running
         if self.controller_thread is None:
             return
