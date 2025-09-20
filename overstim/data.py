@@ -184,7 +184,7 @@ TEMPLATES = [
         points=(Point(1722, 963, Reference.RIGHT),)),
     Template(
         name="mercy_beams_pharah",
-        points=(Point(926,655, Reference.CENTER),),
+        points=(Point(926, 655, Reference.CENTER),),
         threshold=0.8,
         low_priority=True),
 ]
