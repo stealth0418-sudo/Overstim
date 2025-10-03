@@ -252,12 +252,19 @@ TEMPLATES = [
 
 # Add templates for Mercy's beam target
 for hero in HEROES:
-    template = Template(
+    TEMPLATES.append(Template(
         name=f"mercy_beams_{normalize_hero_name(hero)}",
         points=(Point(926, 655, Reference.CENTER),),
         threshold=0.8,
-        low_priority=True)
-    TEMPLATES.append(template)
+        low_priority=True))
+
+
+# Add templates for Mercy's resurrect target
+for hero in HEROES:
+    TEMPLATES.append(Template(
+        name=f"mercy_resurrects_{normalize_hero_name(hero)}",
+        points=(Point(918, 302, Reference.CENTER),),
+        threshold=0.8))
 
 
 TRIGGERS = [
