@@ -17,9 +17,27 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
+import unicodedata
+
 from .model import Reference, Point, Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
 
-HEROES = [
+
+def normalize_hero_name(text: str) -> str:
+    # Decompose characters (e.g. “é” → “e´”)
+    normalized = unicodedata.normalize('NFKD', text)
+    # Encode to ASCII, dropping anything that can’t be represented
+    ascii_bytes = normalized.encode('ascii', 'ignore')
+    ascii_text = ascii_bytes.decode('ascii')
+    # Convert to snake case
+    snake_case = (ascii_text.lower()
+                  .replace(".", "")
+                  .replace(":", "")
+                  .replace(" ", "_"))
+    # Done
+    return snake_case
+
+
+HEROES: list[str] = [
     'Ana',
     'Ashe',
     'Babtiste',
@@ -229,12 +247,17 @@ TEMPLATES = [
     Template(
         name="baptiste_weapon",
         points=(Point(1722, 963, Reference.RIGHT),)),
-    Template(
-        name="mercy_beams_pharah",
+]
+
+
+# Add templates for Mercy's beam target
+for hero in HEROES:
+    template = Template(
+        name=f"mercy_beams_{normalize_hero_name(hero)}",
         points=(Point(926, 655, Reference.CENTER),),
         threshold=0.8,
-        low_priority=True),
-]
+        low_priority=True)
+    TEMPLATES.append(template)
 
 
 TRIGGERS = [
@@ -292,17 +315,6 @@ TRIGGERS = [
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.2,
-            disconnect_buffer_secs=0.3)),
-    Trigger(
-        name="Beams Pharah",
-        setting="BEAMS_PHARAH",
-        hero=Hero.MERCY,
-        template="mercy_beams_pharah",
-        conditional=True,
-        expiry_secs=0.0,
-        default_response=Response(
-            type=ResponseType.CONSTANT,
-            intensity=0.05,
             disconnect_buffer_secs=0.3)),
     Trigger(
         name="Protection Suzu",

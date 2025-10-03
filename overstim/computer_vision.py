@@ -112,6 +112,7 @@ class ComputerVision:
         count = 0
         score = 0.0
         template_image = self.template_images[template.name]
+        mask_image = self.mask_images[template.name]
         height_px = template_image.shape[0] + template.add_size_px[1]
         width_px = template_image.shape[1] + template.add_size_px[0]
         for point in template.points:
@@ -121,7 +122,7 @@ class ComputerVision:
                 frame_x_px += CONTROLLER_OFFSET[0]
                 frame_y_px += CONTROLLER_OFFSET[1]
             cropped_frame = self.frame[frame_y_px:frame_y_px + height_px, frame_x_px:frame_x_px + width_px]
-            result = cv2.matchTemplate(cropped_frame, template_image, cv2.TM_CCOEFF_NORMED)
+            result = cv2.matchTemplate(cropped_frame, template_image, cv2.TM_CCOEFF_NORMED, None, mask_image)
             score_ = float(numpy.nanmax(result))
             score = max(score_, score)
             if score_ > template.threshold:

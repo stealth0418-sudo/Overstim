@@ -28,6 +28,7 @@ from typing import NamedTuple
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
+from .data import TEMPLATES_DICT, normalize_hero_name
 from .model import Trigger, Response, Hero
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
@@ -133,6 +134,16 @@ class Controller:
             # Standard trigger process for triggers with assigned template
             trigger_infos = {}
             for trigger, response in self.responses[self.hero]:
+
+                # Update depends on template based on selected partner hero
+                # FIXME: The controller should not be aware of templates beyond their name
+                template = TEMPLATES_DICT[trigger.template]
+                if template.name == "mercy_heal_beam" or template.name == "mercy_damage_beam":
+                    if self.partner_hero_enable:
+                        depends_on_template = f"mercy_beams_{normalize_hero_name(self.partner_hero)}"
+                    else:
+                        depends_on_template = None
+                    TEMPLATES_DICT[trigger.template] = template._replace(depends_on_template=depends_on_template)
 
                 # Make a new detection
                 detection_count, detection_score = self.computer_vision.detect(trigger.template)
