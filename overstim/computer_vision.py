@@ -19,6 +19,7 @@
 
 import logging
 import os
+from collections import defaultdict
 
 import cv2
 import dxcam_cpp
@@ -42,21 +43,29 @@ class ComputerVision:
         self.template_images: dict[str, numpy.ndarray] = {}
         self.mask_images: dict[str, numpy.ndarray | None] = {}
         for template in TEMPLATES:
+            # Template
             template_filename = os.path.join(template_path, f"{template.name}.png")
-            mask_filename = os.path.join(template_path, f"{template.name}_mask.png")
+            assert os.path.isfile(template_filename), f"File not found: {template_filename}"
             template_image = cv2.imread(template_filename, cv2.IMREAD_GRAYSCALE)
-            mask_image = cv2.imread(mask_filename, cv2.IMREAD_GRAYSCALE)
-            assert template_image is not None, f"Failed to read template {template_filename}"
+            assert template_image is not None, f"Failed to read template: {template_filename}"
             if template.enemy_ui_color_inverted and self.config.enemy_ui_color_inverted or \
                     template.friendly_ui_color_inverted and self.config.friendly_ui_color_inverted:
                 template_image = cv2.bitwise_not(template_image)
             self.template_images[template.name] = template_image
+            # Mask
+            mask_filename = os.path.join(template_path, f"{template.name}_mask.png")
+            if os.path.isfile(mask_filename):
+                mask_image = cv2.imread(mask_filename, cv2.IMREAD_GRAYSCALE)
+                assert mask_image is not None, f"Failed to read mask: {mask_filename}"
+            else:
+                mask_image = None
             self.mask_images[template.name] = mask_image
 
         # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
         self.detections: dict[str, tuple[int, float | None]] = {}
         self.low_priority_timer: float = 0.0
+        self.detection_history: dict[str, list[tuple[int, float | None, float]]] = defaultdict(list)
 
     def start_capturing(self) -> None:
         self.camera.start(target_fps=self.config.max_refresh_rate, video_mode=True)
@@ -132,14 +141,19 @@ class ComputerVision:
         # Done
         return count, score
 
-    def detect(self, template_name: str) -> tuple[int, float | None]:
+    def detect(self, template_name: str, current_time: float) -> tuple[int, float | None]:
         # Get template object
         template = TEMPLATES_DICT[template_name]
-        # Skip templates that depend on other
-        if template.depends_on_template is not None and self.detect(template.depends_on_template)[0] <= 0:
-                self.detections[template_name] = (0, None)
+        # Expire old detections
+        while self.detection_history[template.name] and \
+                self.detection_history[template.name][0][2] < current_time - template.window_secs:
+            del self.detection_history[template.name][0]
         # Make detection if not in cache
         if template_name not in self.detections:
             self.detections[template_name] = self._detect(template)
+        # Add new detection
+        count, score = self.detections[template_name]
+        self.detection_history[template_name].append((count, score, current_time))
         # Done
-        return self.detections[template_name]
+        count, score = max(self.detection_history[template_name])[:2]
+        return count, score

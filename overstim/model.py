@@ -65,7 +65,7 @@ class Template(NamedTuple):
     add_size_px: tuple[int, int] = (0, 0)
     detect_multiple: bool = False
     threshold: float = 0.9
-    depends_on_template: str | None = None
+    window_secs: float = 0.0
     low_priority: bool = False
     enemy_ui_color_inverted: bool = False
     friendly_ui_color_inverted: bool = False
@@ -209,7 +209,7 @@ class Trigger(NamedTuple):
     name: str
     setting: str
     hero: Hero | None
-    template: str
+    templates: tuple[str, ...]
     conditional: bool
     expiry_secs: float
     default_response: Response

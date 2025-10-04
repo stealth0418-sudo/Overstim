@@ -98,7 +98,7 @@ class MainWindow(QMainWindow):
 
         # Partner hero
         partner_hero_enable: bool = self.settings.value("partner_hero_enable", defaultValue=False, type=bool)
-        self.partner_hero_checkbox = QCheckBox("Exclusive Beam+Resurrect for Teammate:")
+        self.partner_hero_checkbox = QCheckBox("Mercy Triggers Exclusive for Teammate:")
         self.partner_hero_checkbox.setChecked(partner_hero_enable)
         self.partner_hero_checkbox.checkStateChanged.connect(self.update_controller)
         partner_hero: str = self.settings.value("partner_hero", defaultValue="Pharah", type=str)
