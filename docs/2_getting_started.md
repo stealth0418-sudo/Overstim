@@ -16,7 +16,7 @@ Check these known issues, to be sure you are aware of them before using the prog
 - Only Windows is officially supported.
 - The display mode in the Overwatch video settings must be set to fullscreen or borderless windowed.
 - There must not be any black bars on your screen; so the aspect ratio in the Overwatch video settings must be set to
-  the monitor's native value.
+  that of your monitor. Special aspect rations like UltraWide are supported since version 2.2.
 - For some triggers, the text language in the game settings of Overwatch in the Battle.net launcher must be set to
   English.
 - Only the standard Unranked Quick Play mode is officially supported. Other modes may work as well, but there is no
