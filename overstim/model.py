@@ -71,6 +71,11 @@ class Template(NamedTuple):
     friendly_ui_color_inverted: bool = False
 
 
+class TemplateInfo(NamedTuple):
+    score: float | None = None
+    detections: int = 0
+
+
 # RESPONSE #############################################################################################################
 
 class ResponseType(enum.Enum):
@@ -213,3 +218,23 @@ class Trigger(NamedTuple):
     conditional: bool
     expiry_secs: float
     default_response: Response
+
+
+class TriggerInfo(NamedTuple):
+    score: float | None = None
+    detections: int = 0
+    triggers: int = 0
+    intensities: list[float] = []
+
+
+# CONTROLLER ###########################################################################################################
+
+class ControllerInfo(NamedTuple):
+    modifier: float = 0.0
+    vibe_intensity: float = 0.0
+    current_hero: Hero = Hero.OTHER
+    devices_connected: int = 0
+    fps: int = 0
+    calculation_time: float = 0.0
+    trigger_infos: dict[str, TriggerInfo] = {}
+    template_infos: dict[str, TemplateInfo] = {}

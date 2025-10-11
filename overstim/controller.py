@@ -23,32 +23,14 @@ import os
 import time
 from collections import defaultdict
 from collections.abc import Mapping, Callable, Sequence
-from typing import NamedTuple
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
 from .data import normalize_hero_name
-from .model import Trigger, Response, Hero
+from .model import Trigger, Response, Hero, TriggerInfo, TemplateInfo, ControllerInfo
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
-
-
-class TriggerInfo(NamedTuple):
-    score: float | None = None
-    detections: int = 0
-    triggers: int = 0
-    intensities: list[float] = []
-
-
-class ControllerInfo(NamedTuple):
-    modifier: float = 0.0
-    vibe_intensity: float = 0.0
-    current_hero: Hero = Hero.OTHER
-    devices_connected: int = 0
-    fps: int = 0
-    calculation_time: float = 0.0
-    trigger_infos: dict[str, TriggerInfo] = {}
 
 
 class Controller:
@@ -136,24 +118,26 @@ class Controller:
             for trigger, response in self.responses[self.hero]:
 
                 # Make a new detection
-                detection_count = 1000000
-                detection_score = 1000000.0
+                template_info = TemplateInfo(score=1000000.0, detections=1000000)
                 for template in trigger.templates:
                     if "<hero>" in template:
                         if self.partner_hero_enable:
                             template = template.replace("<hero>", normalize_hero_name(self.partner_hero))
                         else:
                             continue
-                    detection_count_, detection_score_ = self.computer_vision.detect(template, current_time)
-                    detection_count = min(detection_count, detection_count_)
-                    detection_score = min(detection_score, detection_score_)
-                    if detection_count <= 0:
+                    template_info_ = self.computer_vision.detect(template, current_time)
+                    template_info = TemplateInfo(
+                        score=min(template_info.score, template_info_.score),
+                        detections=min(template_info.detections, template_info_.detections))
+                    if template_info.detections <= 0:
                         break
+                if template_info.detections == 1000000:
+                    template_info = TemplateInfo()
 
                 # Toggle conditional triggers
                 if trigger.conditional:
-                    trigger_count = detection_count
-                    condition = detection_count > 0
+                    trigger_count = template_info.detections
+                    condition = template_info.detections > 0
                     self.vibe_manager.toggle_vibe_to_condition(trigger, response, condition)
 
                 # Handle non-conditional triggers
@@ -166,7 +150,7 @@ class Controller:
                     trigger_count = len(trigger_starting_times[trigger.name])
 
                     # Calculate new triggers
-                    new_trigger_count = max(detection_count - trigger_count, 0)
+                    new_trigger_count = max(template_info.detections - trigger_count, 0)
 
                     # Workaround to prevent Save for Resurrects
                     if trigger.name != "Save" or not trigger_starting_times["Resurrect"]:
@@ -177,8 +161,8 @@ class Controller:
 
                 # Create trigger info
                 trigger_infos[trigger.name] = TriggerInfo(
-                    score=detection_score,
-                    detections=detection_count,
+                    score=template_info.score,
+                    detections=template_info.detections,
                     triggers=trigger_count,
                     intensities=self.vibe_manager.all_intensities[trigger.name])
 
@@ -195,7 +179,8 @@ class Controller:
                 devices_connected=len(devices),
                 fps=self.fps_calculator.update(current_time),
                 calculation_time=processing_time_end - processing_time_start,
-                trigger_infos=trigger_infos))
+                trigger_infos=trigger_infos,
+                template_infos=self.computer_vision.detections))
 
         await self.vibe_manager.stop_all_devices(self.get_devices())
         logging.info("Stopped.")

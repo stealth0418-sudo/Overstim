@@ -41,10 +41,10 @@ class TemplateTests(unittest.TestCase):
             assert image is not None, f'Failed to load image: {file_path}'
             computer_vision.frame = image
             computer_vision.capture_frame()
-            count, score = computer_vision.detect(
+            template_info = computer_vision.detect(
                 template_name=template.name,
                 current_time=0.0)
-            self.assertGreater(count, 0, f'Failed to detect {template.name}')
+            self.assertGreater(template_info.detections, 0, f'Failed to detect {template.name}')
 
 
 if __name__ == "__main__":

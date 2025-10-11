@@ -28,11 +28,11 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
 from PySide6.QtWidgets import (
     QMainWindow, QVBoxLayout, QWidget, QGridLayout, QComboBox, QLabel, QDialog, QMessageBox, QProgressBar, QTreeWidget,
     QTreeWidgetItem, QLineEdit, QSpinBox, QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox,
-    QDialogButtonBox, QSizePolicy, QGroupBox)
+    QDialogButtonBox, QSizePolicy, QGroupBox, QSplitter)
 from pynput import keyboard
 
-from .controller import Controller, ControllerInfo, TriggerInfo
-from .data import TRIGGERS_HERO_DICT, HEROES
+from .controller import Controller, ControllerInfo, TriggerInfo, TemplateInfo
+from .data import TRIGGERS_HERO_DICT, HEROES, TEMPLATES
 from .model import Trigger, Response, ResponseType, Pattern, Hero
 from .utils import Config, format_enum
 
@@ -59,9 +59,19 @@ class MainWindow(QMainWindow):
 
         # INITIALIZE USER INTERFACE ####################################################################################
 
+        # Template box
+        self.template_tree = QTreeWidget()
+        self.template_tree.setHeaderLabels(['Template', 'Score', 'Detections'])
+        self.template_tree.setRootIsDecorated(False)
+        for template in TEMPLATES:
+            item = QTreeWidgetItem([template.name])
+            item.setData(0, Qt.UserRole, template)
+            self.template_tree.addTopLevelItem(item)
+        self.template_tree.header().setSectionResizeMode(QHeaderView.ResizeToContents)
+
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
-        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active", "SCR", "DTC", "TRG"])
+        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active", "TRG"])
         for hero in Hero:
             item = QTreeWidgetItem([format_enum(hero)])
             item.setData(0, Qt.UserRole, hero)
@@ -78,9 +88,6 @@ class MainWindow(QMainWindow):
         self.trigger_tree.header().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_tree.itemChanged.connect(self.slot_trigger_changed)
         self.trigger_tree.itemDoubleClicked.connect(self.slot_trigger_double_click)
-        self.trigger_tree.setColumnHidden(4, not self.config.show_debug_info)
-        self.trigger_tree.setColumnHidden(5, not self.config.show_debug_info)
-        self.trigger_tree.setColumnHidden(6, not self.config.show_debug_info)
         self.update_trigger_table()
 
         # Hero selection
@@ -129,16 +136,22 @@ class MainWindow(QMainWindow):
         vibe_intensity.addWidget(self.vibe_intensity_bar, 1, 1)
 
         # Widget layout
-        central_layout = QVBoxLayout()
-        central_layout.addLayout(hero_layout)
-        central_layout.addWidget(self.trigger_tree)
-        central_layout.addLayout(vibe_intensity)
-        central_widget = QWidget()
-        central_widget.setLayout(central_layout)
+        self.left_pane = QWidget()
+        left_layout = QVBoxLayout(self.left_pane)
+        left_layout.addLayout(hero_layout)
+        left_layout.addWidget(self.trigger_tree)
+        left_layout.addLayout(vibe_intensity)
+        self.right_pane = QWidget()
+        right_layout = QVBoxLayout(self.right_pane)
+        right_layout.addWidget(self.template_tree)
+        central_widget = QSplitter(Qt.Horizontal)
+        central_widget.setChildrenCollapsible(False)
+        central_widget.addWidget(self.left_pane)
+        central_widget.addWidget(self.right_pane)
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim")
         self.setWindowIcon(QIcon(os.path.join(self.path_assets, "icon.ico")))
-        self.resize(440, 500)
+        self.update_window_layout()
 
         # TOOL BAR #####################################################################################################
 
@@ -234,6 +247,14 @@ class MainWindow(QMainWindow):
             return
         self.pynput_listener.stop()
         event.accept()
+
+    def update_window_layout(self) -> None:
+        if self.config.show_debug_info:
+            self.right_pane.show()
+            self.resize(780, 500)
+        else:
+            self.right_pane.hide()
+            self.resize(440, 500)
 
     def get_settings_response(self, hero: Hero, trigger: Trigger) -> Response:
         key = f"{hero.name}/{trigger.setting}/response"
@@ -457,13 +478,18 @@ class MainWindow(QMainWindow):
                     intensities_str = ""
                 child.setText(3, intensities_str)
                 # Debug information
-                if self.config.show_debug_info:
-                    child.setText(4, f"{trigger_info.score * 100:.1f}" if trigger_info.score is not None else "")
-                    child.setForeground(4, self.color_highlight if trigger_info.detections else self.color_default)
-                    child.setText(5, str(trigger_info.detections))
-                    child.setForeground(5, self.color_highlight if trigger_info.detections else self.color_default)
-                    child.setText(6, str(trigger_info.triggers))
-                    child.setForeground(6, self.color_highlight if trigger_info.triggers else self.color_default)
+                child.setText(4, str(trigger_info.triggers))
+                child.setForeground(4, self.color_highlight if trigger_info.triggers else self.color_default)
+        # Update template tree
+        if self.config.show_debug_info:
+            for index in range(self.template_tree.topLevelItemCount()):
+                item = self.template_tree.topLevelItem(index)
+                template = item.data(0, Qt.UserRole)
+                template_info = controller_info.template_infos.get(template.name, TemplateInfo())
+                item.setText(1, f"{template_info.score * 100:.1f}" if template_info.score is not None else "")
+                item.setForeground(1, self.color_highlight if template_info.detections else self.color_default)
+                item.setText(2, str(template_info.detections))
+                item.setForeground(2, self.color_highlight if template_info.detections else self.color_default)
 
     def update_trigger_table(self) -> None:
         self.trigger_tree.blockSignals(True)
@@ -493,9 +519,7 @@ class MainWindow(QMainWindow):
             else:
                 self.set_settings_config(self.config)
         # Set debug info columns visibility
-        self.trigger_tree.setColumnHidden(4, not self.config.show_debug_info)
-        self.trigger_tree.setColumnHidden(5, not self.config.show_debug_info)
-        self.trigger_tree.setColumnHidden(6, not self.config.show_debug_info)
+        self.update_window_layout()
 
     def slot_reset_button(self) -> None:
         message_box = QMessageBox(self)

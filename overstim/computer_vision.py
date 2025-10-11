@@ -26,7 +26,7 @@ import dxcam_cpp
 import numpy
 
 from .data import TEMPLATES_DICT, TEMPLATES
-from .model import Template, BASE_HEIGHT_PX, CONTROLLER_OFFSET
+from .model import Template, BASE_HEIGHT_PX, CONTROLLER_OFFSET, TemplateInfo
 from .utils import Config
 
 
@@ -63,9 +63,9 @@ class ComputerVision:
 
         # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
-        self.detections: dict[str, tuple[int, float | None]] = {}
+        self.detections: dict[str, TemplateInfo] = {}
         self.low_priority_timer: float = 0.0
-        self.detection_history: dict[str, list[tuple[int, float | None, float]]] = defaultdict(list)
+        self.detection_history: dict[str, list[tuple[float, TemplateInfo]]] = defaultdict(list)
 
     def start_capturing(self) -> None:
         self.camera.start(target_fps=self.config.max_refresh_rate, video_mode=True)
@@ -117,9 +117,9 @@ class ComputerVision:
             cv2.imshow("OverStim Preview Processed", preview)
             cv2.waitKey(1)
 
-    def _detect(self, template: Template) -> tuple[int, float]:
-        count = 0
+    def _detect(self, template: Template) -> TemplateInfo:
         score = 0.0
+        detections = 0
         template_image = self.template_images[template.name]
         mask_image = self.mask_images[template.name]
         height_px = template_image.shape[0] + template.add_size_px[1]
@@ -135,25 +135,27 @@ class ComputerVision:
             score_ = float(numpy.nanmax(result))
             score = max(score_, score)
             if score_ > template.threshold:
-                count += 1
+                detections += 1
                 if not template.detect_multiple:
                     break
         # Done
-        return count, score
+        return TemplateInfo(
+            score=score,
+            detections=detections)
 
-    def detect(self, template_name: str, current_time: float) -> tuple[int, float | None]:
+    def detect(self, template_name: str, current_time: float) -> TemplateInfo:
         # Get template object
         template = TEMPLATES_DICT[template_name]
         # Expire old detections
         while self.detection_history[template.name] and \
-                self.detection_history[template.name][0][2] < current_time - template.window_secs:
+                self.detection_history[template.name][0][0] < current_time - template.window_secs:
             del self.detection_history[template.name][0]
         # Make detection if not in cache
         if template_name not in self.detections:
             self.detections[template_name] = self._detect(template)
         # Add new detection
-        count, score = self.detections[template_name]
-        self.detection_history[template_name].append((count, score, current_time))
-        # Done
-        count, score = max(self.detection_history[template_name])[:2]
-        return count, score
+        template_info = self.detections[template_name]
+        self.detection_history[template_name].append((current_time, template_info))
+        # Return TemplateInfo with the highest score within the time window
+        template_info = max(self.detection_history[template_name], key=lambda time_info: time_info[1].score)[1]
+        return template_info
