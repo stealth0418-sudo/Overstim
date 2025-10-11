@@ -132,6 +132,8 @@ class ComputerVision:
                 frame_y_px += CONTROLLER_OFFSET[1]
             cropped_frame = self.frame[frame_y_px:frame_y_px + height_px, frame_x_px:frame_x_px + width_px]
             result = cv2.matchTemplate(cropped_frame, template_image, cv2.TM_CCOEFF_NORMED, None, mask_image)
+            if numpy.isnan(result).any():
+                continue
             score_ = float(numpy.nanmax(result))
             score = max(score_, score)
             if score_ > template.threshold:
@@ -141,21 +143,25 @@ class ComputerVision:
         # Done
         return TemplateInfo(
             score=score,
-            detections=detections)
+            detections=detections,
+            age_secs=0.0)
 
     def detect(self, template_name: str, current_time: float) -> TemplateInfo:
+        # Return the detection of the cache for this frame if possible
+        if template_name in self.detections:
+            return self.detections[template_name]
         # Get template object
         template = TEMPLATES_DICT[template_name]
-        # Expire old detections
+        # Expire old detections in the time window
         while self.detection_history[template.name] and \
                 self.detection_history[template.name][0][0] < current_time - template.window_secs:
             del self.detection_history[template.name][0]
-        # Make detection if not in cache
-        if template_name not in self.detections:
-            self.detections[template_name] = self._detect(template)
-        # Add new detection
-        template_info = self.detections[template_name]
+        # Put a new detection in the time window
+        template_info = self._detect(template)
         self.detection_history[template_name].append((current_time, template_info))
-        # Return TemplateInfo with the highest score within the time window
-        template_info = max(self.detection_history[template_name], key=lambda time_info: time_info[1].score)[1]
+        # Cache the TemplateInfo with the highest score within the time window
+        timestamp, template_info = max(self.detection_history[template_name], key=lambda time_info: time_info[1].score)
+        template_info = template_info._replace(age_secs=current_time - timestamp)
+        self.detections[template_name] = template_info
+        # Done
         return template_info

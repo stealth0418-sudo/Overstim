@@ -61,7 +61,7 @@ class MainWindow(QMainWindow):
 
         # Template box
         self.template_tree = QTreeWidget()
-        self.template_tree.setHeaderLabels(['Template', 'Score', 'Detections'])
+        self.template_tree.setHeaderLabels(["Template", "Score", "Detections", "Age"])
         self.template_tree.setRootIsDecorated(False)
         for template in TEMPLATES:
             item = QTreeWidgetItem([template.name])
@@ -490,6 +490,7 @@ class MainWindow(QMainWindow):
                 item.setForeground(1, self.color_highlight if template_info.detections else self.color_default)
                 item.setText(2, str(template_info.detections))
                 item.setForeground(2, self.color_highlight if template_info.detections else self.color_default)
+                item.setText(3, f"{template_info.age_secs:.1f} secs" if template_info.age_secs is not None else "")
 
     def update_trigger_table(self) -> None:
         self.trigger_tree.blockSignals(True)
@@ -651,12 +652,13 @@ class ResponseDialog(QDialog):
         self.adjustPosition(self.parentWidget())
 
     def get_response(self) -> Response:
-        response = Response(type=ResponseType(self.type_combo.currentIndex() + 1),
-                            intensity=float(self.intensity_spin.value()) / 100.0,
-                            duration=self.duration_spin.value(),
-                            pattern=Pattern.from_str(self.pattern_edit.text()),
-                            pattern_loop=self.pattern_loop_spin.value(),
-                            disconnect_buffer_secs=self.disconnect_buffer_spin.value())
+        response = Response(
+            type=ResponseType(self.type_combo.currentIndex() + 1),
+            intensity=float(self.intensity_spin.value()) / 100.0,
+            duration=self.duration_spin.value(),
+            pattern=Pattern.from_str(self.pattern_edit.text()),
+            pattern_loop=self.pattern_loop_spin.value(),
+            disconnect_buffer_secs=self.disconnect_buffer_spin.value())
         response.validate()
         return response
 

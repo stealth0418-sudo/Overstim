@@ -264,7 +264,7 @@ for hero in HEROES:
         name=f"mercy_resurrects_{normalize_hero_name(hero)}",
         points=(Point(918, 302, Reference.CENTER),),
         threshold=0.8,
-        window_secs=10.0))
+        window_secs=4.0))
 
 
 TRIGGERS: list[Trigger] = [

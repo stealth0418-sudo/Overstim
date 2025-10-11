@@ -74,6 +74,7 @@ class Template(NamedTuple):
 class TemplateInfo(NamedTuple):
     score: float | None = None
     detections: int = 0
+    age_secs: float | None = None
 
 
 # RESPONSE #############################################################################################################
