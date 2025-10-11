@@ -12,6 +12,10 @@
   ultimate key (Q). This gives the user agency over the intensity (in contrast to the other triggers) and serves as a
   special reward, and maybe a setup for a happy end!
 
+#### Fixed
+
+- Fixed Endorsement Received trigger during Play Of The Game
+
 ### 2.4.2 - 2025-08-10
 #### Added
 

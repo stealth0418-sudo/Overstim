@@ -131,10 +131,10 @@ TEMPLATES: list[Template] = [
         low_priority=True),
     Template(
         name="endorsement",
-        points=(Point(73, 936, Reference.LEFT),
-                Point(73, 890, Reference.LEFT),
-                Point(73, 641, Reference.LEFT),
-                Point(73, 595, Reference.LEFT)),
+        points=(Point(73, 936, Reference.LEFT),   # Main menu
+                Point(73, 890, Reference.LEFT),   # Main menu, with chat
+                Point(73, 616, Reference.LEFT),   # POTG
+                Point(73, 570, Reference.LEFT)),  # POTG, with chat
         low_priority=True),
     Template(
         name="overtime",
@@ -548,7 +548,7 @@ TRIGGERS: list[Trigger] = [
         hero=None,
         templates=("endorsement",),
         conditional=False,
-        expiry_secs=1.0,
+        expiry_secs=4.83,
         default_response=Response(
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
