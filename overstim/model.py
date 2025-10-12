@@ -73,10 +73,10 @@ class Template(NamedTuple):
 
 
 class TemplateInfo(NamedTuple):
-    score: float | None = None
-    detections: int = 0
-    time_secs: float = 0.0
-    age_secs: float | None = None
+    score: float
+    detections: int
+    time_secs: float
+    age_secs: float
 
 
 # RESPONSE #############################################################################################################
@@ -224,7 +224,6 @@ class Trigger(NamedTuple):
 
 
 class TriggerInfo(NamedTuple):
-    score: float | None = None
     detections: int = 0
     triggers: int = 0
     intensities: list[float] = []

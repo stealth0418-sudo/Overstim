@@ -27,7 +27,7 @@ from collections.abc import Mapping, Callable, Sequence
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
-from .model import Trigger, Response, Hero, TriggerInfo, TemplateInfo, ControllerInfo
+from .model import Trigger, Response, Hero, TriggerInfo, ControllerInfo
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
 
@@ -117,23 +117,22 @@ class Controller:
             for trigger, response in self.responses[self.hero]:
 
                 # Make a new detection
-                template_info = TemplateInfo(score=1000000.0, detections=1000000)
+                detection_count = 1000000
                 for template in trigger.templates:
                     if not self.teammate_enable and template.endswith('teammate'):
                             continue
-                    template_info_ = self.computer_vision.detect(template, self.teammate_hero, current_time)
-                    template_info = TemplateInfo(
-                        score=min(template_info.score, template_info_.score),
-                        detections=min(template_info.detections, template_info_.detections))
-                    if template_info.detections <= 0:
+                    template_info = self.computer_vision.detect(template, self.teammate_hero, current_time)
+                    detection_count = min(detection_count, template_info.detections)
+                    if detection_count <= 0:
                         break
-                if template_info.detections == 1000000:
-                    template_info = TemplateInfo()
+                if detection_count == 1000000:
+                    logging.warning(f"Trigger {trigger.name} has no templates")
+                    detection_count = 0
 
                 # Toggle conditional triggers
                 if trigger.conditional:
-                    trigger_count = template_info.detections
-                    condition = template_info.detections > 0
+                    trigger_count = detection_count
+                    condition = detection_count > 0
                     self.vibe_manager.toggle_vibe_to_condition(trigger, response, condition)
 
                 # Handle non-conditional triggers
@@ -146,7 +145,7 @@ class Controller:
                     trigger_count = len(trigger_starting_times[trigger.name])
 
                     # Calculate new triggers
-                    new_trigger_count = max(template_info.detections - trigger_count, 0)
+                    new_trigger_count = max(detection_count - trigger_count, 0)
 
                     # Workaround to prevent Save for Resurrects
                     if trigger.name != "Save" or not trigger_starting_times["Resurrect"]:
@@ -157,8 +156,7 @@ class Controller:
 
                 # Create trigger info
                 trigger_infos[trigger.name] = TriggerInfo(
-                    score=template_info.score,
-                    detections=template_info.detections,
+                    detections=detection_count,
                     triggers=trigger_count,
                     intensities=self.vibe_manager.all_intensities[trigger.name])
 

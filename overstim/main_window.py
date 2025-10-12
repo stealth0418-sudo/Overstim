@@ -31,9 +31,9 @@ from PySide6.QtWidgets import (
     QDialogButtonBox, QSizePolicy, QGroupBox, QSplitter)
 from pynput import keyboard
 
-from .controller import Controller, ControllerInfo, TriggerInfo, TemplateInfo
+from .controller import Controller
 from .data import TRIGGERS_HERO_DICT, HEROES, TEMPLATES
-from .model import Trigger, Response, ResponseType, Pattern, Hero
+from .model import Trigger, Response, ResponseType, Pattern, Hero, ControllerInfo, TriggerInfo
 from .utils import Config, format_enum
 
 
@@ -485,12 +485,19 @@ class MainWindow(QMainWindow):
             for index in range(self.template_tree.topLevelItemCount()):
                 item = self.template_tree.topLevelItem(index)
                 template = item.data(0, Qt.UserRole)
-                template_info = controller_info.template_infos.get(template.name, TemplateInfo())
-                item.setText(1, f"{template_info.score * 100:.1f}" if template_info.score is not None else "")
-                item.setForeground(1, self.color_highlight if template_info.detections else self.color_default)
-                item.setText(2, str(template_info.detections))
-                item.setForeground(2, self.color_highlight if template_info.detections else self.color_default)
-                item.setText(3, f"{template_info.age_secs:.1f} secs" if template_info.age_secs is not None else "")
+                try:
+                    template_info = controller_info.template_infos[template.name]
+                except KeyError:
+                    item.setText(1, "")
+                    item.setText(2, "")
+                    item.setText(3, "")
+                else:
+                    item.setText(1, f"{template_info.score * 100:.1f}")
+                    item.setForeground(1, self.color_highlight if template_info.detections else self.color_default)
+                    item.setText(2, str(template_info.detections))
+                    item.setForeground(2, self.color_highlight if template_info.detections else self.color_default)
+                    item.setText(3, f"{template_info.age_secs:.1f} secs")
+                    item.setForeground(3, self.color_highlight if template_info.age_secs else self.color_default)
 
     def update_trigger_table(self) -> None:
         self.trigger_tree.blockSignals(True)
