@@ -169,8 +169,8 @@ class ComputerVision:
         # Put a new detection in the time window
         template_info = self._detect(template, teammate_hero, current_time)
         self.detections_window[template_name].append(template_info)
-        # Cache the TemplateInfo with the highest score within the time window
-        template_info = max(self.detections_window[template_name], key=lambda ti: (ti.score, ti.time_secs))
+        # Cache the TemplateInfo with the most detections within the time window
+        template_info = max(self.detections_window[template_name], key=lambda ti: (ti.detections, ti.time_secs))
         if current_time != template_info.time_secs:
             template_info = template_info._replace(age_secs=current_time - template_info.time_secs)
         self.detections_frame[template_name] = template_info
