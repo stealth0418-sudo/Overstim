@@ -163,7 +163,6 @@ class Controller:
 
             if self.hero_auto_detect and self.detected_hero is not self.hero:
                 logging.info(f"Hero switch detected: {self.detected_hero}")
-                self.vibe_manager.clear_vibes()
                 self.switch_hero(self.hero_auto_detect, self.detected_hero)
 
             processing_time_end = time.time()
@@ -198,7 +197,7 @@ class Controller:
             teammate_enable: bool,
             teammate_hero: str,
     ) -> None:
-        self.switch_hero(hero_auto_detect, hero)
+        self.switch_hero(hero_auto_detect, hero)  # Also clears vibes for no longer included responses
         self.responses = responses
         self.teammate_enable = teammate_enable and hero is Hero.MERCY
         self.teammate_hero = teammate_hero
@@ -207,3 +206,4 @@ class Controller:
         self.hero_auto_detect = hero_auto_detect
         if not hero_auto_detect:
             self.hero = hero
+        self.vibe_manager.clear_vibes()

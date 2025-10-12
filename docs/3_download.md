@@ -10,7 +10,7 @@
 #### Added
 
 - The new optional feature **Mercy Triggers Exclusive for Teammate** encourages a pocket playstyle by connecting the
-  reward to a specific teammate. This includes Resurrect Casting, Resurrect, Flash Heal, Healing Beam, Damage Beam,
+  vibration to a specific teammate. This includes Resurrect Casting, Resurrect, Flash Heal, Healing Beam, Damage Beam,
   Assist, and Save. The target teammate can be selected based on their hero. If you enable the checkbox, it will only
   vibrate if the abilities are applied on the selected hero.
 
@@ -21,7 +21,9 @@
 
 #### Fixed
 
-- Fixed the detection of the **Endorsement Received** trigger during Play Of The Game.
+- Fixed the detection of the Endorsement Received trigger during Play Of The Game. The location of the notification
+  changed in a recent update.
+- Fixed the vibration staying active after the trigger for it was disabled.
 
 ### 2.4.2 - 2025-08-10
 
