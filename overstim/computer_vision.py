@@ -63,9 +63,9 @@ class ComputerVision:
 
         # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
-        self.detections: dict[str, TemplateInfo] = {}
         self.low_priority_timer: float = 0.0
-        self.detection_history: dict[str, list[tuple[float, TemplateInfo]]] = defaultdict(list)
+        self.detections_frame: dict[str, TemplateInfo] = {}
+        self.detections_window: dict[str, list[TemplateInfo]] = defaultdict(list)
 
     def start_capturing(self) -> None:
         self.camera.start(target_fps=self.config.max_refresh_rate, video_mode=True)
@@ -91,11 +91,11 @@ class ComputerVision:
                                             1.0 / self.config.low_priority_refresh_rate):
             self.low_priority_timer = current_time
         if drop_low_priority_detections:
-            self.detections.clear()
+            self.detections_frame.clear()
         else:
             for template in TEMPLATES:
-                if not template.low_priority and template.name in self.detections:
-                    del self.detections[template.name]
+                if not template.low_priority and template.name in self.detections_frame:
+                    del self.detections_frame[template.name]
 
     def capture_frame(self) -> None:
         # Show preview window with original
@@ -117,7 +117,7 @@ class ComputerVision:
             cv2.imshow("OverStim Preview Processed", preview)
             cv2.waitKey(1)
 
-    def _detect(self, template: Template) -> TemplateInfo:
+    def _detect(self, template: Template, current_time: float) -> TemplateInfo:
         score = 0.0
         detections = 0
         template_image = self.template_images[template.name]
@@ -144,24 +144,26 @@ class ComputerVision:
         return TemplateInfo(
             score=score,
             detections=detections,
+            time_secs=current_time,
             age_secs=0.0)
 
     def detect(self, template_name: str, current_time: float) -> TemplateInfo:
         # Return the detection of the cache for this frame if possible
-        if template_name in self.detections:
-            return self.detections[template_name]
+        if template_name in self.detections_frame:
+            return self.detections_frame[template_name]
         # Get template object
         template = TEMPLATES_DICT[template_name]
         # Expire old detections in the time window
-        while self.detection_history[template.name] and \
-                self.detection_history[template.name][0][0] < current_time - template.window_secs:
-            del self.detection_history[template.name][0]
+        while self.detections_window[template.name] and \
+                self.detections_window[template.name][0][0] < current_time - template.window_secs:
+            del self.detections_window[template.name][0]
         # Put a new detection in the time window
-        template_info = self._detect(template)
-        self.detection_history[template_name].append((current_time, template_info))
+        template_info = self._detect(template, current_time)
+        self.detections_window[template_name].append(template_info)
         # Cache the TemplateInfo with the highest score within the time window
-        timestamp, template_info = max(self.detection_history[template_name], key=lambda time_info: time_info[1].score)
-        template_info = template_info._replace(age_secs=current_time - timestamp)
-        self.detections[template_name] = template_info
+        template_info = max(self.detections_window[template_name], key=lambda time_info: time_info.score)
+        if current_time != template_info.time_secs:
+            template_info = template_info._replace(age_secs=current_time - template_info.time_secs)
+        self.detections_frame[template_name] = template_info
         # Done
         return template_info

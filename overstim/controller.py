@@ -180,7 +180,7 @@ class Controller:
                 fps=self.fps_calculator.update(current_time),
                 calculation_time=processing_time_end - processing_time_start,
                 trigger_infos=trigger_infos,
-                template_infos=self.computer_vision.detections))
+                template_infos=self.computer_vision.detections_frame))
 
         await self.vibe_manager.stop_all_devices(self.get_devices())
         logging.info("Stopped.")
