@@ -115,7 +115,7 @@ class MainWindow(QMainWindow):
         self.teammate_combo.setCurrentText(teammate_hero)
         self.teammate_combo.currentIndexChanged.connect(self.update_controller)
         hero_layout = QGridLayout()
-        hero_layout.addWidget(QLabel("Playing hero:"), 0, 0)
+        hero_layout.addWidget(QLabel("Playing hero:"), 0, 0)  # TODO: Checkbox hero_select_enable is hidden
         hero_layout.addWidget(self.hero_select_combo, 0, 1)
         hero_layout.addWidget(self.teammate_checkbox, 1, 0)
         hero_layout.addWidget(self.teammate_combo, 1, 1)
@@ -125,8 +125,8 @@ class MainWindow(QMainWindow):
         self.modifier_bar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.modifier_bar.setRange(0, 1000)
         vibe_intensity = QGridLayout()
-        vibe_intensity.addWidget(QLabel("Modifier:"), 0, 0)
-        vibe_intensity.addWidget(self.modifier_bar, 0, 1)
+        # vibe_intensity.addWidget(QLabel("Modifier:"), 0, 0)
+        # vibe_intensity.addWidget(self.modifier_bar, 0, 1)  # TODO: Progress bar modifier_bar is hidden
 
         # Vibration progress bar
         self.vibe_intensity_bar = QProgressBar()
