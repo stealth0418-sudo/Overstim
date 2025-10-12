@@ -904,7 +904,7 @@ class AboutDialog(QDialog):
         <p><b>OverStim {}</b><br>
         Controls sex toys based on the game Overwatch 2</p>
 
-        <p>Copyright © 2023-2025 cryo-es<br>
+        <p>Copyright © 2023-2025 <a href="https://github.com/cryo-es/OverStim">cryo-es</a><br>
         Copyright © 2024-2025 <a href="mailto:pharmercy69@protonmail.ch">Pharmercy69</a></p>
 
         <p>Homepage:<br>
