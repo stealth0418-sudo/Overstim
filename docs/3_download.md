@@ -14,7 +14,7 @@
 
 #### Fixed
 
-- Fixed Endorsement Received trigger during Play Of The Game
+- Fixed the detection of the **Endorsement Received** trigger during Play Of The Game.
 
 ### 2.4.2 - 2025-08-10
 #### Added
