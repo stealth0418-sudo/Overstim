@@ -153,6 +153,7 @@ class Controller:
                         for _ in range(new_trigger_count):
                             trigger_starting_times[trigger.name].append(current_time)
                             self.vibe_manager.add_vibe(trigger, response)
+                        trigger_count = len(trigger_starting_times[trigger.name])
 
                 # Create trigger info
                 trigger_infos[trigger.name] = TriggerInfo(

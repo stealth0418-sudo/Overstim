@@ -250,9 +250,11 @@ class MainWindow(QMainWindow):
 
     def update_window_layout(self) -> None:
         if self.config.show_debug_info:
+            self.trigger_tree.setColumnHidden(4, False)
             self.right_pane.show()
             self.resize(780, 500)
         else:
+            self.trigger_tree.setColumnHidden(4, True)
             self.right_pane.hide()
             self.resize(440, 500)
 
@@ -478,8 +480,9 @@ class MainWindow(QMainWindow):
                     intensities_str = ""
                 child.setText(3, intensities_str)
                 # Debug information
-                child.setText(4, str(trigger_info.triggers))
-                child.setForeground(4, self.color_highlight if trigger_info.triggers else self.color_default)
+                if self.config.show_debug_info:
+                    child.setText(4, str(trigger_info.triggers))
+                    child.setForeground(4, self.color_highlight if trigger_info.triggers else self.color_default)
         # Update template tree
         if self.config.show_debug_info:
             for index in range(self.template_tree.topLevelItemCount()):
@@ -786,10 +789,7 @@ class ConfigDialog(QDialog):
         # Show detection scores
         self.show_debug_info = QCheckBox()
         self.show_debug_info.setToolTip(
-            "This shows some debug information in extra columns: "
-            "SCR = Computer Vision detection dcore. "
-            "DTC = Live number of detections based on the score. "
-            "TRG = Live number of active triggers based on their individual expiry time.")
+            "This shows some debug information about triggers and templates.")
         layout_3.addRow(QLabel("Show Debug Information:"), self.show_debug_info)
 
         # Preview window
