@@ -107,11 +107,11 @@ TEMPLATES: list[Template] = [
         name="being_orbed",
         points=(Point(465, 760, Reference.LEFT),),
         add_size_px=(120, 0)),
-    Template(
-        name="ultimate",
-        points=(Point(950, 912, Reference.CENTER),),
-        threshold=0.75,
-        low_priority=True),
+    # Template(
+    #     name="ultimate",
+    #     points=(Point(950, 912, Reference.CENTER),),
+    #     threshold=0.75,
+    #     low_priority=True),
     Template(
         name="endorsement",
         points=(Point(73, 936, Reference.LEFT),   # Main menu
@@ -125,16 +125,16 @@ TEMPLATES: list[Template] = [
         add_size_px=(23, 0),
         threshold=0.6,
         low_priority=True),
-    Template(
-        name="victory",
-        points=(Point(1059, 463, Reference.CENTER),),
-        threshold=0.75,
-        low_priority=True),
-    Template(
-        name="defeat",
-        points=(Point(951, 464, Reference.CENTER),),
-        threshold=0.75,
-        low_priority=True),
+    # Template(
+    #     name="victory",
+    #     points=(Point(1059, 463, Reference.CENTER),),
+    #     threshold=0.75,
+    #     low_priority=True),
+    # Template(
+    #     name="defeat",
+    #     points=(Point(951, 464, Reference.CENTER),),
+    #     threshold=0.75,
+    #     low_priority=True),
     Template(
         name="killcam",
         points=(Point(874, 983, Reference.CENTER),),
@@ -477,17 +477,17 @@ TRIGGERS: list[Trigger] = [
         default_response=Response(
             type=ResponseType.CONSTANT,
             intensity=0.3)),
-    Trigger(
-        name="Ultimate",
-        setting="ULTIMATE",
-        hero=None,
-        templates=("ultimate",),
-        conditional=True,
-        expiry_secs=0.0,
-        default_response=Response(
-            type=ResponseType.CONSTANT,
-            intensity=0.05,
-            disconnect_buffer_secs=0.5)),
+    # Trigger(
+    #     name="Ultimate",
+    #     setting="ULTIMATE",
+    #     hero=None,
+    #     templates=("ultimate",),
+    #     conditional=True,
+    #     expiry_secs=0.0,
+    #     default_response=Response(
+    #         type=ResponseType.CONSTANT,
+    #         intensity=0.05,
+    #         disconnect_buffer_secs=0.5)),
     Trigger(
         name="Overtime",
         setting="OVERTIME",
