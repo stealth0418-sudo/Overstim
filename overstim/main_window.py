@@ -45,7 +45,7 @@ class MainWindow(QMainWindow):
         self.path_assets = path_assets
         self.path_log = path_log
         self.color_default = self.palette().color(QPalette.WindowText)
-        self.color_highlight = QColor('#FE0080')
+        self.color_highlight = QColor("#FE0080")
         self.current_hero: Hero | None = None
 
         # INITIALIZE SETTINGS ##########################################################################################
@@ -103,22 +103,22 @@ class MainWindow(QMainWindow):
         self.hero_select_combo.setCurrentIndex(hero_select_index)
         self.hero_select_combo.currentIndexChanged.connect(self.update_controller)
 
-        # Partner hero
-        partner_hero_enable: bool = self.settings.value("partner_hero_enable", defaultValue=False, type=bool)
-        self.partner_hero_checkbox = QCheckBox("Mercy Triggers Exclusive for Teammate:")
-        self.partner_hero_checkbox.setChecked(partner_hero_enable)
-        self.partner_hero_checkbox.checkStateChanged.connect(self.update_controller)
-        partner_hero: str = self.settings.value("partner_hero", defaultValue="Pharah", type=str)
-        self.partner_hero_combo = QComboBox()
-        self.partner_hero_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.partner_hero_combo.addItems(HEROES)
-        self.partner_hero_combo.setCurrentText(partner_hero)
-        self.partner_hero_combo.currentIndexChanged.connect(self.update_controller)
+        # Teammate hero
+        teammate_enable: bool = self.settings.value("teammate_enable", defaultValue=False, type=bool)
+        self.teammate_checkbox = QCheckBox("Mercy Triggers Exclusive for Teammate:")
+        self.teammate_checkbox.setChecked(teammate_enable)
+        self.teammate_checkbox.checkStateChanged.connect(self.update_controller)
+        teammate_hero: str = self.settings.value("teammate_hero", defaultValue="Pharah", type=str)
+        self.teammate_combo = QComboBox()
+        self.teammate_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.teammate_combo.addItems(sorted(HEROES.keys()))
+        self.teammate_combo.setCurrentText(teammate_hero)
+        self.teammate_combo.currentIndexChanged.connect(self.update_controller)
         hero_layout = QGridLayout()
         hero_layout.addWidget(self.hero_select_checkbox, 0, 0)
         hero_layout.addWidget(self.hero_select_combo, 0, 1)
-        hero_layout.addWidget(self.partner_hero_checkbox, 1, 0)
-        hero_layout.addWidget(self.partner_hero_combo, 1, 1)
+        hero_layout.addWidget(self.teammate_checkbox, 1, 0)
+        hero_layout.addWidget(self.teammate_combo, 1, 1)
 
         # Modifier progress bar
         self.modifier_bar = QProgressBar()
@@ -388,10 +388,10 @@ class MainWindow(QMainWindow):
         self.settings.setValue("hero_select_enable", hero_select_enable)
         hero_select_index = self.hero_select_combo.currentIndex()
         self.settings.setValue("hero_select", hero_select_index)
-        partner_hero_enable = self.partner_hero_checkbox.isChecked()
-        self.settings.setValue("partner_hero_enable", partner_hero_enable)
-        partner_hero = self.partner_hero_combo.currentText()
-        self.settings.setValue("partner_hero", partner_hero)
+        teammate_enable = self.teammate_checkbox.isChecked()
+        self.settings.setValue("teammate_enable", teammate_enable)
+        teammate_hero = self.teammate_combo.currentText()
+        self.settings.setValue("teammate_hero", teammate_hero)
         # Only update the controller if it is running
         if self.controller_thread is None:
             return
@@ -420,8 +420,8 @@ class MainWindow(QMainWindow):
             hero_auto_detect=hero_auto_detect,
             hero=hero,
             responses=responses,
-            partner_hero_enable=partner_hero_enable,
-            partner_hero=partner_hero)
+            teammate_enable=teammate_enable,
+            teammate_hero=teammate_hero)
 
     def update_controller_info(self, controller_info: ControllerInfo | None = None) -> None:
         # Get status texts

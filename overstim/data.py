@@ -17,72 +17,55 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
-import unicodedata
-
 from .model import Reference, Point, Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
 
 
-def normalize_hero_name(text: str) -> str:
-    # Decompose characters (e.g. “é” → “e´”)
-    normalized = unicodedata.normalize('NFKD', text)
-    # Encode to ASCII, dropping anything that can’t be represented
-    ascii_bytes = normalized.encode('ascii', 'ignore')
-    ascii_text = ascii_bytes.decode('ascii')
-    # Convert to snake case
-    snake_case = (ascii_text.lower()
-                  .replace(".", "")
-                  .replace(":", "")
-                  .replace(" ", "_"))
-    # Done
-    return snake_case
-
-
-HEROES: list[str] = [
-    'Ana',
-    'Ashe',
-    'Babtiste',
-    'Bastion',
-    'Brigitte',
-    'Cassidy',
-    'Doomfist',
-    'D.Va',
-    'Echo',
-    'Freja',
-    'Genji',
-    'Hanzo',
-    'Hazard',
-    'Illari',
-    'Junker Queen',
-    'Junkrat',
-    'Juno',
-    'Kiriko',
-    'Lifeweaver',
-    'Lúcio',
-    'Mauga',
-    'Mei',
-    'Mercy',
-    'Moira',
-    'Orisa',
-    'Pharah',
-    'Ramattra',
-    'Reaper',
-    'Reinhardt',
-    'Roadhog',
-    'Sigma',
-    'Sojourn',
-    'Soldier: 76',
-    'Sombra',
-    'Symmetra',
-    'Torbjörn',
-    'Tracer',
-    'Venture',
-    'Widowmaker',
-    'Winston',
-    'Wrecking Ball',
-    'Wuyang',
-    'Zarya',
-    'Zenyatta',
-]
+HEROES: dict[str, str] = {
+    "Ana": "ana",
+    "Ashe": "ashe",
+    "Babtiste": "babtiste",
+    "Bastion": "bastion",
+    "Brigitte": "brigitte",
+    "Cassidy": "cassidy",
+    "Doomfist": "doomfist",
+    "D.Va": "dva",
+    "Echo": "echo",
+    "Freja": "freja",
+    "Genji": "genji",
+    "Hanzo": "hanzo",
+    "Hazard": "hazard",
+    "Illari": "illari",
+    "Junker Queen": "junker_queen",
+    "Junkrat": "junkrat",
+    "Juno": "juno",
+    "Kiriko": "kiriko",
+    "Lifeweaver": "lifeweaver",
+    "Lúcio": "lucio",
+    "Mauga": "mauga",
+    "Mei": "mei",
+    "Mercy": "mercy",
+    "Moira": "moira",
+    "Orisa": "orisa",
+    "Pharah": "pharah",
+    "Ramattra": "ramattra",
+    "Reaper": "reaper",
+    "Reinhardt": "reinhardt",
+    "Roadhog": "roadhog",
+    "Sigma": "sigma",
+    "Sojourn": "sojourn",
+    "Soldier: 76": "soldier_76",
+    "Sombra": "sombra",
+    "Symmetra": "symmetra",
+    "Torbjörn": "torbjorn",
+    "Tracer": "tracer",
+    "Venture": "venture",
+    "Widowmaker": "widowmaker",
+    "Winston": "winston",
+    "Wrecking Ball": "wrecking_ball",
+    "Wuyang": "wuyang",
+    "Zarya": "zarya",
+    "Zenyatta": "zenyatta",
+}
 
 
 TEMPLATES: list[Template] = [
@@ -187,6 +170,18 @@ TEMPLATES: list[Template] = [
         points=(Point(1080, 673, Reference.CENTER),),
         threshold=0.7),
     Template(
+        name=f"mercy_beams_teammate",
+        points=(Point(926, 655, Reference.CENTER),),
+        threshold=0.8,
+        low_priority=True,
+        teammate=True),
+    Template(
+        name=f"mercy_resurrects_teammate",
+        points=(Point(918, 302, Reference.CENTER),),
+        threshold=0.8,
+        window_secs=4.0,
+        teammate=True),
+    Template(
         name="kiriko_suzu",
         points=(Point(1378, 926, Reference.RIGHT),),
         threshold=0.8),
@@ -249,30 +244,12 @@ TEMPLATES: list[Template] = [
 ]
 
 
-# Add templates for Mercy's beam target
-for hero in HEROES:
-    TEMPLATES.append(Template(
-        name=f"mercy_beams_{normalize_hero_name(hero)}",
-        points=(Point(926, 655, Reference.CENTER),),
-        threshold=0.8,
-        low_priority=True))
-
-
-# Add templates for Mercy's resurrect target
-for hero in HEROES:
-    TEMPLATES.append(Template(
-        name=f"mercy_resurrects_{normalize_hero_name(hero)}",
-        points=(Point(918, 302, Reference.CENTER),),
-        threshold=0.8,
-        window_secs=4.0))
-
-
 TRIGGERS: list[Trigger] = [
     Trigger(
         name="Resurrect Casting",
         setting="RESURRECT_CASTING",
         hero=Hero.MERCY,
-        templates=("mercy_resurrects_<hero>",
+        templates=("mercy_resurrects_teammate",
                    "mercy_resurrect_casting"),
         conditional=True,
         expiry_secs=0.0,
@@ -284,7 +261,7 @@ TRIGGERS: list[Trigger] = [
         name="Resurrect",
         setting="RESURRECT",
         hero=Hero.MERCY,
-        templates=("mercy_resurrects_<hero>",
+        templates=("mercy_resurrects_teammate",
                    "save",
                    "mercy_resurrect_cd"),
         conditional=False,
@@ -297,7 +274,7 @@ TRIGGERS: list[Trigger] = [
         name="Flash Heal",
         setting="FLASH_HEAL",
         hero=Hero.MERCY,
-        templates=("mercy_beams_<hero>",
+        templates=("mercy_beams_teammate",
                    "mercy_flash_heal",),
         conditional=False,
         expiry_secs=5.0,
@@ -309,7 +286,7 @@ TRIGGERS: list[Trigger] = [
         name="Healing Beam",
         setting="HEAL_BEAM",
         hero=Hero.MERCY,
-        templates=("mercy_beams_<hero>",
+        templates=("mercy_beams_teammate",
                    "mercy_heal_beam",),
         conditional=True,
         expiry_secs=0.0,
@@ -321,7 +298,7 @@ TRIGGERS: list[Trigger] = [
         name="Damage Beam",
         setting="DAMAGE_BEAM",
         hero=Hero.MERCY,
-        templates=("mercy_beams_<hero>",
+        templates=("mercy_beams_teammate",
                    "mercy_damage_beam",),
         conditional=True,
         expiry_secs=0.0,

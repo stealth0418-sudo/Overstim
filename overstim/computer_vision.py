@@ -25,7 +25,7 @@ import cv2
 import dxcam_cpp
 import numpy
 
-from .data import TEMPLATES_DICT, TEMPLATES
+from .data import TEMPLATES_DICT, TEMPLATES, HEROES
 from .model import Template, BASE_HEIGHT_PX, CONTROLLER_OFFSET, TemplateInfo
 from .utils import Config
 
@@ -43,23 +43,28 @@ class ComputerVision:
         self.template_images: dict[str, numpy.ndarray] = {}
         self.mask_images: dict[str, numpy.ndarray | None] = {}
         for template in TEMPLATES:
-            # Template
-            template_filename = os.path.join(template_path, f"{template.name}.png")
-            assert os.path.isfile(template_filename), f"File not found: {template_filename}"
-            template_image = cv2.imread(template_filename, cv2.IMREAD_GRAYSCALE)
-            assert template_image is not None, f"Failed to read template: {template_filename}"
-            if template.enemy_ui_color_inverted and self.config.enemy_ui_color_inverted or \
-                    template.friendly_ui_color_inverted and self.config.friendly_ui_color_inverted:
-                template_image = cv2.bitwise_not(template_image)
-            self.template_images[template.name] = template_image
-            # Mask
-            mask_filename = os.path.join(template_path, f"{template.name}_mask.png")
-            if os.path.isfile(mask_filename):
-                mask_image = cv2.imread(mask_filename, cv2.IMREAD_GRAYSCALE)
-                assert mask_image is not None, f"Failed to read mask: {mask_filename}"
+            if template.teammate:
+                image_names = [template.name[:-8] + hero_normalized for hero_normalized in HEROES.values()]
             else:
-                mask_image = None
-            self.mask_images[template.name] = mask_image
+                image_names = [template.name]
+            for image_name in image_names:
+                # Template
+                template_filename = os.path.join(template_path, f"{image_name}.png")
+                assert os.path.isfile(template_filename), f"File not found: {template_filename}"
+                template_image = cv2.imread(template_filename, cv2.IMREAD_GRAYSCALE)
+                assert template_image is not None, f"Failed to read template: {template_filename}"
+                if template.enemy_ui_color_inverted and self.config.enemy_ui_color_inverted or \
+                        template.friendly_ui_color_inverted and self.config.friendly_ui_color_inverted:
+                    template_image = cv2.bitwise_not(template_image)
+                self.template_images[image_name] = template_image
+                # Mask
+                mask_filename = os.path.join(template_path, f"{image_name}_mask.png")
+                if os.path.isfile(mask_filename):
+                    mask_image = cv2.imread(mask_filename, cv2.IMREAD_GRAYSCALE)
+                    assert mask_image is not None, f"Failed to read mask: {mask_filename}"
+                else:
+                    mask_image = None
+                self.mask_images[image_name] = mask_image
 
         # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
@@ -117,11 +122,15 @@ class ComputerVision:
             cv2.imshow("OverStim Preview Processed", preview)
             cv2.waitKey(1)
 
-    def _detect(self, template: Template, current_time: float) -> TemplateInfo:
+    def _detect(self, template: Template, teammate_hero: str, current_time: float) -> TemplateInfo:
         score = 0.0
         detections = 0
-        template_image = self.template_images[template.name]
-        mask_image = self.mask_images[template.name]
+        if template.teammate:
+            image_name = template.name[:-8] + HEROES[teammate_hero]
+        else:
+            image_name = template.name
+        template_image = self.template_images[image_name]
+        mask_image = self.mask_images[image_name]
         height_px = template_image.shape[0] + template.add_size_px[1]
         width_px = template_image.shape[1] + template.add_size_px[0]
         for point in template.points:
@@ -147,7 +156,7 @@ class ComputerVision:
             time_secs=current_time,
             age_secs=0.0)
 
-    def detect(self, template_name: str, current_time: float) -> TemplateInfo:
+    def detect(self, template_name: str, teammate_hero: str, current_time: float) -> TemplateInfo:
         # Return the detection of the cache for this frame if possible
         if template_name in self.detections_frame:
             return self.detections_frame[template_name]
@@ -155,10 +164,10 @@ class ComputerVision:
         template = TEMPLATES_DICT[template_name]
         # Expire old detections in the time window
         while self.detections_window[template.name] and \
-                self.detections_window[template.name][0][0] < current_time - template.window_secs:
+                self.detections_window[template.name][0].time_secs < current_time - template.window_secs:
             del self.detections_window[template.name][0]
         # Put a new detection in the time window
-        template_info = self._detect(template, current_time)
+        template_info = self._detect(template, teammate_hero, current_time)
         self.detections_window[template_name].append(template_info)
         # Cache the TemplateInfo with the highest score within the time window
         template_info = max(self.detections_window[template_name], key=lambda time_info: time_info.score)

@@ -69,6 +69,7 @@ class Template(NamedTuple):
     low_priority: bool = False
     enemy_ui_color_inverted: bool = False
     friendly_ui_color_inverted: bool = False
+    teammate: bool = False
 
 
 class TemplateInfo(NamedTuple):
@@ -104,7 +105,7 @@ class Vibration(NamedTuple):
 
 class Pattern(list[Vibration]):
     def __str__(self) -> str:
-        return ', '.join(str(vibration) for vibration in self)
+        return ", ".join(str(vibration) for vibration in self)
 
     @classmethod
     def from_str(cls, value: str) -> "Pattern":

@@ -27,7 +27,6 @@ from collections.abc import Mapping, Callable, Sequence
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
-from .data import normalize_hero_name
 from .model import Trigger, Response, Hero, TriggerInfo, TemplateInfo, ControllerInfo
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
@@ -55,8 +54,8 @@ class Controller:
         self.detected_hero_time = 0.0
         self.last_hero_detection_attempt_time = 0.0
         self.hero_auto_detect = True
-        self.partner_hero_enable = False
-        self.partner_hero = ""
+        self.teammate_enable = False
+        self.teammate_hero = ""
 
     async def run(self) -> None:
         scanning = False
@@ -120,12 +119,9 @@ class Controller:
                 # Make a new detection
                 template_info = TemplateInfo(score=1000000.0, detections=1000000)
                 for template in trigger.templates:
-                    if "<hero>" in template:
-                        if self.partner_hero_enable:
-                            template = template.replace("<hero>", normalize_hero_name(self.partner_hero))
-                        else:
+                    if not self.teammate_enable and template.endswith('teammate'):
                             continue
-                    template_info_ = self.computer_vision.detect(template, current_time)
+                    template_info_ = self.computer_vision.detect(template, self.teammate_hero, current_time)
                     template_info = TemplateInfo(
                         score=min(template_info.score, template_info_.score),
                         detections=min(template_info.detections, template_info_.detections))
@@ -200,13 +196,13 @@ class Controller:
             hero_auto_detect: bool,
             hero: Hero,
             responses: Mapping[Hero, Sequence[tuple[Trigger, Response]]],
-            partner_hero_enable: bool,
-            partner_hero: str,
+            teammate_enable: bool,
+            teammate_hero: str,
     ) -> None:
         self.switch_hero(hero_auto_detect, hero)
         self.responses = responses
-        self.partner_hero_enable = partner_hero_enable
-        self.partner_hero = partner_hero
+        self.teammate_enable = teammate_enable
+        self.teammate_hero = teammate_hero
 
     def switch_hero(self, hero_auto_detect: bool, hero: Hero) -> None:
         self.hero_auto_detect = hero_auto_detect
