@@ -4,7 +4,9 @@
 * [Download older releases](releases/)
 
 ## News
+
 ### Unreleased
+
 #### Added
 
 - The new optional feature **Mercy Triggers Exclusive for Teammate** encourages a pocket playstyle by connecting the
@@ -12,11 +14,17 @@
   Assist, and Save. The target teammate can be selected based on their hero. If you enable the checkbox, it will only
   vibrate if the abilities are applied on the selected hero.
 
+#### Changed
+
+- The setting **Show Debug Information** now displays the template status in a separate table. One trigger can rely on
+  multiple templates, so it makes more sense to list templates independently.
+
 #### Fixed
 
 - Fixed the detection of the **Endorsement Received** trigger during Play Of The Game.
 
 ### 2.4.2 - 2025-08-10
+
 #### Added
 
 - The new setting **Stack Intensities** controls how intensities from different triggers are combined. If enabled, all
@@ -38,12 +46,14 @@
   appropriately.
 
 ### 2.3.1 - 2025-07-11
+
 #### Added
 
 - New setting **Actuator Index Filter** to select one or more specific actuators to be used. Indices start counting
   at 0. Leave empty to use all actuators (the default).
 
 ### 2.2.9 - 2025-07-11
+
 #### Added
 
 - New Mercy trigger: **Resurrect Casting**
@@ -78,12 +88,14 @@
   ([DXCam-CPP #10](https://github.com/Fidelxyz/DXCam-CPP/issues/10))
 
 ### 2.1.3 - 2025-06-18
+
 #### Fixed
 
 - The emergency hotkey setting is now validated before it is saved. If an invalid hotkey string was saved before, the
   app is now starting with the default one instead of crashing.
 
 ### 2.1.2 - 2025-06-10
+
 #### Added
 
 - Added a trigger for receiving an endorsement.
@@ -92,6 +104,7 @@
 - Created a website for OverStim.
 
 ### 2.0.1 - 2025-05-31
+
 #### Added
 
 - All vibration settings can now be customized directly in the **new user interface** instead of the config file. The
@@ -124,6 +137,7 @@
 - It is now possible to ignore the error "Another instance of the application is already running".
 
 ### 1.0.1 - 2025-05-11
+
 #### Added
 
 - Add vibration bar to visualize the current intensity.
@@ -167,6 +181,7 @@
 - Added a version file `overstim\verstion.txt` for central version management.
 
 ## Second Generation - [cryo-es/OverStim](https://github.com/cryo-es/OverStim)
+
 ### 0.9.1 - 2024-11-23
 
 - Add experimental ultrawide support (thank you pharmercy69 for contributing code for this)
@@ -325,6 +340,7 @@
   [old repository](https://github.com/cryo-es/owcv_integration_demo/releases).
 
 ## First Generation - [cryo-es/owcv_integration_demo](https://github.com/cryo-es/owcv_integration_demo)
+
 ### 0.6.0 - 2023-01-30
 
 - This project has rebranded to OverStim, and migrated to a

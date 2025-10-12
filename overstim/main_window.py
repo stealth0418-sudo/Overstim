@@ -115,7 +115,7 @@ class MainWindow(QMainWindow):
         self.teammate_combo.setCurrentText(teammate_hero)
         self.teammate_combo.currentIndexChanged.connect(self.update_controller)
         hero_layout = QGridLayout()
-        hero_layout.addWidget(QLabel("Playing hero:"), 0, 0)  # TODO: Checkbox hero_select_enable is hidden
+        hero_layout.addWidget(QLabel("Playing Hero:"), 0, 0)  # TODO: Checkbox hero_select_enable is hidden
         hero_layout.addWidget(self.hero_select_combo, 0, 1)
         hero_layout.addWidget(self.teammate_checkbox, 1, 0)
         hero_layout.addWidget(self.teammate_combo, 1, 1)
