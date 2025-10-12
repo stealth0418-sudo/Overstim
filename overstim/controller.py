@@ -199,7 +199,7 @@ class Controller:
     ) -> None:
         self.switch_hero(hero_auto_detect, hero)
         self.responses = responses
-        self.teammate_enable = teammate_enable
+        self.teammate_enable = teammate_enable and hero is Hero.MERCY
         self.teammate_hero = teammate_hero
 
     def switch_hero(self, hero_auto_detect: bool, hero: Hero) -> None:

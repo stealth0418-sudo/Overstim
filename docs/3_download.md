@@ -7,6 +7,10 @@
 ### Unreleased
 #### Added
 
+- The new optional feature **Mercy Triggers Exclusive for Teammate** encourages a pocket playstyle by connecting the
+  reward to a specific teammate. This includes Resurrect Casting, Resurrect, Flash Heal, Healing Beam, Damage Beam,
+  Assist, and Save. The target teammate can be selected based on their hero. If you enable the checkbox, it will only
+  vibrate if the abilities are applied on the selected hero.
 - Introducing a special Ultimate trigger that is active for the duration of an ultimate. It is special, because it
   has a unique mechanic that allows the player to interactively control the intensity by repeatedly pressing the
   ultimate key (Q). This gives the user agency over the intensity (in contrast to the other triggers) and serves as a
@@ -47,7 +51,7 @@
 #### Added
 
 - New Mercy trigger: **Resurrect Casting**
-- New Kiriko triggers: **Protection Suzu**, **Swift Step** 
+- New Kiriko triggers: **Protection Suzu**, **Swift Step**
 - New general triggers: **Overtime**
 - Added **Reset** buttons to the settings dialog and to individual trigger options.
 - Added a new setting **Show Debug Information** to display the status of the computer vision routine.
@@ -219,9 +223,9 @@
 ### 0.6.0 - 2023-02-10
 
 - Fixed the following issues, which were caused by UI changes in OW2's Season 3 update:
-  - No detection of Mercy's heal beam
-  - No detection of Mercy's damage beam
-  - No automatic hero detection for Zenyatta
+    - No detection of Mercy's heal beam
+    - No detection of Mercy's damage beam
+    - No automatic hero detection for Zenyatta
 - While fixing the above issues, also improved detection of all three things compared to their previous non-broken
   state.
 

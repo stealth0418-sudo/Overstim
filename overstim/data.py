@@ -424,7 +424,8 @@ TRIGGERS: list[Trigger] = [
         name="Assist",
         setting="ASSIST",
         hero=None,
-        templates=("assist",),
+        templates=("mercy_beams_teammate",
+                   "assist",),
         conditional=False,
         expiry_secs=2.8,
         default_response=Response(
@@ -435,7 +436,8 @@ TRIGGERS: list[Trigger] = [
         name="Save",
         setting="SAVE",
         hero=None,
-        templates=("save",),
+        templates=("mercy_beams_teammate",
+                   "save",),
         conditional=False,
         expiry_secs=2.8,
         default_response=Response(
