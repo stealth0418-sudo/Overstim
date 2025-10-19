@@ -135,16 +135,6 @@ TEMPLATES: list[Template] = [
         add_size_px=(23, 0),
         threshold=0.6,
         low_priority=True),
-    # Template(
-    #     name="victory",
-    #     points=(Point(1059, 463, Reference.CENTER),),
-    #     threshold=0.75,
-    #     low_priority=True),
-    # Template(
-    #     name="defeat",
-    #     points=(Point(951, 464, Reference.CENTER),),
-    #     threshold=0.75,
-    #     low_priority=True),
     Template(
         name="killcam",
         points=(Point(874, 983, Reference.CENTER),),
@@ -185,12 +175,6 @@ TEMPLATES: list[Template] = [
         threshold=0.8,
         low_priority=True,
         teammate=True),
-    # Template(
-    #     name=f"mercy_resurrects_teammate",
-    #     points=(Point(918, 302, Reference.CENTER),),
-    #     threshold=0.8,
-    #     window_secs=4.0,
-    #     teammate=True),
     Template(
         name="kiriko_suzu",
         points=(Point(1378, 926, Reference.RIGHT),),
@@ -508,28 +492,6 @@ TRIGGERS: list[Trigger] = [
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(0.4, 0.1), Vibration(0.2, 0.4)]),
             disconnect_buffer_secs=2.0)),
-    # Trigger(
-    #     name="Victory",
-    #     setting="VICTORY",
-    #     hero=None,
-    #     templates=("victory",),
-    #     conditional=False,
-    #     expiry_secs=10.0,
-    #     default_response=Response(
-    #         type=ResponseType.PATTERN,
-    #         pattern=Pattern([Vibration(1.0, 0.5), Vibration(0.5, 0.5)]),
-    #         pattern_loop=8)),
-    # Trigger(
-    #     name="Defeat",
-    #     setting="DEFEAT",
-    #     hero=None,
-    #     templates=("defeat",),
-    #     conditional=False,
-    #     expiry_secs=10.0,
-    #     default_response=Response(
-    #         type=ResponseType.PATTERN,
-    #         pattern=Pattern([Vibration(0.5, 0.5), Vibration(0.2, 0.5)]),
-    #         pattern_loop=6)),
     Trigger(
         name="Endorsement Received",
         setting="ENDORSEMENT_RECEIVED",
