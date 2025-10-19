@@ -119,8 +119,10 @@ class Controller:
                 # Make a new detection
                 detection_count = 1000000
                 for template in trigger.templates:
-                    if not self.teammate_enable and template.endswith('teammate'):
-                            continue
+                    if template == "saved_teammate" and not self.teammate_enable:
+                        continue
+                    if template == "mercy_beams_teammate" and (not self.teammate_enable or self.hero is not Hero.MERCY):
+                        continue
                     template_info = self.computer_vision.detect(template, self.teammate_hero, current_time)
                     detection_count = min(detection_count, template_info.detections)
                     if detection_count <= 0:
@@ -199,7 +201,7 @@ class Controller:
     ) -> None:
         self.switch_hero(hero_auto_detect, hero)  # Also clears vibes for no longer included responses
         self.responses = responses
-        self.teammate_enable = teammate_enable and hero is Hero.MERCY
+        self.teammate_enable = teammate_enable
         self.teammate_hero = teammate_hero
 
     def switch_hero(self, hero_auto_detect: bool, hero: Hero) -> None:

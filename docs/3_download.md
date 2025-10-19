@@ -9,10 +9,12 @@
 
 #### Added
 
-- The new optional feature **Mercy Triggers Exclusive for Teammate** encourages a pocket playstyle by connecting the
-  vibration to a specific teammate. This includes Resurrect Casting, Resurrect, Flash Heal, Healing Beam, Damage Beam,
-  Assist, and Save. The target teammate can be selected based on their hero. If you enable the checkbox, it will only
-  vibrate if the abilities are applied on the selected hero.
+- The new optional feature **Triggers Exclusive for Teammate** encourages a pocket playstyle by connecting the vibration
+  to a specific teammate. If you enable the checkbox, it will only vibrate if the abilities are applied on the selected
+  teammate. Otherwise, it vibrates for all heroes as before.
+    - The target teammate must be selected based on their hero.
+    - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist
+    - Supported triggers for all heroes: Save
 
 #### Changed
 

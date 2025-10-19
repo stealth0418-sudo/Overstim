@@ -105,7 +105,9 @@ class MainWindow(QMainWindow):
 
         # Teammate hero
         teammate_enable: bool = self.settings.value("teammate_enable", defaultValue=False, type=bool)
-        self.teammate_checkbox = QCheckBox("Mercy Triggers Exclusive for Teammate:")
+        self.teammate_checkbox = QCheckBox("Triggers Exclusive for Teammate:")
+        self.teammate_checkbox.setToolTip("Mercy:\n- Resurrect\n- Flash Heal\n- Healing Beam\n- Damage Beam\n- Assist\n"
+                                          "All heroes:\n- Save")
         self.teammate_checkbox.setChecked(teammate_enable)
         self.teammate_checkbox.checkStateChanged.connect(self.update_controller)
         teammate_hero: str = self.settings.value("teammate_hero", defaultValue="Pharah", type=str)
