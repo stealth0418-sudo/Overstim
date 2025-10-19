@@ -20,6 +20,7 @@
 import atexit
 import logging.handlers
 import os
+import platform
 import sys
 
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -95,7 +96,14 @@ def main() -> None:
     filename = os.path.join(os.path.dirname(__file__), "version.txt")
     with open(filename) as file:
         version = file.read().strip()
-    logging.info(f"Starting version {version}")
+    logging.info(f"Starting OverStim version {version}")
+
+    # Log platform information
+    logging.info(
+        f'Python version {platform.python_version()}, '
+        f'Platform {platform.platform()}, '
+        f'Machine {platform.machine()}, '
+        f'Processor {platform.processor()}')
 
     # Start application
     main_window = MainWindow(version, path, path_assets, path_log)

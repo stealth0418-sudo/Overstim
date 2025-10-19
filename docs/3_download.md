@@ -15,6 +15,10 @@
     - The target teammate must be selected based on their hero.
     - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist
     - Supported triggers for all heroes: Save
+- Added logging of system metrics to help debug performance issues.
+  - At program startup log Python version, platform info, machine type, and processor name.
+  - At detection start log graphics card names.
+  - Once a second log total/available memory, CPU load per core, and OverStim controller state.
 
 #### Changed
 

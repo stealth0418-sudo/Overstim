@@ -27,6 +27,7 @@ from collections.abc import Mapping, Callable, Sequence
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
+from .system_metrics import SystemMetrics, get_system_metrics
 from .model import Trigger, Response, Hero, TriggerInfo, ControllerInfo
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
@@ -56,6 +57,8 @@ class Controller:
         self.hero_auto_detect = True
         self.teammate_enable = False
         self.teammate_hero = ""
+        self.last_second_time = 0.0
+        self.system_metrics = SystemMetrics(0, 0.0, [])
 
     async def run(self) -> None:
         scanning = False
@@ -92,8 +95,6 @@ class Controller:
         self.computer_vision.start_capturing()
 
         # Initialize variables
-        counter = 0
-        start_time = time.time()
         trigger_starting_times: dict[str, list[float]] = defaultdict(list)
 
         while not self.stop_request:
@@ -103,7 +104,6 @@ class Controller:
             if self.config.using_intiface:
                 assert self.client.connected, "Lost connection to Intiface."
 
-            counter += 1
             devices = self.get_devices()
             current_time = time.time()
             await self.vibe_manager.update(devices, current_time)
@@ -167,8 +167,20 @@ class Controller:
                 logging.info(f"Hero switch detected: {self.detected_hero}")
                 self.switch_hero(self.hero_auto_detect, self.detected_hero)
 
+            # Get new system health information
+            once_a_second = False
+            if self.last_second_time + 1.0 < current_time:
+                self.last_second_time = current_time
+                once_a_second = True
+            if once_a_second:
+                try:
+                    self.system_metrics = get_system_metrics()
+                except Exception as e:
+                    logging.warning(f"Failed to get system metrics: {type(e).__name__}: {e}")
+
+            # Collect controller info
             processing_time_end = time.time()
-            self.update_info(ControllerInfo(
+            controller_info = ControllerInfo(
                 modifier=0.0,
                 vibe_intensity=self.vibe_manager.real_intensity,
                 current_hero=self.hero,
@@ -176,16 +188,18 @@ class Controller:
                 fps=self.fps_calculator.update(current_time),
                 calculation_time=processing_time_end - processing_time_start,
                 trigger_infos=trigger_infos,
-                template_infos=self.computer_vision.detections_frame))
+                template_infos=self.computer_vision.detections_frame,
+                system_metrics=self.system_metrics)
+
+            # Log controller info once a minute
+            if once_a_second:
+                logging.debug(str(controller_info))
+
+            # Send controller info to the user interface
+            self.update_info(controller_info)
 
         await self.vibe_manager.stop_all_devices(self.get_devices())
         logging.info("Stopped.")
-
-        duration = time.time() - start_time
-        logging.info(
-            f"Loops: {counter} | "
-            f"Loops per second: {round(counter / max(duration, 1.0), 2)} | "
-            f"Avg. time: {round(1000 * (duration / max(counter, 1)), 2)}ms")
 
     def get_devices(self) -> list[Device]:
         return [device for device in self.client.devices.values()
