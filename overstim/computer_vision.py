@@ -19,7 +19,6 @@
 
 import logging
 import os
-from collections import defaultdict
 
 import cv2
 import dxcam_cpp
@@ -70,7 +69,6 @@ class ComputerVision:
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
         self.low_priority_timer: float = 0.0
         self.detections_frame: dict[str, TemplateInfo] = {}
-        self.detections_window: dict[str, list[TemplateInfo]] = defaultdict(list)
 
     def start_capturing(self) -> None:
         self.camera.start(target_fps=self.config.max_refresh_rate, video_mode=True)
@@ -162,17 +160,8 @@ class ComputerVision:
             return self.detections_frame[template_name]
         # Get template object
         template = TEMPLATES_DICT[template_name]
-        # Expire old detections in the time window
-        while self.detections_window[template.name] and \
-                self.detections_window[template.name][0].time_secs < current_time - template.window_secs:
-            del self.detections_window[template.name][0]
-        # Put a new detection in the time window
+        # Make a detection
         template_info = self._detect(template, teammate_hero, current_time)
-        self.detections_window[template_name].append(template_info)
-        # Cache the TemplateInfo with the most detections within the time window
-        template_info = max(self.detections_window[template_name], key=lambda ti: (ti.detections, ti.time_secs))
-        if current_time != template_info.time_secs:
-            template_info = template_info._replace(age_secs=current_time - template_info.time_secs)
         self.detections_frame[template_name] = template_info
         # Done
         return template_info
