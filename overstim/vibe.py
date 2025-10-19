@@ -145,14 +145,6 @@ class VibeManager:
                 logging.error(device_intensity_update_error)
                 await device.stop()
 
-    def print_active_triggers(self) -> None:
-        active_triggers = []
-        for trigger_name, vibes in self.vibes.items():
-            if vibes:
-                active_triggers.append(f"{trigger_name} (x{len(vibes)})")
-        if active_triggers:
-            logging.info(", ".join(active_triggers))
-
     async def update(self, devices: Sequence[buttplug.Device], current_time: float) -> None:
         self.current_time = current_time
         latest_intensity = self._get_total_intensity()
@@ -161,9 +153,6 @@ class VibeManager:
             self.current_intensity = latest_intensity
             latest_clamped_intensity = clamp_value(self.current_intensity, self.config.max_vibe_intensity,
                                                    value_name="intensity")
-            logging.info(f"Updated intensity: {self.current_intensity * 100:.0f}%" + (
-                "" if self.current_intensity == latest_clamped_intensity else f" ({latest_clamped_intensity})"))
             if self.real_intensity != latest_clamped_intensity:
                 self.real_intensity = latest_clamped_intensity
-                self.print_active_triggers()
                 await self._update_intensity_for_devices(devices)

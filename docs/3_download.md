@@ -16,14 +16,19 @@
     - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist
     - Supported triggers for all heroes: Save
 - Added logging of system metrics to help debug performance issues.
-  - At program startup log Python version, platform info, machine type, and processor name.
-  - At detection start log graphics card names.
-  - Once a second log total/available memory, CPU load per core, and OverStim controller state.
+    - At program startup log Python version, platform info, machine type, and processor name.
+    - At detection start log graphics card names.
+    - Once a second log total/available memory, CPU load per core, and OverStim controller state.
 
 #### Changed
 
 - The setting **Show Debug Information** now displays the template status in a separate table. One trigger can rely on
   multiple templates, so it makes more sense to list templates independently.
+
+#### Removed
+
+- Removed logging of each vibration intensity change. This can have a positive impact on performance for some users,
+  because it was quite a lot of log messages.
 
 #### Fixed
 
