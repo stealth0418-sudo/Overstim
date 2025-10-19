@@ -220,6 +220,7 @@ class Trigger(NamedTuple):
     templates: tuple[str, ...]
     conditional: bool
     expiry_secs: float
+    default_enabled: bool
     default_response: Response
 
 

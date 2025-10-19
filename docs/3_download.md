@@ -11,23 +11,25 @@
 
 - The new optional feature **Triggers Exclusive for Teammate** encourages a pocket playstyle by connecting the vibration
   to a specific teammate. If you enable the checkbox, it will only vibrate if the abilities are applied on the selected
-  teammate. Otherwise, it vibrates for all heroes as before.
+  teammate. Otherwise, it vibrates for all teammates as before.
     - The target teammate must be selected based on their hero.
     - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist
     - Supported triggers for all heroes: Save
 - Added logging of system metrics to help debug performance issues.
     - At program startup log Python version, platform info, machine type, and processor name.
-    - At detection start log graphics card names.
+    - At detection start log graphic card names.
     - Once a second log total/available memory, CPU load per core, and OverStim controller state.
 
 #### Changed
 
 - The setting **Show Debug Information** now displays the template status in a separate table. One trigger can rely on
   multiple templates, so it makes more sense to list templates independently.
+- Disabled the triggers Beamed by Mercy, Orbed by Zenyatta, and Overtime by default. Maybe a higher number of active
+  triggers causes performance issues on some systems.
 
 #### Removed
 
-- Removed logging of each vibration intensity change. This can have a positive impact on performance for some users,
+- Removed logging of each vibration intensity change. This can have a positive impact on performance on some systems,
   because it was quite a lot of log messages.
 
 #### Fixed

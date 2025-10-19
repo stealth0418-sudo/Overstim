@@ -274,7 +274,7 @@ class MainWindow(QMainWindow):
 
     def get_settings_enabled(self, hero: Hero, trigger: Trigger) -> bool:
         key = f"{hero.name}/{trigger.setting}/enabled"
-        enabled = True
+        enabled = trigger.default_enabled
         try:
             value = self.settings.value(key, defaultValue=enabled, type=bool)
             logging.info(f"Setting load: {key}={value}")
