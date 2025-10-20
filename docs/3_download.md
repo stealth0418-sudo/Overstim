@@ -17,7 +17,8 @@ it is detecting Mercy's user interface for the beam target as well as the hero n
   to a specific teammate. If you enable the checkbox, it will only vibrate if the abilities are applied on the selected
   teammate. Otherwise, it vibrates for all teammates as before.
     - The target teammate must be selected based on their hero.
-    - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist (not Resurrect Casting)
+    - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist (not Resurrect Casting, so
+      you might choose to disable that)
     - Supported triggers for all heroes: Save
 
 #### Bug fixes
