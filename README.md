@@ -23,7 +23,7 @@ or Overwatch. Intiface is a registered trademark of Nonpolynomial Labs, LLC.
 
 * [Features](docs/1_home.md)
 * [Getting started](docs/2_getting_started.md)
-* [Changelog](docs/3_download.md)
+* [Release notes](docs/3_download.md)
 * [Community](docs/4_community.md)
 * [Developer notes](docs/5_source_code.md)
 * [Contact](docs/6_contact.md)
