@@ -3,11 +3,16 @@
 * [Download OverStim X.Y.Z](releases/OverStim_X.Y.Z.exe)
 * [Download older releases](releases/)
 
-## News
+## Release notes
 
 ### Unreleased
 
-#### Added
+This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your
+only source of stimulation. If you enjoy this playstyle, I'm sure you will have a great time with this. Under the hood,
+it is detecting Mercy's special user interface for the healing and resurrect targets as well as the hero name in the
+save notifications.
+
+#### New features
 
 - The new optional feature **Triggers Exclusive for Teammate** encourages a pocket playstyle by connecting the vibration
   to a specific teammate. If you enable the checkbox, it will only vibrate if the abilities are applied on the selected
@@ -15,28 +20,25 @@
     - The target teammate must be selected based on their hero.
     - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist
     - Supported triggers for all heroes: Save
-- Added logging of system metrics to help debug performance issues.
-    - At program startup log Python version, platform info, machine type, and processor name.
-    - At detection start log graphic card names.
-    - Once a second log total/available memory, CPU load per core, and OverStim controller state.
 
-#### Changed
-
-- The setting **Show Debug Information** now displays the template status in a separate table. One trigger can rely on
-  multiple templates, so it makes more sense to list templates independently.
-- Disabled the triggers Beamed by Mercy, Orbed by Zenyatta, and Overtime by default. Maybe a higher number of active
-  triggers causes performance issues on some systems.
-
-#### Removed
-
-- Removed logging of each vibration intensity change. This can have a positive impact on performance on some systems,
-  because it was quite a lot of log messages.
-
-#### Fixed
+#### Bug fixes
 
 - Fixed the detection of the Endorsement Received trigger during Play Of The Game. The location of the notification
   changed in a recent update.
 - Fixed the vibration staying active after the trigger for it was disabled.
+
+#### Technical changes
+
+- The triggers Beamed by Mercy, Orbed by Zenyatta, and Overtime are now disabled by default. A higher number of active
+  triggers could cause performance issues on some systems.
+- Removed logging of each vibration intensity change. This can improve performance on some systems, because it was quite
+  a lot of log messages.
+- Added logging of system metrics to help debug performance issues.
+    - At program startup log Python version, platform info, machine type, and processor name.
+    - At detection start log graphic card names.
+    - Once a second log total/available memory, CPU load per core, and OverStim controller state.
+- The setting Show Debug Information now displays the template status in a separate table. One trigger can rely on
+  multiple templates, so it makes more sense to list templates independently.
 
 ### 2.4.2 - 2025-08-10
 
