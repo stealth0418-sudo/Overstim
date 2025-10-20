@@ -32,6 +32,8 @@ If some abilities are still not detected, please [report the problem](4_communit
 Every time you use OverStim, you must also launch Intiface Central and start the Intiface server by clicking the big
 blue play button. This must be done before clicking the Start button in OverStim.
 
+Have a look at the [Intiface Central website](https://intiface.com/central/) if you need help with it.
+
 ## Emergency keyboard shortcut
 
 The emergency stop key combo is Ctrl-Shift-Windows. For most people, these are the three bottom-left keys on their
@@ -51,6 +53,15 @@ Equivalent short notation: 20 2.5, 65 1, 5 4
 Finally, there are more advanced settings behind the "Settings" button at the top. The most important one is the **Max
 Vibe Intensity**, in case your toy is too powerful and 100% intensity is too much. You can use this setting to limit
 the maximum vibration intensity.
+
+## Optimizing the performance
+
+If you experience performance problems, you can try this:
+
+- In the Settings menu, reduce the Max Refresh Rate value from 30 down to 20 or 10.
+- Reduce the number of active triggers by removing the checkmark in the Hero/Trigger table. To observe the real
+  performance impact, go to the Settings and enable Show Debug Information. Here you can see the number of active
+  templates that are checked in the image.
 
 ## Anticheat
 
