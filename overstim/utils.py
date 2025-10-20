@@ -36,7 +36,7 @@ class Config(NamedTuple):
     websocket_address: str = "ws://localhost:12345"
     gpu_id: int = 0
     monitor_id: int = 0
-    max_refresh_rate: int = 30
+    max_refresh_rate: int = 25
     low_priority_refresh_rate: int = 3
     using_controller: bool = False
     show_debug_info: bool = False

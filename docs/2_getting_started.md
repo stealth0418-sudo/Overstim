@@ -24,6 +24,8 @@ Check these known issues, to be sure you are aware of them before using the prog
   Equivalent Exchange and Kiriko's Two-Zu).
 - The Spectating trigger will not work when using a controller.
 - Triggers will not work while the scoreboard or menu is open.
+- It is normal to have some input lag when you are on the Windows desktop while OverStim is running. It should not
+  affect performance in-game.
 
 If some abilities are still not detected, please [report the problem](4_community.md).
 
@@ -58,7 +60,8 @@ the maximum vibration intensity.
 
 If you experience performance problems, you can try this:
 
-- In the Settings menu, reduce the Max Refresh Rate value from 30 down to 20 or 10.
+- In the Settings menu, reduce the Max Refresh Rate value. The default is 25, you can try 15 or even less. If it is too
+  low, it can cause missed triggers and delayed vibration.
 - Reduce the number of active triggers by removing the checkmark in the Hero/Trigger table. To observe the real
   performance impact, go to the Settings and enable Show Debug Information. Here you can see the number of active
   templates that are checked in the image.

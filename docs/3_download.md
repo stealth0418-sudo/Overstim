@@ -5,7 +5,7 @@
 
 ## Release notes
 
-### 2.5.7-beta - 2025-10-20
+### 2.5.8 - 2025-10-20
 
 This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your
 only source of stimulation. If you enjoy this playstyle, I'm sure you will have a great time with this. Under the hood
@@ -17,7 +17,7 @@ it is detecting Mercy's user interface for the beam target as well as the hero n
   to a specific teammate. If you enable the checkbox, it will only vibrate if the abilities are applied on the selected
   teammate. Otherwise, it vibrates for all teammates as before.
     - The target teammate must be selected based on their hero.
-    - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist
+    - Supported triggers for Mercy: Resurrect, Flash Heal, Healing Beam, Damage Beam, Assist (not Resurrect Casting)
     - Supported triggers for all heroes: Save
 
 #### Bug fixes
@@ -29,10 +29,12 @@ it is detecting Mercy's user interface for the beam target as well as the hero n
 
 - The triggers Beamed by Mercy, Orbed by Zenyatta, and Overtime are now disabled by default. A higher number of active
   triggers could cause performance issues on some systems.
-- Removed logging of each vibration intensity change. This can improve performance on some systems, because it was quite
-  a lot of log messages.
-- Added logging of basic system information to support debugging. This includes Python version, platform info, machine
-  type, processor name, and graphic card names.
+- Removed logging of each vibration intensity change to the log file. This can improve performance on some systems,
+  because it was quite a lot of log messages.
+- Reduced the default Max Refresh Rate from 30 to 25 to improve performance. If you observe performance issues, try even
+  lower values.
+- Added logging of connected devices, detection FPS, calculation time, Python version, platform info, machine type,
+  processor name, and graphic card names to support debugging.
 - The setting Show Debug Information now displays the template status in a separate table. One trigger can rely on
   multiple templates, so it makes more sense to list templates independently.
 
