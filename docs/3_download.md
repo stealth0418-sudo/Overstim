@@ -5,12 +5,11 @@
 
 ## Release notes
 
-### Unreleased
+### 2.5.7-beta - 2025-10-20
 
-> This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your
-> only source of stimulation. If you enjoy this playstyle, I'm sure you will have a great time with this. Under the
-> hood, it is detecting Mercy's special user interface for the healing and resurrect targets as well as the hero name in
-> the save notifications.
+This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your
+only source of stimulation. If you enjoy this playstyle, I'm sure you will have a great time with this. Under the hood
+it is detecting Mercy's user interface for the beam target as well as the hero name in the save notifications.
 
 #### New features
 
@@ -23,8 +22,7 @@
 
 #### Bug fixes
 
-- Fixed the detection of the Endorsement Received trigger during Play Of The Game. The location of the notification
-  changed in a recent update.
+- Fixed the detection of the Endorsement Received trigger. The location of the notification changed in a recent update.
 - Fixed the vibration staying active after the trigger for it was disabled.
 
 #### Technical changes
@@ -33,10 +31,8 @@
   triggers could cause performance issues on some systems.
 - Removed logging of each vibration intensity change. This can improve performance on some systems, because it was quite
   a lot of log messages.
-- Added logging of system metrics to help debug performance issues.
-    - At program startup log Python version, platform info, machine type, and processor name.
-    - At detection start log graphic card names.
-    - Once a second log total/available memory, CPU load per core, and OverStim controller state.
+- Added logging of basic system information to support debugging. This includes Python version, platform info, machine
+  type, processor name, and graphic card names.
 - The setting Show Debug Information now displays the template status in a separate table. One trigger can rely on
   multiple templates, so it makes more sense to list templates independently.
 

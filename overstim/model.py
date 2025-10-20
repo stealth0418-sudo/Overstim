@@ -21,7 +21,6 @@ import enum
 import json
 from typing import NamedTuple
 
-from .system_metrics import SystemMetrics
 from .utils import format_enum, format_float
 
 
@@ -241,4 +240,3 @@ class ControllerInfo(NamedTuple):
     calculation_time: float = 0.0
     trigger_infos: dict[str, TriggerInfo] = {}
     template_infos: dict[str, TemplateInfo] = {}
-    system_metrics: SystemMetrics | None = None
