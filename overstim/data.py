@@ -124,10 +124,10 @@ TEMPLATES: list[Template] = [
     #     low_priority=True),
     Template(
         name="endorsement",
-        points=(Point(73, 936, Reference.LEFT),   # Main menu
-                Point(73, 890, Reference.LEFT),   # Main menu, with chat
-                Point(73, 616, Reference.LEFT),   # POTG
-                Point(73, 570, Reference.LEFT)),  # POTG, with chat
+        points=(Point(67, 942, Reference.LEFT),   # Main menu
+                Point(67, 896, Reference.LEFT),   # Main menu, open chat
+                Point(67, 622, Reference.LEFT),   # POTG
+                Point(67, 576, Reference.LEFT)),  # POTG, open chat
         low_priority=True),
     Template(
         name="overtime",

@@ -7,10 +7,10 @@
 
 ### Unreleased
 
-This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your
-only source of stimulation. If you enjoy this playstyle, I'm sure you will have a great time with this. Under the hood,
-it is detecting Mercy's special user interface for the healing and resurrect targets as well as the hero name in the
-save notifications.
+> This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your
+> only source of stimulation. If you enjoy this playstyle, I'm sure you will have a great time with this. Under the
+> hood, it is detecting Mercy's special user interface for the healing and resurrect targets as well as the hero name in
+> the save notifications.
 
 #### New features
 
