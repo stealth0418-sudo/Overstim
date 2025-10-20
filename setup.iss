@@ -29,4 +29,4 @@ Type: filesandordirs; Name: "{app}\*"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Run {#MyAppName}"; Flags: nowait postinstall skipifsilent
-Filename: "{sys}\cmd.exe"; Parameters: "/c start """" ""https://codeberg.org/pharmercy/OverStim"""; Description: "Open the OverStim website with usage instructions, community links, and more"; Flags: nowait postinstall skipifsilent unchecked
+Filename: "{sys}\cmd.exe"; Parameters: "/c start """" ""https://overstim.pharmercy.de/"""; Description: "Open the OverStim website with usage instructions, community links, and more"; Flags: nowait postinstall skipifsilent unchecked

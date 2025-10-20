@@ -5,7 +5,7 @@
 
 ## Release notes
 
-### 2.5.8 - 2025-10-20
+### 2.5.9 - 2025-10-20
 
 This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your
 only source of stimulation. If you enjoy this playstyle, I'm sure you will have a great time with this. Under the hood
