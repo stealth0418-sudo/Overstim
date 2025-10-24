@@ -5,6 +5,18 @@
 
 ## Release notes
 
+### 2.6.0 - Unreleased
+
+This update contains quality of life improvements and helps with the selection of correct settings.
+
+### New features
+
+- Added keyboard shortcuts to start and stop OverStim while it is in the background. This way you don't have to Alt-Tab
+  out of your game. Customize the keys in the settings and leave them empty to disable it. Default keyboard shortcuts:
+    - Start OverStim: Ctrl + Shift + A
+    - Stop OverStim: Ctrl + Shift + S
+    - Stop and close OverStim: Ctrl + Shift + Windows
+
 ### 2.5.9 - 2025-10-20
 
 This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your

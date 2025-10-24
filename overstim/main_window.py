@@ -153,7 +153,6 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central_widget)
         self.setWindowTitle("OverStim")
         self.setWindowIcon(QIcon(os.path.join(self.path_assets, "icon.ico")))
-        self.update_window_layout()
 
         # TOOL BAR #####################################################################################################
 
@@ -208,49 +207,60 @@ class MainWindow(QMainWindow):
         self.controller_thread: ControllerThread | None = None
 
         # Close the application after the controller thread is stopped
-        self.stop_request = False
-        self.stop_request_timer = QTimer()
-        self.stop_request_timer.timeout.connect(self.check_stop_request)
-        self.stop_request_timer.setInterval(500)
-        self.stop_request_timer.start(500)
+        self.request_start = False
+        self.request_stop = False
+        self.request_emergency = False
+        self.request_timer = QTimer()
+        self.request_timer.timeout.connect(self.check_request)
+        self.request_timer.setInterval(500)
+        self.request_timer.start(500)
 
-        # Set up global keyboard hotkey using pynput for emergency stops
-        try:
-            keys = keyboard.HotKey.parse(self.config.emergency_stop_key_combo)
-        except ValueError as e:
-            emergency_stop_key_combo_default = Config().emergency_stop_key_combo
-            logging.error(f'Invalid emergency stop key combo "{self.config.emergency_stop_key_combo}" ({e}); '
-                          f'using default "{emergency_stop_key_combo_default}".')
-            keys = keyboard.HotKey.parse(emergency_stop_key_combo_default)
-        self.pynput_hotkey = keyboard.HotKey(
-            keys=keys,
-            on_activate=self.pynput_on_activate)
-        self.pynput_listener = keyboard.Listener(
-            on_press=self.pynput_for_canonical(self.pynput_hotkey.press),
-            on_release=self.pynput_for_canonical(self.pynput_hotkey.release))
-        self.pynput_listener.start()
+        # Set up global keyboard hotkey using pynput
+        self.pynput_hotkey_start: keyboard.HotKey | None = None
+        self.pynput_hotkey_stop: keyboard.HotKey | None = None
+        self.pynput_hotkey_emergency: keyboard.HotKey | None = None
+        self.pynput_listener_start: keyboard.Listener | None = None
+        self.pynput_listener_stop: keyboard.Listener | None = None
+        self.pynput_listener_emergency: keyboard.Listener | None = None
 
-    def pynput_for_canonical(self, f):
-        return lambda k: f(self.pynput_listener.canonical(k))
+        # Apply initial settings
+        self.apply_settings()
 
-    def pynput_on_activate(self) -> None:
-        logging.info("Global hotkey for emergency stop activated")
-        self.stop_request = True
+    def pynput_on_activate_start(self) -> None:
+        logging.info("Global keyboard shortcut activated: Start")
+        self.request_start = True
 
-    def check_stop_request(self) -> None:
-        if self.stop_request:
+    def pynput_on_activate_stop(self) -> None:
+        logging.info("Global keyboard shortcut activated: Stop")
+        self.request_stop = True
+
+    def pynput_on_activate_emergency(self) -> None:
+        logging.info("Global keyboard shortcut activated: Stop and Close")
+        self.request_emergency = True
+
+    def check_request(self) -> None:
+        if self.request_emergency:
             self.close()
+        elif self.request_stop:
+            self.slot_control_stop_button()
+        elif self.request_start:
+            self.slot_control_start_button()
+        self.request_start = False
+        self.request_stop = False
 
     def closeEvent(self, event: QCloseEvent) -> None:
         if self.controller_thread is not None:
-            self.stop_request = True
+            self.request_emergency = True
             self.slot_control_stop_button()
             event.ignore()
             return
-        self.pynput_listener.stop()
+        self.pynput_listener_start.stop()
+        self.pynput_listener_stop.stop()
+        self.pynput_listener_emergency.stop()
         event.accept()
 
-    def update_window_layout(self) -> None:
+    def apply_settings(self) -> None:
+        # Update window layout
         if self.config.show_debug_info:
             self.trigger_tree.setColumnHidden(4, False)
             self.right_pane.show()
@@ -259,6 +269,61 @@ class MainWindow(QMainWindow):
             self.trigger_tree.setColumnHidden(4, True)
             self.right_pane.hide()
             self.resize(440, 500)
+        # Register keyboard shortcuts
+        if self.pynput_listener_start is not None:
+            self.pynput_listener_start.stop()
+            self.pynput_listener_start = None
+        if self.pynput_listener_stop is not None:
+            self.pynput_listener_stop.stop()
+            self.pynput_listener_stop = None
+        if self.pynput_listener_emergency is not None:
+            self.pynput_listener_emergency.stop()
+            self.pynput_listener_emergency = None
+        if self.config.start_keyboard_shortcut:
+            try:
+                keys = keyboard.HotKey.parse(self.config.start_keyboard_shortcut)
+            except ValueError:
+                logging.error(f'Invalid start keyboard shortcut: {self.config.start_keyboard_shortcut}')
+            else:
+                self.pynput_hotkey_start = keyboard.HotKey(
+                    keys=keys,
+                    on_activate=self.pynput_on_activate_start)
+                self.pynput_listener_start = keyboard.Listener(
+                    on_press=lambda k: self.pynput_hotkey_start.press(
+                        self.pynput_listener_start.canonical(k)),
+                    on_release=lambda k: self.pynput_hotkey_start.release(
+                        self.pynput_listener_start.canonical(k)))
+                self.pynput_listener_start.start()
+        if self.config.stop_keyboard_shortcut:
+            try:
+                keys = keyboard.HotKey.parse(self.config.stop_keyboard_shortcut)
+            except ValueError:
+                logging.error(f'Invalid stop keyboard shortcut: {self.config.stop_keyboard_shortcut}')
+            else:
+                self.pynput_hotkey_stop = keyboard.HotKey(
+                    keys=keys,
+                    on_activate=self.pynput_on_activate_stop)
+                self.pynput_listener_stop = keyboard.Listener(
+                    on_press=lambda k: self.pynput_hotkey_stop.press(
+                        self.pynput_listener_stop.canonical(k)),
+                    on_release=lambda k: self.pynput_hotkey_stop.release(
+                        self.pynput_listener_stop.canonical(k)))
+                self.pynput_listener_stop.start()
+        if self.config.emergency_keyboard_shortcut:
+            try:
+                keys = keyboard.HotKey.parse(self.config.emergency_keyboard_shortcut)
+            except ValueError:
+                logging.error(f'Invalid emergency keyboard shortcut: {self.config.emergency_keyboard_shortcut}')
+            else:
+                self.pynput_hotkey_emergency = keyboard.HotKey(
+                    keys=keys,
+                    on_activate=self.pynput_on_activate_emergency)
+                self.pynput_listener_emergency = keyboard.Listener(
+                    on_press=lambda k: self.pynput_hotkey_emergency.press(
+                        self.pynput_listener_emergency.canonical(k)),
+                    on_release=lambda k: self.pynput_hotkey_emergency.release(
+                        self.pynput_listener_emergency.canonical(k)))
+                self.pynput_listener_emergency.start()
 
     def get_settings_response(self, hero: Hero, trigger: Trigger) -> Response:
         key = f"{hero.name}/{trigger.setting}/response"
@@ -531,8 +596,8 @@ class MainWindow(QMainWindow):
                 self.slot_crash_dialog("Invalid input.", e)
             else:
                 self.set_settings_config(self.config)
-        # Set debug info columns visibility
-        self.update_window_layout()
+        # Apply updated settings to main window
+        self.apply_settings()
 
     def slot_reset_button(self) -> None:
         message_box = QMessageBox(self)
@@ -724,16 +789,32 @@ class ConfigDialog(QDialog):
         box_2 = QGroupBox("General")
         box_2.setLayout(layout_2)
 
+        # Start Keyboard Shortcut
+        self.start_keyboard_shortcut = QLineEdit()
+        self.start_keyboard_shortcut.setToolTip(
+            "Global keyboard shortcut to start OverStim, even if the window is in the background.\n"
+            "The default is \"<ctrl>+<shift>+<a>\".\n"
+            "Leave empty to disable.\n"
+            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
+        layout_2.addRow(QLabel("Start Keyboard Shortcut:"), self.start_keyboard_shortcut)
+
+        # Stop Keyboard Shortcut
+        self.stop_keyboard_shortcut = QLineEdit()
+        self.stop_keyboard_shortcut.setToolTip(
+            "Global keyboard shortcut to stop OverStim, even if the window is in the background.\n"
+            "The default is \"<ctrl>+<shift>+<a>\".\n"
+            "Leave empty to disable.\n"
+            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
+        layout_2.addRow(QLabel("Stop Keyboard Shortcut:"), self.stop_keyboard_shortcut)
+
         # EMERGENCY_STOP_KEY_COMBO
-        self.emergency_stop_key_combo = QLineEdit()
-        self.emergency_stop_key_combo.setToolTip(
-            'Defines the key combination to trigger an emergency stop for the vibration and the application. Empty the '
-            'field to restore the default of "<ctrl>+<shift>+<cmd>". Key combination strings are sequences of key '
-            'identifiers separated by "+". Key identifiers are either single characters representing a keyboard key, '
-            'such as "a", or special key names identified by names enclosed by brackets, such as "<ctrl>". This must '
-            'not contain any spaces. The special key names are listed at '
-            '<https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key>.')
-        layout_2.addRow(QLabel("Emergency Stop Key Combo:"), self.emergency_stop_key_combo)
+        self.emergency_keyboard_shortcut = QLineEdit()
+        self.emergency_keyboard_shortcut.setToolTip(
+            "Global keyboard shortcut to stop and close OverStim, even if the window is in the background.\n"
+            "The default is \"<ctrl>+<shift>+<a>\".\n"
+            "Leave empty to disable.\n"
+            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
+        layout_2.addRow(QLabel("Stop And Close Keyboard Shortcut:"), self.emergency_keyboard_shortcut)
 
         # Using controller
         self.using_controller = QCheckBox()
@@ -859,17 +940,34 @@ class ConfigDialog(QDialog):
 
     def get_config(self) -> Config:
         # Restore default emergency stop key combo
-        emergency_stop_key_combo = self.emergency_stop_key_combo.text().strip()
-        if not emergency_stop_key_combo:
-            emergency_stop_key_combo = Config().emergency_stop_key_combo
+        start_keyboard_shortcut = self.start_keyboard_shortcut.text().strip()
+        stop_keyboard_shortcut = self.stop_keyboard_shortcut.text().strip()
+        emergency_keyboard_shortcut = self.emergency_keyboard_shortcut.text().strip()
         # Validate hotkey string
-        keyboard.HotKey.parse(emergency_stop_key_combo)
+        all_keyboard_shortcuts = set()
+        if start_keyboard_shortcut:
+            keyboard.HotKey.parse(start_keyboard_shortcut)
+            assert start_keyboard_shortcut not in all_keyboard_shortcuts, \
+                f'Duplicate keyboard shortcut: {start_keyboard_shortcut}'
+            all_keyboard_shortcuts.add(start_keyboard_shortcut)
+        if stop_keyboard_shortcut:
+            keyboard.HotKey.parse(stop_keyboard_shortcut)
+            assert stop_keyboard_shortcut not in all_keyboard_shortcuts, \
+                f'Duplicate keyboard shortcut: {stop_keyboard_shortcut}'
+            all_keyboard_shortcuts.add(stop_keyboard_shortcut)
+        if emergency_keyboard_shortcut:
+            keyboard.HotKey.parse(emergency_keyboard_shortcut)
+            assert emergency_keyboard_shortcut not in all_keyboard_shortcuts, \
+                f'Duplicate keyboard shortcut: {emergency_keyboard_shortcut}'
+            all_keyboard_shortcuts.add(emergency_keyboard_shortcut)
         # Create config object
         return Config(
             max_vibe_intensity=self.max_vibe_intensity.value() / 100.0,
             scale_all_intensities=self.scale_all_intensities.value() / 100.0,
             stack_intensities=self.stack_intensities.isChecked(),
-            emergency_stop_key_combo=emergency_stop_key_combo,
+            start_keyboard_shortcut=start_keyboard_shortcut,
+            stop_keyboard_shortcut=stop_keyboard_shortcut,
+            emergency_keyboard_shortcut=emergency_keyboard_shortcut,
             using_controller=self.using_controller.isChecked(),
             enemy_ui_color_inverted=self.enemy_ui_color_inverted.isChecked(),
             friendly_ui_color_inverted=self.friendly_ui_color_inverted.isChecked(),
@@ -891,7 +989,9 @@ class ConfigDialog(QDialog):
         self.max_vibe_intensity.setValue(int(config.max_vibe_intensity * 100))
         self.scale_all_intensities.setValue(int(config.scale_all_intensities * 100))
         self.stack_intensities.setChecked(config.stack_intensities)
-        self.emergency_stop_key_combo.setText(config.emergency_stop_key_combo)
+        self.start_keyboard_shortcut.setText(config.start_keyboard_shortcut)
+        self.stop_keyboard_shortcut.setText(config.stop_keyboard_shortcut)
+        self.emergency_keyboard_shortcut.setText(config.emergency_keyboard_shortcut)
         self.using_controller.setChecked(config.using_controller)
         self.enemy_ui_color_inverted.setChecked(config.enemy_ui_color_inverted)
         self.friendly_ui_color_inverted.setChecked(config.friendly_ui_color_inverted)

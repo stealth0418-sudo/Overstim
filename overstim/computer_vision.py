@@ -36,6 +36,8 @@ class ComputerVision:
         # Detect the user's screen resolution
         device_info = dxcam_cpp.device_info()
         logging.info(f"Detected graphics cards: {device_info}")
+        output_info = dxcam_cpp.output_info()
+        logging.info(f"Detected monitors: {output_info}")
 
         self.camera = dxcam_cpp.create(self.config.gpu_id, self.config.monitor_id, max_buffer_len=1)
         logging.info(f"Detected monitor resolution {self.camera.width}x{self.camera.height} "

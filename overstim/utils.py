@@ -26,7 +26,9 @@ class Config(NamedTuple):
     max_vibe_intensity: float = 1.0
     scale_all_intensities: float = 1.0
     stack_intensities: bool = True
-    emergency_stop_key_combo: str = "<ctrl>+<shift>+<cmd>"
+    start_keyboard_shortcut: str = "<ctrl>+<shift>+<a>"
+    stop_keyboard_shortcut: str = "<ctrl>+<shift>+<s>"
+    emergency_keyboard_shortcut: str = "<ctrl>+<shift>+<cmd>"
     enemy_ui_color_inverted: bool = False
     friendly_ui_color_inverted: bool = False
     continuous_scanning: bool = True
