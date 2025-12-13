@@ -58,6 +58,7 @@ class Controller:
         self.teammate_enable = False
         self.teammate_hero = ""
         self.last_log_time = 0.0
+        self.devices: list[Device] = []
 
     async def run(self) -> None:
         scanning = False
@@ -82,7 +83,7 @@ class Controller:
             await self.loop()
 
         finally:
-            await self.vibe_manager.stop_all_devices(self.get_devices())
+            await self.vibe_manager.stop_all_devices(self.devices)
             self.computer_vision.stop_capturing()
             if self.config.using_intiface and self.client.connected:
                 if scanning:
@@ -94,6 +95,9 @@ class Controller:
         self.computer_vision.start_capturing()
 
         # Add startup vibe pattern
+        self._update_devices()
+        current_time = time.time()
+        await self.vibe_manager.update(self.devices, current_time)
         self.vibe_manager.add_vibe(TRIGGER_START, TRIGGER_START.default_response)
 
         # Initialize variables
@@ -106,9 +110,8 @@ class Controller:
             if self.config.using_intiface:
                 assert self.client.connected, "Lost connection to Intiface."
 
-            devices = self.get_devices()
             current_time = time.time()
-            await self.vibe_manager.update(devices, current_time)
+            await self.vibe_manager.update(self.devices, current_time)
 
             self.computer_vision.wait_for_frame(current_time)
             processing_time_start = time.time()
@@ -175,7 +178,7 @@ class Controller:
                 modifier=0.0,
                 vibe_intensity=self.vibe_manager.real_intensity,
                 current_hero=self.hero,
-                devices_connected=len(devices),
+                devices_connected=len(self.devices),
                 fps=self.fps_calculator.update(current_time),
                 calculation_time=processing_time_end - processing_time_start,
                 trigger_infos=trigger_infos,
@@ -183,18 +186,20 @@ class Controller:
 
             # Log controller info every 10 seconds
             if self.last_log_time + 10.0 < current_time:
+                self._update_devices()
                 self.last_log_time = current_time
                 logging.debug(str(controller_info))
 
             # Send controller info to the user interface
             self.update_info(controller_info)
 
-        await self.vibe_manager.stop_all_devices(self.get_devices())
+        await self.vibe_manager.stop_all_devices(self.devices)
         logging.info("Stopped.")
 
-    def get_devices(self) -> list[Device]:
-        return [device for device in self.client.devices.values()
-                if device.name not in self.config.excluded_device_names]
+    def _update_devices(self) -> None:
+        self.devices = [
+            device for device in self.client.devices.values()
+            if device.name not in self.config.excluded_device_names]
 
     def update_user_settings(
             self,

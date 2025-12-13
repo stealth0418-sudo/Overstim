@@ -560,7 +560,7 @@ TRIGGER_START = Trigger(
     default_enabled=True,
     default_response=Response(
         type=ResponseType.PATTERN,
-        pattern=Pattern([Vibration(0.5, 0.2), Vibration(0.0, 0.2), Vibration(0.5, 0.2)])))
+        pattern=Pattern([Vibration(0.5, 0.1), Vibration(0.0, 0.1), Vibration(0.5, 0.1)])))
 
 
 TEMPLATES_DICT: dict[str, Template] = {
