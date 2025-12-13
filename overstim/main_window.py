@@ -793,8 +793,7 @@ class ConfigDialog(QDialog):
         self.start_keyboard_shortcut = QLineEdit()
         self.start_keyboard_shortcut.setToolTip(
             "Global keyboard shortcut to start OverStim, even if the window is in the background.\n"
-            "The default is \"<ctrl>+<shift>+<a>\".\n"
-            "Leave empty to disable.\n"
+            "The default is \"<ctrl>+<shift>+<a>\". Leave empty to disable. Must not contain spaces.\n"
             "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
         layout_2.addRow(QLabel("Start Keyboard Shortcut:"), self.start_keyboard_shortcut)
 
@@ -802,8 +801,7 @@ class ConfigDialog(QDialog):
         self.stop_keyboard_shortcut = QLineEdit()
         self.stop_keyboard_shortcut.setToolTip(
             "Global keyboard shortcut to stop OverStim, even if the window is in the background.\n"
-            "The default is \"<ctrl>+<shift>+<a>\".\n"
-            "Leave empty to disable.\n"
+            "The default is \"<ctrl>+<shift>+<s>\". Leave empty to disable. Must not contain spaces.\n"
             "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
         layout_2.addRow(QLabel("Stop Keyboard Shortcut:"), self.stop_keyboard_shortcut)
 
@@ -811,8 +809,7 @@ class ConfigDialog(QDialog):
         self.emergency_keyboard_shortcut = QLineEdit()
         self.emergency_keyboard_shortcut.setToolTip(
             "Global keyboard shortcut to stop and close OverStim, even if the window is in the background.\n"
-            "The default is \"<ctrl>+<shift>+<a>\".\n"
-            "Leave empty to disable.\n"
+            "The default is \"<ctrl>+<shift>+<cmd>\". Leave empty to disable. Must not contain spaces.\n"
             "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
         layout_2.addRow(QLabel("Stop And Close Keyboard Shortcut:"), self.emergency_keyboard_shortcut)
 
