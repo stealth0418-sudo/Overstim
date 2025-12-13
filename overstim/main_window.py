@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox, QSizePolicy, QGroupBox, QSplitter)
 from pynput import keyboard
 
+from .computer_vision import get_monitor_list, get_gpu_list
 from .controller import Controller
 from .data import TRIGGERS_HERO_DICT, HEROES, TEMPLATES
 from .model import Trigger, Response, ResponseType, Pattern, Hero, ControllerInfo, TriggerInfo
@@ -840,15 +841,21 @@ class ConfigDialog(QDialog):
         box_3.setLayout(layout_3)
 
         # GPU_ID
-        self.gpu_id = QSpinBox()
-        self.gpu_id.setRange(0, 10)
+        gpu_list = get_gpu_list()
+        self.gpu_id = QComboBox()
+        self.gpu_id.addItems(gpu_list)
         self.gpu_id.setToolTip("Select the GPU that Overwatch is running on, starting count at 0.")
+        self.gpu_id.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.gpu_id.setMinimumContentsLength(20)
         layout_3.addRow(QLabel("GPU ID:"), self.gpu_id)
 
         # MONITOR_ID
-        self.monitor_id = QSpinBox()
-        self.monitor_id.setRange(0, 10)
+        monitor_list = get_monitor_list()
+        self.monitor_id = QComboBox()
+        self.monitor_id.addItems(monitor_list)
         self.monitor_id.setToolTip("Select the Monitor that Overwatch is running on, starting count at 0.")
+        self.monitor_id.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.monitor_id.setMinimumContentsLength(20)
         layout_3.addRow(QLabel("Monitor ID:"), self.monitor_id)
 
         # MAX_REFRESH_RATE
@@ -933,6 +940,8 @@ class ConfigDialog(QDialog):
         layout.addWidget(box_4, 1, 1)
         layout.addWidget(notice, 2, 0, 1, 2)
         layout.addWidget(button_box, 3, 0, 1, 2)
+        layout.setColumnStretch(0, 1)
+        layout.setColumnStretch(1, 1)
         self.setLayout(layout)
 
     def get_config(self) -> Config:
@@ -968,8 +977,8 @@ class ConfigDialog(QDialog):
             using_controller=self.using_controller.isChecked(),
             enemy_ui_color_inverted=self.enemy_ui_color_inverted.isChecked(),
             friendly_ui_color_inverted=self.friendly_ui_color_inverted.isChecked(),
-            gpu_id=self.gpu_id.value(),
-            monitor_id=self.monitor_id.value(),
+            gpu_id=self.gpu_id.currentIndex(),
+            monitor_id=self.monitor_id.currentIndex(),
             max_refresh_rate=self.max_refresh_rate.value(),
             low_priority_refresh_rate=self.low_priority_refresh_rate.value(),
             show_debug_info=self.show_debug_info.isChecked(),
@@ -992,8 +1001,8 @@ class ConfigDialog(QDialog):
         self.using_controller.setChecked(config.using_controller)
         self.enemy_ui_color_inverted.setChecked(config.enemy_ui_color_inverted)
         self.friendly_ui_color_inverted.setChecked(config.friendly_ui_color_inverted)
-        self.gpu_id.setValue(config.gpu_id)
-        self.monitor_id.setValue(config.monitor_id)
+        self.gpu_id.setCurrentIndex(config.gpu_id)
+        self.monitor_id.setCurrentIndex(config.monitor_id)
         self.max_refresh_rate.setValue(config.max_refresh_rate)
         self.low_priority_refresh_rate.setValue(config.low_priority_refresh_rate)
         self.show_debug_info.setChecked(config.show_debug_info)

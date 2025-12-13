@@ -33,12 +33,11 @@ class ComputerVision:
     def __init__(self, config: Config, template_path: str) -> None:
         self.config = config
 
-        # Detect the user's screen resolution
-        device_info = dxcam_cpp.device_info()
-        logging.info(f"Detected graphics cards: {device_info}")
-        output_info = dxcam_cpp.output_info()
-        logging.info(f"Detected monitors: {output_info}")
+        # Log the users GPUs and monitors
+        get_gpu_list()
+        get_monitor_list()
 
+        # Create the camera and log its dimensions
         self.camera = dxcam_cpp.create(self.config.gpu_id, self.config.monitor_id, max_buffer_len=1)
         logging.info(f"Detected monitor resolution {self.camera.width}x{self.camera.height} "
                      f"and aspect ratio {self.camera.width / self.camera.height:.3f}:1")
@@ -170,3 +169,38 @@ class ComputerVision:
         self.detections_frame[template_name] = template_info
         # Done
         return template_info
+
+
+def get_gpu_list() -> list[str]:
+    # This function must not raise an exception and return at least one entry
+    try:
+        device_info = str(dxcam_cpp.device_info())  # Returns a string
+        gpu_list = _parse_dxcam_list(device_info)
+        assert gpu_list, "No GPU found"
+    except Exception:
+        logging.exception("Failed to get GPU list")
+        gpu_list = ["Default"]
+    logging.info(f"Detected graphics cards: {gpu_list}")
+    return gpu_list
+
+
+def get_monitor_list() -> list[str]:
+    # This function must not raise an exception and return at least one entry
+    try:
+        output_info = str(dxcam_cpp.output_info())  # Returns a string
+        monitor_list = _parse_dxcam_list(output_info)
+        assert monitor_list, "No Monitor found"
+    except Exception:
+        logging.exception("Failed to get monitor list")
+        monitor_list = ["Default"]
+    logging.info(f"Detected monitors: {monitor_list}")
+    return monitor_list
+
+
+def _parse_dxcam_list(text: str) -> list[str]:
+    result: list[str] = []
+    for line in text.split("\n"):
+        line = line.strip()
+        if line:
+            result.append(line)
+    return result

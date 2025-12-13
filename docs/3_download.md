@@ -17,6 +17,10 @@ This update contains quality of life improvements and helps with the selection o
     - Stop OverStim: Ctrl + Shift + S
     - Stop and close OverStim: Ctrl + Shift + Windows
 
+### Improvements
+
+- You can now select the monitor and the GPU by name from a list instead of entering the ID number.
+
 ### 2.5.9 - 2025-10-20
 
 This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your
