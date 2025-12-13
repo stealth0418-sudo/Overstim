@@ -16,6 +16,7 @@ This update contains quality of life improvements and helps with the selection o
     - Start OverStim: Ctrl + Shift + A
     - Stop OverStim: Ctrl + Shift + S
     - Stop and close OverStim: Ctrl + Shift + Windows
+- Added a short vibe pattern when starting OverStim to confirm it is started and connected.
 
 ### Improvements
 

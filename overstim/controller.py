@@ -27,6 +27,7 @@ from collections.abc import Mapping, Callable, Sequence
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
+from .data import TRIGGER_START
 from .model import Trigger, Response, Hero, TriggerInfo, ControllerInfo
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
@@ -91,6 +92,9 @@ class Controller:
 
     async def loop(self) -> None:
         self.computer_vision.start_capturing()
+
+        # Add startup vibe pattern
+        self.vibe_manager.add_vibe(TRIGGER_START, TRIGGER_START.default_response)
 
         # Initialize variables
         trigger_starting_times: dict[str, list[float]] = defaultdict(list)

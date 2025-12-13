@@ -550,6 +550,19 @@ TRIGGERS: list[Trigger] = [
 ]
 
 
+TRIGGER_START = Trigger(
+    name="Start",
+    setting="START",
+    hero=None,
+    templates=(),
+    conditional=False,
+    expiry_secs=0.0,
+    default_enabled=True,
+    default_response=Response(
+        type=ResponseType.PATTERN,
+        pattern=Pattern([Vibration(0.5, 0.2), Vibration(0.0, 0.2), Vibration(0.5, 0.2)])))
+
+
 TEMPLATES_DICT: dict[str, Template] = {
     template.name: template for template in TEMPLATES}
 TRIGGERS_DICT: dict[str, Trigger] = {
