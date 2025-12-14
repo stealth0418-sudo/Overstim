@@ -21,6 +21,10 @@ This update contains quality of life improvements and helps with the selection o
 ### Improvements
 
 - You can now select the monitor and the GPU by name from a list instead of entering the ID number.
+- It is now possible to run OverStim only on a selected screen region. This is useful if you have the game running in a
+  window. At the moment you need to manually enter the coordinates left, top, right, bottom (comma separated, y-axis
+  from top to bottom). Alternatively enter two coordinates for horizontal and vertical black bar widths. Leave empty to
+  use the full screen.
 
 ### 2.5.9 - 2025-10-20
 

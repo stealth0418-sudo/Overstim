@@ -105,6 +105,15 @@ class ComputerVision:
                     del self.detections_frame[template.name]
 
     def capture_frame(self) -> None:
+        # Apply the selected screen region
+        if len(self.config.screen_region_ltrb) == 4:
+            self.frame = self.frame[
+                self.config.screen_region_ltrb[1]: self.config.screen_region_ltrb[3],
+                self.config.screen_region_ltrb[0]: self.config.screen_region_ltrb[2]]
+        elif len(self.config.screen_region_ltrb) == 2:
+            self.frame = self.frame[
+                self.config.screen_region_ltrb[1]: -self.config.screen_region_ltrb[1],
+                self.config.screen_region_ltrb[0]: -self.config.screen_region_ltrb[0]]
         # Show preview window with original
         if self.config.preview_window:
             preview = cv2.resize(self.frame, (self.frame.shape[1] // 4, self.frame.shape[0] // 4))

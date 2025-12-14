@@ -35,7 +35,7 @@ from .computer_vision import get_monitor_list, get_gpu_list
 from .controller import Controller
 from .data import TRIGGERS_HERO_DICT, HEROES, TEMPLATES
 from .model import Trigger, Response, ResponseType, Pattern, Hero, ControllerInfo, TriggerInfo
-from .utils import Config, format_enum
+from .utils import Config, format_enum, CONFIG_LISTS_OF_INT
 
 
 class MainWindow(QMainWindow):
@@ -355,6 +355,9 @@ class MainWindow(QMainWindow):
         for name, default_value in default_config._asdict().items():
             key = f"config/{name}"
             value = self.settings.value(key, default_value, type=type(default_value))
+            if name in CONFIG_LISTS_OF_INT:
+                # noinspection PyTypeChecker
+                value = [int(num) for num in value]
             logging.info(f"Setting load: {key}={value}")
             new_values[name] = value
         return Config(**new_values)
@@ -869,9 +872,18 @@ class ConfigDialog(QDialog):
         self.low_priority_refresh_rate = QSpinBox()
         self.low_priority_refresh_rate.setRange(1, 160)
         self.low_priority_refresh_rate.setToolTip(
-            "How many times per second OverStim should check the screen for some low priority triggers, like Kill Cam"
-            " or Overtime.")
+            "How many times per second OverStim should check the screen for some low priority triggers, like Kill Cam "
+            "or Overtime.")
         layout_3.addRow(QLabel("Low Priority Refresh Rate:"), self.low_priority_refresh_rate)
+
+        # Screen region
+        self.screen_region_ltrb = QLineEdit()
+        self.screen_region_ltrb.setToolTip(
+            "Run OverStim only on the selected screen region to detect the game in a window.\n"
+            "Enter the coordinates left, top, right, bottom (comma separated, y-axis from top to bottom).\n"
+            "Alternatively enter two coordinates for horizontal and vertical black bar widths.\n"
+            "Leave empty to use the full screen.")
+        layout_3.addRow(QLabel("Screen Region:"), self.screen_region_ltrb)
 
         # Show detection scores
         self.show_debug_info = QCheckBox()
@@ -966,6 +978,25 @@ class ConfigDialog(QDialog):
             assert emergency_keyboard_shortcut not in all_keyboard_shortcuts, \
                 f'Duplicate keyboard shortcut: {emergency_keyboard_shortcut}'
             all_keyboard_shortcuts.add(emergency_keyboard_shortcut)
+        # Parse screen region
+        screen_region_ltrb_text = self.screen_region_ltrb.text().strip()
+        if screen_region_ltrb_text:
+            screen_region_ltrb = [
+                int(coordinate) for coordinate in
+                screen_region_ltrb_text.split(", ")]
+            assert all(coordinate >= 0 for coordinate in screen_region_ltrb), \
+                "Screen region: Coordinates must be positive"
+            if len(screen_region_ltrb) == 4:
+                assert screen_region_ltrb[2] > screen_region_ltrb[0], \
+                    "Screen region: Coordinate right must be greater than left"
+                assert screen_region_ltrb[3] > screen_region_ltrb[1], \
+                    "Screen region: Coordinate bottom must be greater than top"
+            elif len(screen_region_ltrb) == 2:
+                pass
+            else:
+                raise ValueError("Screen region: Enter four, two, or no coordinates")
+        else:
+            screen_region_ltrb = []
         # Create config object
         return Config(
             max_vibe_intensity=self.max_vibe_intensity.value() / 100.0,
@@ -981,6 +1012,7 @@ class ConfigDialog(QDialog):
             monitor_id=self.monitor_id.currentIndex(),
             max_refresh_rate=self.max_refresh_rate.value(),
             low_priority_refresh_rate=self.low_priority_refresh_rate.value(),
+            screen_region_ltrb=screen_region_ltrb,
             show_debug_info=self.show_debug_info.isChecked(),
             preview_window=self.preview_window.isChecked(),
             websocket_address=self.websocket_address.text(),
@@ -1005,6 +1037,7 @@ class ConfigDialog(QDialog):
         self.monitor_id.setCurrentIndex(config.monitor_id)
         self.max_refresh_rate.setValue(config.max_refresh_rate)
         self.low_priority_refresh_rate.setValue(config.low_priority_refresh_rate)
+        self.screen_region_ltrb.setText(", ".join(str(coordinate) for coordinate in config.screen_region_ltrb))
         self.show_debug_info.setChecked(config.show_debug_info)
         self.preview_window.setChecked(config.preview_window)
         self.websocket_address.setText(config.websocket_address)

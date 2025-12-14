@@ -22,12 +22,19 @@ import logging
 from typing import NamedTuple
 
 
+# Workaround for QSettings
+CONFIG_LISTS_OF_INT = [
+    "actuator_index_filter",
+    "screen_region_ltrb",
+]
+
+
 class Config(NamedTuple):
     max_vibe_intensity: float = 1.0
     scale_all_intensities: float = 1.0
     stack_intensities: bool = True
-    start_keyboard_shortcut: str = "<ctrl>+<shift>+<a>"
-    stop_keyboard_shortcut: str = "<ctrl>+<shift>+<s>"
+    start_keyboard_shortcut: str = "<ctrl>+<shift>+a"
+    stop_keyboard_shortcut: str = "<ctrl>+<shift>+s"
     emergency_keyboard_shortcut: str = "<ctrl>+<shift>+<cmd>"
     enemy_ui_color_inverted: bool = False
     friendly_ui_color_inverted: bool = False
@@ -40,6 +47,7 @@ class Config(NamedTuple):
     monitor_id: int = 0
     max_refresh_rate: int = 25
     low_priority_refresh_rate: int = 3
+    screen_region_ltrb: list[int] = []
     using_controller: bool = False
     show_debug_info: bool = False
     preview_window: bool = False
