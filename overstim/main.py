@@ -61,7 +61,10 @@ def main() -> None:
         message_box = QMessageBox()
         message_box.setIcon(QMessageBox.Warning)
         message_box.setWindowTitle("Warning")
-        message_box.setText("It seems that another instance of OverStim is already running.")
+        message_box.setText(
+            "Is OverStim already running?\n"
+            "Select Abort to use the existing OverStim window.\n"
+            "Select Ignore to open a new OverStim window.")
         message_box.setStandardButtons(QMessageBox.Ignore | QMessageBox.Abort)
         message_box.setDefaultButton(QMessageBox.Abort)
         result = message_box.exec()

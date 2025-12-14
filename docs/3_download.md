@@ -5,9 +5,9 @@
 
 ## Release notes
 
-### 2.6.0 - Unreleased
+### 2.6.2 - 2025-12-14
 
-This update contains quality of life improvements and some bug fixes.
+This update contains quality of life improvements and bug fixes.
 
 ### New features
 
@@ -21,10 +21,10 @@ This update contains quality of life improvements and some bug fixes.
 ### Improvements
 
 - You can now select the monitor and the GPU by name from a list instead of entering the ID number.
-- It is now possible to run OverStim only on a selected screen region. This is useful if you have the game running in a
-  window. At the moment you need to manually enter the coordinates left, top, right, bottom (comma separated, y-axis
-  from top to bottom). Alternatively enter two coordinates for horizontal and vertical black bar widths. Leave empty to
-  use the full screen.
+- It is now possible to run OverStim only on a selected screen region. This is useful if you want the game running in a
+  window. At the moment you need to manually enter the values left, top, right, bottom (comma separated, y-axis from top
+  to bottom). Alternatively enter two values for horizontal and vertical black bar widths. Leave empty to use the full
+  screen.
 
 ### Bug fixes
 
