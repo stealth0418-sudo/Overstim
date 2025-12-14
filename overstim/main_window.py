@@ -877,13 +877,13 @@ class ConfigDialog(QDialog):
         layout_3.addRow(QLabel("Low Priority Refresh Rate:"), self.low_priority_refresh_rate)
 
         # Screen region
-        self.screen_region_ltrb = QLineEdit()
-        self.screen_region_ltrb.setToolTip(
+        self.screen_region = QLineEdit()
+        self.screen_region.setToolTip(
             "Run OverStim only on the selected screen region to detect the game in a window.\n"
             "Enter the coordinates left, top, right, bottom (comma separated, y-axis from top to bottom).\n"
             "Alternatively enter two coordinates for horizontal and vertical black bar widths.\n"
             "Leave empty to use the full screen.")
-        layout_3.addRow(QLabel("Screen Region:"), self.screen_region_ltrb)
+        layout_3.addRow(QLabel("Screen Region:"), self.screen_region)
 
         # Show detection scores
         self.show_debug_info = QCheckBox()
@@ -979,24 +979,21 @@ class ConfigDialog(QDialog):
                 f'Duplicate keyboard shortcut: {emergency_keyboard_shortcut}'
             all_keyboard_shortcuts.add(emergency_keyboard_shortcut)
         # Parse screen region
-        screen_region_ltrb_text = self.screen_region_ltrb.text().strip()
-        if screen_region_ltrb_text:
-            screen_region_ltrb = [
+        screen_region_text = self.screen_region.text().strip()
+        if screen_region_text:
+            screen_region = [
                 int(coordinate) for coordinate in
-                screen_region_ltrb_text.split(", ")]
-            assert all(coordinate >= 0 for coordinate in screen_region_ltrb), \
-                "Screen region: Coordinates must be positive"
-            if len(screen_region_ltrb) == 4:
-                assert screen_region_ltrb[2] > screen_region_ltrb[0], \
-                    "Screen region: Coordinate right must be greater than left"
-                assert screen_region_ltrb[3] > screen_region_ltrb[1], \
-                    "Screen region: Coordinate bottom must be greater than top"
-            elif len(screen_region_ltrb) == 2:
+                screen_region_text.split(", ")]
+            assert all(coordinate >= 0 for coordinate in screen_region), "Screen region: Coordinates must be positive"
+            if len(screen_region) == 4:
+                assert screen_region[2] > screen_region[0], "Screen region: Coordinate right must be greater than left"
+                assert screen_region[3] > screen_region[1], "Screen region: Coordinate bottom must be greater than top"
+            elif len(screen_region) == 2:
                 pass
             else:
                 raise ValueError("Screen region: Enter four, two, or no coordinates")
         else:
-            screen_region_ltrb = []
+            screen_region = []
         # Create config object
         return Config(
             max_vibe_intensity=self.max_vibe_intensity.value() / 100.0,
@@ -1012,7 +1009,7 @@ class ConfigDialog(QDialog):
             monitor_id=self.monitor_id.currentIndex(),
             max_refresh_rate=self.max_refresh_rate.value(),
             low_priority_refresh_rate=self.low_priority_refresh_rate.value(),
-            screen_region_ltrb=screen_region_ltrb,
+            screen_region=screen_region,
             show_debug_info=self.show_debug_info.isChecked(),
             preview_window=self.preview_window.isChecked(),
             websocket_address=self.websocket_address.text(),
@@ -1037,7 +1034,7 @@ class ConfigDialog(QDialog):
         self.monitor_id.setCurrentIndex(config.monitor_id)
         self.max_refresh_rate.setValue(config.max_refresh_rate)
         self.low_priority_refresh_rate.setValue(config.low_priority_refresh_rate)
-        self.screen_region_ltrb.setText(", ".join(str(coordinate) for coordinate in config.screen_region_ltrb))
+        self.screen_region.setText(", ".join(str(coordinate) for coordinate in config.screen_region))
         self.show_debug_info.setChecked(config.show_debug_info)
         self.preview_window.setChecked(config.preview_window)
         self.websocket_address.setText(config.websocket_address)

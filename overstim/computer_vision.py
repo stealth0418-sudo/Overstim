@@ -25,7 +25,7 @@ import dxcam_cpp
 import numpy
 
 from .data import TEMPLATES_DICT, TEMPLATES, HEROES
-from .model import Template, BASE_HEIGHT_PX, CONTROLLER_OFFSET, TemplateInfo
+from .model import Template, BASE_HEIGHT_PX, CONTROLLER_OFFSET, TemplateInfo, BASE_WIDTH_PX
 from .utils import Config
 
 
@@ -106,25 +106,34 @@ class ComputerVision:
 
     def capture_frame(self) -> None:
         # Apply the selected screen region
-        if len(self.config.screen_region_ltrb) == 4:
+        if len(self.config.screen_region) == 4:
+            left, top, right, bottom = self.config.screen_region
+            self.frame = self.frame[top:bottom, left:right]
+        elif len(self.config.screen_region) == 2:
+            horizontal, vertical = self.config.screen_region
             self.frame = self.frame[
-                self.config.screen_region_ltrb[1]: self.config.screen_region_ltrb[3],
-                self.config.screen_region_ltrb[0]: self.config.screen_region_ltrb[2]]
-        elif len(self.config.screen_region_ltrb) == 2:
-            self.frame = self.frame[
-                self.config.screen_region_ltrb[1]: -self.config.screen_region_ltrb[1],
-                self.config.screen_region_ltrb[0]: -self.config.screen_region_ltrb[0]]
+                vertical:-vertical if vertical > 0 else self.frame.shape[0],
+                horizontal:-horizontal if horizontal > 0 else self.frame.shape[1]]
         # Show preview window with original
         if self.config.preview_window:
             preview = cv2.resize(self.frame, (self.frame.shape[1] // 4, self.frame.shape[0] // 4))
             preview = cv2.cvtColor(preview, cv2.COLOR_RGB2BGR)
             cv2.imshow("OverStim Preview Original", preview)
         # Scale the frame to the target height
-        if self.frame.shape[0] != BASE_HEIGHT_PX:
-            scale_factor = BASE_HEIGHT_PX / self.frame.shape[0]
-            width_target = int(self.frame.shape[1] * scale_factor)
-            self.frame = cv2.resize(self.frame, (width_target, BASE_HEIGHT_PX))
-        assert self.frame.shape[0] == BASE_HEIGHT_PX
+        if self.frame.shape[0] != BASE_HEIGHT_PX or self.frame.shape[1] != BASE_WIDTH_PX:
+            base_aspect = BASE_WIDTH_PX / BASE_HEIGHT_PX
+            frame_aspect = self.frame.shape[1] / self.frame.shape[0]
+            if frame_aspect >= base_aspect:
+                scale_factor = BASE_HEIGHT_PX / self.frame.shape[0]
+                target_width_px = int(self.frame.shape[1] * scale_factor)
+                target_size_px = target_width_px, BASE_HEIGHT_PX
+            else:
+                scale_factor = BASE_WIDTH_PX / self.frame.shape[1]
+                target_height_px = int(self.frame.shape[0] * scale_factor)
+                target_size_px = BASE_WIDTH_PX, target_height_px
+            self.frame = cv2.resize(self.frame, target_size_px)
+            assert self.frame.shape[0] == target_size_px[1]
+            assert self.frame.shape[1] == target_size_px[0]
         # Convert color to grayscale
         self.frame = cv2.cvtColor(self.frame, cv2.COLOR_BGR2GRAY)
         # Show preview window
@@ -146,7 +155,7 @@ class ComputerVision:
         width_px = template_image.shape[1] + template.add_size_px[0]
         for point in template.points:
             frame_x_px = point.frame_x_px(self.frame.shape[1])
-            frame_y_px = point.base_y_px
+            frame_y_px = point.frame_y_px(self.frame.shape[0])
             if self.config.using_controller and template.controller_offset:
                 frame_x_px += CONTROLLER_OFFSET[0]
                 frame_y_px += CONTROLLER_OFFSET[1]

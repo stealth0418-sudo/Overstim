@@ -17,7 +17,7 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
-from .model import Reference, Point, Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
+from .model import ReferenceX, ReferenceY, Point, Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
 
 
 HEROES: dict[str, str] = {
@@ -71,36 +71,36 @@ HEROES: dict[str, str] = {
 TEMPLATES: list[Template] = [
     Template(
         name="elimination",
-        points=(Point(833, 751, Reference.CENTER),
-                Point(833, 786, Reference.CENTER),
-                Point(833, 821, Reference.CENTER)),
+        points=(Point(833, 751, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(833, 786, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(833, 821, ReferenceX.CENTER, ReferenceY.TOP)),
         add_size_px=(100, 0),
         detect_multiple=True,
         threshold=0.87,
         enemy_ui_color_inverted=True),
     Template(
         name="assist",
-        points=(Point(833, 751, Reference.CENTER),
-                Point(833, 786, Reference.CENTER),
-                Point(833, 821, Reference.CENTER)),
+        points=(Point(833, 751, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(833, 786, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(833, 821, ReferenceX.CENTER, ReferenceY.TOP)),
         add_size_px=(100, 0),
         detect_multiple=True,
         threshold=0.87,
         enemy_ui_color_inverted=True),
     Template(
         name="save",
-        points=(Point(729, 751, Reference.CENTER),
-                Point(729, 786, Reference.CENTER),
-                Point(729, 821, Reference.CENTER)),
+        points=(Point(729, 751, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(729, 786, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(729, 821, ReferenceX.CENTER, ReferenceY.TOP)),
         add_size_px=(130, 0),
         detect_multiple=True,
         threshold=0.8,
         friendly_ui_color_inverted=True),
     Template(
         name="saved_teammate",
-        points=(Point(729, 758, Reference.CENTER),
-                Point(729, 793, Reference.CENTER),
-                Point(729, 828, Reference.CENTER)),
+        points=(Point(729, 758, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(729, 793, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(729, 828, ReferenceX.CENTER, ReferenceY.TOP)),
         add_size_px=(230, 0),
         detect_multiple=True,
         threshold=0.8,
@@ -108,133 +108,133 @@ TEMPLATES: list[Template] = [
         teammate=True),
     Template(
         name="hacked",
-        points=(Point(172, 860, Reference.LEFT),),
+        points=(Point(172, 860, ReferenceX.LEFT, ReferenceY.BOTTOM),),
         low_priority=True),
     Template(
         name="being_beamed",
-        points=(Point(461, 763, Reference.LEFT),)),
+        points=(Point(461, 763, ReferenceX.LEFT, ReferenceY.BOTTOM),)),
     Template(
         name="being_orbed",
-        points=(Point(465, 760, Reference.LEFT),),
+        points=(Point(465, 760, ReferenceX.LEFT, ReferenceY.BOTTOM),),
         add_size_px=(120, 0)),
     # Template(
     #     name="ultimate",
-    #     points=(Point(950, 912, Reference.CENTER),),
+    #     points=(Point(950, 912, Reference.CENTER, ReferenceY.BOTTOM),),
     #     threshold=0.75,
     #     low_priority=True),
     Template(
         name="endorsement",
-        points=(Point(67, 942, Reference.LEFT),   # Main menu
-                Point(67, 896, Reference.LEFT),   # Main menu, open chat
-                Point(67, 622, Reference.LEFT),   # POTG
-                Point(67, 576, Reference.LEFT)),  # POTG, open chat
+        points=(Point(67, 942, ReferenceX.LEFT, ReferenceY.BOTTOM),   # Main menu
+                Point(67, 896, ReferenceX.LEFT, ReferenceY.BOTTOM),   # Main menu, open chat
+                Point(67, 622, ReferenceX.LEFT, ReferenceY.BOTTOM),   # POTG
+                Point(67, 576, ReferenceX.LEFT, ReferenceY.BOTTOM)),  # POTG, open chat
         low_priority=True),
     Template(
         name="overtime",
-        points=(Point(903, 39, Reference.CENTER),),
+        points=(Point(903, 39, ReferenceX.CENTER, ReferenceY.TOP),),
         add_size_px=(23, 0),
         threshold=0.6,
         low_priority=True),
     Template(
         name="killcam",
-        points=(Point(874, 983, Reference.CENTER),),
+        points=(Point(874, 983, ReferenceX.CENTER, ReferenceY.BOTTOM),),
         threshold=0.8,
         low_priority=True),
     Template(
         name="death_spec",
-        points=(Point(1466, 63, Reference.RIGHT),),
+        points=(Point(1466, 63, ReferenceX.RIGHT, ReferenceY.TOP),),
         threshold=0.8,
         low_priority=True),
     Template(
         name="mercy_resurrect_cd",
-        points=(Point(1581, 931, Reference.RIGHT),
-                Point(1503, 928, Reference.RIGHT),),  # Moved by Flash Heal
+        points=(Point(1581, 931, ReferenceX.RIGHT, ReferenceY.BOTTOM),
+                Point(1503, 928, ReferenceX.RIGHT, ReferenceY.BOTTOM),),  # Moved by Flash Heal
         controller_offset=True,
         threshold=0.79),
     Template(
         name="mercy_resurrect_casting",
-        points=(Point(1589, 935, Reference.RIGHT),
-                Point(1511, 932, Reference.RIGHT)),  # Moved by Flash Heal
+        points=(Point(1589, 935, ReferenceX.RIGHT, ReferenceY.BOTTOM),
+                Point(1511, 932, ReferenceX.RIGHT, ReferenceY.BOTTOM)),  # Moved by Flash Heal
         controller_offset=True,
         threshold=0.75),
     Template(
         name="mercy_flash_heal",
-        points=(Point(1581, 934, Reference.RIGHT),),
+        points=(Point(1581, 934, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         controller_offset=True),
     Template(
         name="mercy_heal_beam",
-        points=(Point(807, 672, Reference.CENTER),),
+        points=(Point(807, 672, ReferenceX.CENTER, ReferenceY.CENTER),),
         threshold=0.8),
     Template(
         name="mercy_damage_beam",
-        points=(Point(1080, 673, Reference.CENTER),),
+        points=(Point(1080, 673, ReferenceX.CENTER, ReferenceY.CENTER),),
         threshold=0.7),
     Template(
         name=f"mercy_beams_teammate",
-        points=(Point(926, 655, Reference.CENTER),),
+        points=(Point(926, 655, ReferenceX.CENTER, ReferenceY.CENTER),),
         threshold=0.8,
         low_priority=True,
         teammate=True),
     Template(
         name="kiriko_suzu",
-        points=(Point(1378, 926, Reference.RIGHT),),
+        points=(Point(1378, 926, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="kiriko_swift_step",
-        points=(Point(1308, 922, Reference.RIGHT),),
+        points=(Point(1308, 922, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="juno_glide_boost",
-        points=(Point(1425, 929, Reference.RIGHT),),
+        points=(Point(1425, 929, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.85),
     Template(
         name="juno_pulsar_torpedoes",
-        points=(Point(1581, 940, Reference.RIGHT),)),
+        points=(Point(1581, 940, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="juno_pulsar_torpedoes_fire",
-        points=(Point(1579, 936, Reference.LEFT),),
+        points=(Point(1579, 936, ReferenceX.LEFT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="lucio_heal",
-        points=(Point(796, 668, Reference.CENTER),)),
+        points=(Point(796, 668, ReferenceX.CENTER, ReferenceY.CENTER),)),
     Template(
         name="lucio_speed",
-        points=(Point(1093, 668, Reference.CENTER),)),
+        points=(Point(1093, 668, ReferenceX.CENTER, ReferenceY.CENTER),)),
     Template(
         name="zenyatta_harmony",
-        points=(Point(738, 954, Reference.CENTER),),
+        points=(Point(738, 954, ReferenceX.CENTER, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="zenyatta_discord",
-        points=(Point(1157, 954, Reference.CENTER),),
+        points=(Point(1157, 954, ReferenceX.CENTER, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="mercy_staff",
-        points=(Point(1768, 958, Reference.RIGHT),)),
+        points=(Point(1768, 958, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="mercy_pistol",
-        points=(Point(1669, 946, Reference.RIGHT),)),
+        points=(Point(1669, 946, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="mercy_pistol_ult",
-        points=(Point(1669, 945, Reference.RIGHT),)),
+        points=(Point(1669, 945, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="juno_weapon",
-        points=(Point(1679, 950, Reference.RIGHT),)),
+        points=(Point(1679, 950, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="kiriko_weapon",
-        points=(Point(1682, 964, Reference.RIGHT),)),
+        points=(Point(1682, 964, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="lucio_weapon",
-        points=(Point(1702, 958, Reference.RIGHT),)),
+        points=(Point(1702, 958, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="zenyatta_weapon",
-        points=(Point(1717, 966, Reference.RIGHT),)),
+        points=(Point(1717, 966, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="brigitte_weapon",
-        points=(Point(1697, 958, Reference.RIGHT),)),
+        points=(Point(1697, 958, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="baptiste_weapon",
-        points=(Point(1722, 963, Reference.RIGHT),)),
+        points=(Point(1722, 963, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
 ]
 
 

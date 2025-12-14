@@ -25,7 +25,7 @@ from typing import NamedTuple
 # Workaround for QSettings
 CONFIG_LISTS_OF_INT = [
     "actuator_index_filter",
-    "screen_region_ltrb",
+    "screen_region",
 ]
 
 
@@ -47,7 +47,7 @@ class Config(NamedTuple):
     monitor_id: int = 0
     max_refresh_rate: int = 25
     low_priority_refresh_rate: int = 3
-    screen_region_ltrb: list[int] = []
+    screen_region: list[int] = []
     using_controller: bool = False
     show_debug_info: bool = False
     preview_window: bool = False

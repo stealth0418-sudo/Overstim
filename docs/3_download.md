@@ -26,6 +26,10 @@ This update contains quality of life improvements and helps with the selection o
   from top to bottom). Alternatively enter two coordinates for horizontal and vertical black bar widths. Leave empty to
   use the full screen.
 
+### Bug fixes
+
+- Fixed the detection for aspect ratios that are higher than 16:9, like 16:10 and 4:3.
+
 ### 2.5.9 - 2025-10-20
 
 This one is for the Pocket Mercys and the Pocket Mercy enjoyers: You can now select a lucky teammate that will be your

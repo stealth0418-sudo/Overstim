@@ -31,30 +31,52 @@ BASE_HEIGHT_PX = 1080
 CONTROLLER_OFFSET = (-18, -1)
 
 
-class Reference(enum.Enum):
+class ReferenceX(enum.Enum):
     LEFT = 1
     CENTER = 2
     RIGHT = 3
 
 
+class ReferenceY(enum.Enum):
+    TOP = 1
+    CENTER = 2
+    BOTTOM = 3
+
+
 class Point(NamedTuple):
     base_x_px: int
     base_y_px: int
-    reference: Reference
+    reference_x: ReferenceX
+    reference_y: ReferenceY
 
     def frame_x_px(self, frame_width_px: int) -> int:
-        if self.reference is Reference.LEFT:
+        if self.reference_x is ReferenceX.LEFT:
             reference_base_px = 0
             reference_frame_px = 0
-        elif self.reference is Reference.CENTER:
+        elif self.reference_x is ReferenceX.CENTER:
             reference_base_px = BASE_WIDTH_PX // 2
             reference_frame_px = frame_width_px // 2
-        elif self.reference is Reference.RIGHT:
+        elif self.reference_x is ReferenceX.RIGHT:
             reference_base_px = BASE_WIDTH_PX
             reference_frame_px = frame_width_px
         else:
-            raise RuntimeError(f"Invalid reference: {self.reference}")
+            raise RuntimeError(f"Invalid reference x: {self.reference_x}")
         offset_px = self.base_x_px - reference_base_px
+        return reference_frame_px + offset_px
+
+    def frame_y_px(self, frame_height_px: int) -> int:
+        if self.reference_y is ReferenceY.TOP:
+            reference_base_px = 0
+            reference_frame_px = 0
+        elif self.reference_y is ReferenceY.CENTER:
+            reference_base_px = BASE_HEIGHT_PX // 2
+            reference_frame_px = frame_height_px // 2
+        elif self.reference_y is ReferenceY.BOTTOM:
+            reference_base_px = BASE_HEIGHT_PX
+            reference_frame_px = frame_height_px
+        else:
+            raise RuntimeError(f"Invalid reference y: {self.reference_y}")
+        offset_px = self.base_y_px - reference_base_px
         return reference_frame_px + offset_px
 
 
