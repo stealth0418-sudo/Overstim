@@ -137,7 +137,7 @@ TEMPLATES: list[Template] = [
         low_priority=True),
     Template(
         name="killcam",
-        points=(Point(874, 983, ReferenceX.CENTER, ReferenceY.BOTTOM),),
+        points=(Point(899, 981, ReferenceX.CENTER, ReferenceY.BOTTOM),),
         threshold=0.8,
         low_priority=True),
     Template(

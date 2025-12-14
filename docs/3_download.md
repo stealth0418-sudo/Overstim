@@ -7,7 +7,7 @@
 
 ### 2.6.0 - Unreleased
 
-This update contains quality of life improvements and helps with the selection of correct settings.
+This update contains quality of life improvements and some bug fixes.
 
 ### New features
 
@@ -28,7 +28,8 @@ This update contains quality of life improvements and helps with the selection o
 
 ### Bug fixes
 
-- Fixed the detection for aspect ratios that are higher than 16:9, like 16:10 and 4:3.
+- Fixed the detection for aspect ratios that are narrower than 16:9 (like 16:10, 3:2, 4:3).
+- Fixed the detection of the Kill Cam trigger (the UI changed in a recent game update).
 
 ### 2.5.9 - 2025-10-20
 
