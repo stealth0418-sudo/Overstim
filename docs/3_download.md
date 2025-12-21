@@ -5,6 +5,11 @@
 
 ## Release notes
 
+### Unreleased
+
+- Added an opt-in update check that notifies you when a new version of OverStim is available. It runs once a week when
+  starting the program.
+
 ### 2.6.2 - 2025-12-14
 
 This update contains quality of life improvements and bug fixes.

@@ -18,12 +18,14 @@
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import datetime
 import functools
 import logging
 import os
+import urllib.request
 from collections import defaultdict
 
-from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings
+from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings, QObject
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
 from PySide6.QtWidgets import (
     QMainWindow, QVBoxLayout, QWidget, QGridLayout, QComboBox, QLabel, QDialog, QMessageBox, QProgressBar, QTreeWidget,
@@ -37,8 +39,13 @@ from .data import TRIGGERS_HERO_DICT, HEROES, TEMPLATES
 from .model import Trigger, Response, ResponseType, Pattern, Hero, ControllerInfo, TriggerInfo
 from .utils import Config, format_enum, CONFIG_LISTS_OF_INT
 
+UPDATE_CHECK_VERSION_URL = "https://overstim.pharmercy.de/version.txt"
+UPDATE_CHECK_DOWNLOAD_URL = "https://overstim.pharmercy.de/download.html"
+
 
 class MainWindow(QMainWindow):
+    signal_update_check = Signal(str)
+
     def __init__(self, version: str, path: str, path_assets: str, path_log: str) -> None:
         super().__init__()
         self.version = version
@@ -54,6 +61,21 @@ class MainWindow(QMainWindow):
         self.settings = QSettings("OverStim", "OverStim")
         for key in self.settings.allKeys():
             logging.debug(f"Setting {key} = {self.settings.value(key)}")
+        if self.settings.value("update_check/opt_in_request", defaultValue=True, type=bool):
+            self.settings.setValue("update_check/opt_in_request", False)
+            result = QMessageBox.question(
+                self,
+                "Update Check",
+                f"""
+                <p>Do you allow OverStim to check for updates once a week?<br>
+                You can always change your choice in the settings.</p>
+                <p>It will contact the following URL:<br>
+                <a href="{UPDATE_CHECK_VERSION_URL}">{UPDATE_CHECK_VERSION_URL}</a></p>
+                """,
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.Yes)
+            update_check_at_startup = result == QMessageBox.Yes
+            self.settings.setValue("config/update_check_at_startup", update_check_at_startup)
         self.config = self.get_settings_config()
         for field in self.config._fields:
             logging.debug(f"Config {field} = {getattr(self.config, field)}")
@@ -202,6 +224,29 @@ class MainWindow(QMainWindow):
         status_bar.addPermanentWidget(self.status_calculation_time, 1)
         self.update_controller_info()
 
+        # INITIALIZE WORKER THREAD #####################################################################################
+
+        self.worker = Worker()
+        self.worker_thread = QThread()
+        self.worker.moveToThread(self.worker_thread)
+        self.worker_thread.start()
+        self.worker.signal_update_check.connect(self.slot_update_check)
+        self.signal_update_check.connect(self.worker.update_check)
+
+        # UPDATE CHECK AT STARTUP ######################################################################################
+
+        if self.config.update_check_at_startup:
+            try:
+                last_date_str = str(self.settings.value("update_check/last_date", defaultValue="2000-01-01", type=str))
+                last_date = datetime.date.fromisoformat(last_date_str)
+                today = datetime.date.today()
+                if today - last_date >= datetime.timedelta(days=7):
+                    self.settings.setValue("update_check/last_date", today.isoformat())
+                    self.signal_update_check.emit(self.version)
+            except Exception:
+                logging.exception("Failed to initiate update check at startup")
+                self.settings.setValue("update_check/last_date", datetime.date.today().isoformat())
+
         # INITIALIZE PROGRAM CONTROLLER ################################################################################
 
         # Controller thread to perform main program functions
@@ -258,6 +303,8 @@ class MainWindow(QMainWindow):
         self.pynput_listener_start.stop()
         self.pynput_listener_stop.stop()
         self.pynput_listener_emergency.stop()
+        self.worker_thread.quit()
+        self.worker_thread.wait()
         event.accept()
 
     def apply_settings(self) -> None:
@@ -626,6 +673,20 @@ class MainWindow(QMainWindow):
         message_box.setText(f"{message}\n\n{exception}")
         message_box.exec()
 
+    def slot_update_check(self, remote_version: str) -> None:
+        message_box = QMessageBox(self)
+        message_box.setIcon(QMessageBox.Information)
+        message_box.setWindowTitle("Update Check")
+        message_box.setText(f"""
+            <p>There is a new version of OverStim available:<br>
+            Your version: {self.version}<br>
+            Available version: {remote_version}</p>
+            <p>Release notes and download:<br>
+            <a href="{UPDATE_CHECK_DOWNLOAD_URL}">{UPDATE_CHECK_DOWNLOAD_URL}</a></p>
+            """)
+        message_box.setTextFormat(Qt.RichText)
+        message_box.exec()
+
 
 class ControllerThread(QThread):
     signal_crash = Signal(str, BaseException)
@@ -650,6 +711,44 @@ class ControllerThread(QThread):
         finally:
             loop.close()
         logging.info("OverStim is stopped.")
+
+
+class Worker(QObject):
+    signal_update_check = Signal(str)
+
+    def update_check(self, current_version: str) -> None:
+        logging.info(f"Update check: {UPDATE_CHECK_VERSION_URL}")
+        try:
+            with urllib.request.urlopen(UPDATE_CHECK_VERSION_URL) as resp:
+                text = resp.read().decode("utf-8").strip()
+            current_version_tuple = self._parse_version(current_version)
+            remote_version = self._parse_version(text)
+            remote_version_str = ".".join(str(v) for v in remote_version)
+            is_newer = remote_version > current_version_tuple
+        except Exception:
+            logging.exception("Update check failed")
+            return
+        logging.info(f'Update check: {current_version=}, {remote_version_str=}, {is_newer=}')
+        if is_newer:
+            self.signal_update_check.emit(remote_version_str)
+
+
+    @staticmethod
+    def _parse_version(version: str) -> tuple[int, int, int]:
+        """
+        Convert a string like "1.2.3" into a comparable (major, minor, patch) tuple.
+        Any surrounding whitespace is ignored; extra components are dropped.
+        """
+        # Strip whitespace then split off any "-suffix"
+        core = version.strip().split("-", 1)[0]
+        #  Split numbers
+        parts = core.split(".")
+        # Pad missing parts with zeros so "1.2" becomes (1, 2, 0)
+        while len(parts) < 3:
+            parts.append("0")
+        # Keep only the first three numeric components
+        major, minor, patch = (int(p) for p in parts[:3])
+        return major, minor, patch
 
 
 class ResponseDialog(QDialog):
@@ -838,6 +937,12 @@ class ConfigDialog(QDialog):
             "Blindness settings. This will enable the detection of the inverted Save icon.")
         layout_2.addRow(QLabel("Friendly UI Color Inverted:"), self.friendly_ui_color_inverted)
 
+        # Update Check At Startup
+        self.update_check_at_startup = QCheckBox()
+        self.update_check_at_startup.setToolTip(
+            f"OverStim will check for an update once a week by connect to <{UPDATE_CHECK_VERSION_URL}>.")
+        layout_2.addRow(QLabel("Update Check At Startup:"), self.update_check_at_startup)
+
         # Create a form layout for the settings
         layout_3 = QFormLayout()
         box_3 = QGroupBox("Detection")
@@ -1005,6 +1110,7 @@ class ConfigDialog(QDialog):
             using_controller=self.using_controller.isChecked(),
             enemy_ui_color_inverted=self.enemy_ui_color_inverted.isChecked(),
             friendly_ui_color_inverted=self.friendly_ui_color_inverted.isChecked(),
+            update_check_at_startup=self.update_check_at_startup.isChecked(),
             gpu_id=self.gpu_id.currentIndex(),
             monitor_id=self.monitor_id.currentIndex(),
             max_refresh_rate=self.max_refresh_rate.value(),
@@ -1030,6 +1136,7 @@ class ConfigDialog(QDialog):
         self.using_controller.setChecked(config.using_controller)
         self.enemy_ui_color_inverted.setChecked(config.enemy_ui_color_inverted)
         self.friendly_ui_color_inverted.setChecked(config.friendly_ui_color_inverted)
+        self.update_check_at_startup.setChecked(config.update_check_at_startup)
         self.gpu_id.setCurrentIndex(config.gpu_id)
         self.monitor_id.setCurrentIndex(config.monitor_id)
         self.max_refresh_rate.setValue(config.max_refresh_rate)

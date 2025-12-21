@@ -51,6 +51,7 @@ class Config(NamedTuple):
     using_controller: bool = False
     show_debug_info: bool = False
     preview_window: bool = False
+    update_check_at_startup: bool = False
 
 
 def clamp_value(value: float, max_value: float, min_value: float = 0, value_name: str = "value") -> float:
