@@ -60,7 +60,7 @@ class MainWindow(QMainWindow):
 
         self.settings = QSettings("OverStim", "OverStim")
         for key in self.settings.allKeys():
-            logging.debug(f"Setting {key} = {self.settings.value(key)}")
+            logging.debug(f"Setting load: {key} = {self.settings.value(key)!r}")
         if self.settings.value("update_check/opt_in_request", defaultValue=True, type=bool):
             self.settings.setValue("update_check/opt_in_request", False)
             result = QMessageBox.question(
@@ -78,7 +78,7 @@ class MainWindow(QMainWindow):
             self.settings.setValue("config/update_check_at_startup", update_check_at_startup)
         self.config = self.get_settings_config()
         for field in self.config._fields:
-            logging.debug(f"Config {field} = {getattr(self.config, field)}")
+            logging.debug(f"Config load: {field} = {getattr(self.config, field)!r}")
 
         # INITIALIZE USER INTERFACE ####################################################################################
 
@@ -405,7 +405,6 @@ class MainWindow(QMainWindow):
             if name in CONFIG_LISTS_OF_INT:
                 # noinspection PyTypeChecker
                 value = [int(num) for num in value]
-            logging.info(f"Setting load: {key}={value}")
             new_values[name] = value
         return Config(**new_values)
 
