@@ -2,7 +2,7 @@
 
 * [Discord server](https://discord.gg/J8eS2BtbDk)
 * [Signal group](https://signal.group/#CjQKIIG38gu5f6hUx6D2q92USiCDy1DzovMCDdkpTYgeV8xWEhDX2NyUNC8Q8qVhEeYtJzLO)
-* [XMPP group chat](xmpp:qorazu@conference.conversations.im?join)
+* [XMPP group chat](xmpp:edoguva@conference.pharmercy.de?join)
 
 Join to chat, get help, make suggestions, and vote on features!
 
