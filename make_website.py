@@ -18,6 +18,7 @@ version_filename = os.path.join("overstim", "version.txt")
 class Page(NamedTuple):
     name: str
     name_short: str
+    href: str
     title: str
     title_short: str
     content_md: str
@@ -56,6 +57,7 @@ def main() -> None:
         if extension != ".md":
             continue
         name_short = name.partition("_")[2]
+        href = "" if name_short == "home" else name_short
         file_path = os.path.join(directory_in, filename)
         print(f"Read | {file_path}")
         with open(file_path) as file:
@@ -68,7 +70,7 @@ def main() -> None:
         title_short = title_short.strip()
 
         # Save to pages list
-        pages.append(Page(name, name_short, title, title_short, content_md))
+        pages.append(Page(name, name_short, href, title, title_short, content_md))
 
     # Create pages
     for page in pages:
@@ -78,7 +80,7 @@ def main() -> None:
         for index, page_ in enumerate(pages):
             if page_.name == page.name:
                 header_parts.append("<b>")
-            header_parts.append(f'<a href="{page_.name_short}.html">{page_.title_short}</a>')
+            header_parts.append(f'<a href="/{page_.href}">{page_.title_short}</a>')
             if page_.name == page.name:
                 header_parts.append("</b>")
             if index != len(pages) - 1:
@@ -91,7 +93,7 @@ def main() -> None:
 
         # Replace inline links
         for page_ in pages:
-            content_html = content_html.replace(f"{page_.name}.md", f"{page_.name_short}.html")
+            content_html = content_html.replace(f"{page_.name}.md", f"/{page_.href}")
 
         # Replace version number
         if page.name_short == "download":
