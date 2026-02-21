@@ -7,7 +7,7 @@
 
 ### 2.7.2 - 2026-02-21
 
-#### New features
+#### Improvements
 
 - Added an opt-in update check that notifies you when a new version of OverStim is available. It runs once a week when
   starting the program.
