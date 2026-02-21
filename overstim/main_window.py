@@ -40,7 +40,7 @@ from .model import Trigger, Response, ResponseType, Pattern, Hero, ControllerInf
 from .utils import Config, format_enum, CONFIG_LISTS_OF_INT
 
 UPDATE_CHECK_VERSION_URL = "https://overstim.pharmercy.de/version.txt"
-UPDATE_CHECK_DOWNLOAD_URL = "https://overstim.pharmercy.de/download.html"
+UPDATE_CHECK_DOWNLOAD_URL = "https://overstim.pharmercy.de/download"
 
 
 class MainWindow(QMainWindow):
