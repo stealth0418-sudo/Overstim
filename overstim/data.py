@@ -147,19 +147,19 @@ TEMPLATES: list[Template] = [
         low_priority=True),
     Template(
         name="mercy_resurrect_cd",
-        points=(Point(1581, 931, ReferenceX.RIGHT, ReferenceY.BOTTOM),
-                Point(1503, 928, ReferenceX.RIGHT, ReferenceY.BOTTOM),),  # Moved by Flash Heal
+        points=(Point(1573, 931, ReferenceX.RIGHT, ReferenceY.BOTTOM),
+                Point(1495, 928, ReferenceX.RIGHT, ReferenceY.BOTTOM),),  # Moved by Flash Heal
         controller_offset=True,
         threshold=0.79),
     Template(
         name="mercy_resurrect_casting",
-        points=(Point(1589, 935, ReferenceX.RIGHT, ReferenceY.BOTTOM),
-                Point(1511, 932, ReferenceX.RIGHT, ReferenceY.BOTTOM)),  # Moved by Flash Heal
+        points=(Point(1581, 935, ReferenceX.RIGHT, ReferenceY.BOTTOM),
+                Point(1503, 932, ReferenceX.RIGHT, ReferenceY.BOTTOM)),  # Moved by Flash Heal
         controller_offset=True,
         threshold=0.75),
     Template(
         name="mercy_flash_heal",
-        points=(Point(1581, 934, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1573, 934, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         controller_offset=True),
     Template(
         name="mercy_heal_beam",
@@ -177,22 +177,22 @@ TEMPLATES: list[Template] = [
         teammate=True),
     Template(
         name="kiriko_suzu",
-        points=(Point(1378, 926, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1367, 926, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="kiriko_swift_step",
-        points=(Point(1308, 922, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1297, 922, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="juno_glide_boost",
-        points=(Point(1425, 929, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1420, 929, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.85),
     Template(
         name="juno_pulsar_torpedoes",
-        points=(Point(1581, 940, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
+        points=(Point(1576, 940, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="juno_pulsar_torpedoes_fire",
-        points=(Point(1579, 936, ReferenceX.LEFT, ReferenceY.BOTTOM),),
+        points=(Point(1574, 936, ReferenceX.LEFT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="lucio_heal",

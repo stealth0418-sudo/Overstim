@@ -5,16 +5,23 @@
 
 ## Release notes
 
-### Unreleased
+### 2.7.0 - 2026-02-21
+
+#### New features
 
 - Added an opt-in update check that notifies you when a new version of OverStim is available. It runs once a week when
   starting the program.
+
+#### Bug fixes
+
+- Fixed the detection of multiple triggers after the UI changed in a recent game update: Mercy Resurrect (Casting),
+  Flash Heal, Kiriko Suzu, Swift Step, Juno Glide Boost, Pulsar Torpedoes (Fire)
 
 ### 2.6.2 - 2025-12-14
 
 This update contains quality of life improvements and bug fixes.
 
-### New features
+#### New features
 
 - Added keyboard shortcuts to start and stop OverStim while it is in the background. This way you don't have to Alt-Tab
   out of your game. Customize the keys in the settings and leave them empty to disable it. Default keyboard shortcuts:
@@ -23,7 +30,7 @@ This update contains quality of life improvements and bug fixes.
     - Stop and close OverStim: Ctrl + Shift + Windows
 - Added a short vibe pattern when starting OverStim to confirm it is started and connected.
 
-### Improvements
+#### Improvements
 
 - You can now select the monitor and the GPU by name from a list instead of entering the ID number.
 - It is now possible to run OverStim only on a selected screen region. This is useful if you want the game running in a
@@ -31,7 +38,7 @@ This update contains quality of life improvements and bug fixes.
   separated, y-axis from top to bottom). Alternatively enter two values for horizontal and vertical black bar widths.
   Leave empty to use the full screen.
 
-### Bug fixes
+#### Bug fixes
 
 - Fixed the detection for aspect ratios that are narrower than 16:9 (like 16:10, 3:2, 4:3).
 - Fixed the detection of the Kill Cam trigger (the UI changed in a recent game update).
