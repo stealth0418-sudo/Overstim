@@ -108,7 +108,7 @@ TEMPLATES: list[Template] = [
         teammate=True),
     Template(
         name="hacked",
-        points=(Point(172, 860, ReferenceX.LEFT, ReferenceY.BOTTOM),),
+        points=(Point(171, 862, ReferenceX.LEFT, ReferenceY.BOTTOM),),
         low_priority=True),
     Template(
         name="being_beamed",
@@ -142,7 +142,7 @@ TEMPLATES: list[Template] = [
         low_priority=True),
     Template(
         name="death_spec",
-        points=(Point(1466, 63, ReferenceX.RIGHT, ReferenceY.TOP),),
+        points=(Point(1466, 60, ReferenceX.RIGHT, ReferenceY.TOP),),
         threshold=0.8,
         low_priority=True),
     Template(

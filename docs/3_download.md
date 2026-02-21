@@ -5,7 +5,7 @@
 
 ## Release notes
 
-### 2.7.0 - 2026-02-21
+### 2.7.1 - 2026-02-21
 
 #### New features
 
@@ -15,7 +15,7 @@
 #### Bug fixes
 
 - Fixed the detection of multiple triggers after the UI changed in a recent game update: Mercy Resurrect (Casting),
-  Flash Heal, Kiriko Suzu, Swift Step, Juno Glide Boost, Pulsar Torpedoes (Fire)
+  Flash Heal, Kiriko Suzu, Swift Step, Juno Glide Boost, Pulsar Torpedoes (Fire), Hacked by Sombra, Spectating
 
 ### 2.6.2 - 2025-12-14
 
