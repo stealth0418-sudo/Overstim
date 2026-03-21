@@ -22,7 +22,7 @@ import logging
 import os
 import time
 from collections import defaultdict
-from collections.abc import Mapping, Callable, Sequence
+from collections.abc import Callable, Sequence
 
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
@@ -39,7 +39,7 @@ class Controller:
         self.update_info = update_info
 
         # Input attributes
-        self.responses: Mapping[Hero, Sequence[tuple[Trigger, Response]]] = {}
+        self.responses: Sequence[tuple[Trigger, Response]] = {}
         self.stop_request = False
 
         # Prepare resources
@@ -119,7 +119,7 @@ class Controller:
 
             # Standard trigger process for triggers with assigned template
             trigger_infos = {}
-            for trigger, response in self.responses[self.hero]:
+            for trigger, response in self.responses:
 
                 # Make a new detection
                 detection_count = 1000000
@@ -205,7 +205,7 @@ class Controller:
             self,
             hero_auto_detect: bool,
             hero: Hero,
-            responses: Mapping[Hero, Sequence[tuple[Trigger, Response]]],
+            responses: Sequence[tuple[Trigger, Response]],
             teammate_enable: bool,
             teammate_hero: str,
     ) -> None:

@@ -23,13 +23,12 @@ import functools
 import logging
 import os
 import urllib.request
-from collections import defaultdict
 
 from PySide6.QtCore import QThread, Signal, QTimer, Qt, QSettings, QObject
 from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
 from PySide6.QtWidgets import (
     QMainWindow, QVBoxLayout, QWidget, QGridLayout, QComboBox, QLabel, QDialog, QMessageBox, QProgressBar, QTreeWidget,
-    QTreeWidgetItem, QLineEdit, QSpinBox, QDoubleSpinBox, QAbstractItemView, QHeaderView, QFormLayout, QCheckBox,
+    QTreeWidgetItem, QLineEdit, QSpinBox, QDoubleSpinBox, QHeaderView, QFormLayout, QCheckBox,
     QDialogButtonBox, QSizePolicy, QGroupBox, QSplitter)
 from pynput import keyboard
 
@@ -94,24 +93,11 @@ class MainWindow(QMainWindow):
 
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
-        self.trigger_tree.setHeaderLabels(["Hero / Trigger", "Vibe", "Duration", "Active", "TRG"])
-        for hero in Hero:
-            item = QTreeWidgetItem([format_enum(hero)])
-            item.setData(0, Qt.UserRole, hero)
-            for trigger in TRIGGERS_HERO_DICT[hero]:
-                response = self.get_settings_response(hero, trigger)
-                enabled = self.get_settings_enabled(hero, trigger)
-                child = QTreeWidgetItem([trigger.name])
-                child.setData(0, Qt.UserRole, trigger)
-                child.setData(1, Qt.UserRole, response)
-                child.setCheckState(1, Qt.Checked if enabled else Qt.Unchecked)
-                item.addChild(child)
-            self.trigger_tree.addTopLevelItem(item)
-        self.trigger_tree.expandAll()
+        self.trigger_tree.setHeaderLabels(["Trigger", "Vibe", "Duration", "Active", "TRG"])
+        self.trigger_tree.setRootIsDecorated(False)
         self.trigger_tree.header().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_tree.itemChanged.connect(self.slot_trigger_changed)
         self.trigger_tree.itemDoubleClicked.connect(self.slot_trigger_double_click)
-        self.update_trigger_table()
 
         # Hero selection
         hero_select_enable: bool = self.settings.value("hero_select_enable", defaultValue=True, type=bool)
@@ -430,10 +416,10 @@ class MainWindow(QMainWindow):
         if column != 1:
             return
         # Save response in settings
-        hero = item.parent().data(0, Qt.UserRole)
+        hero = Hero(self.hero_select_combo.currentIndex() + 1)
         trigger = item.data(0, Qt.UserRole)
         response = item.data(1, Qt.UserRole)
-        if hero is None or trigger is None or response is None:
+        if trigger is None or response is None:
             return
         self.set_settings_response(hero, trigger, response)
         # Save enabled in settings
@@ -444,10 +430,10 @@ class MainWindow(QMainWindow):
 
     def slot_trigger_double_click(self, item: QTreeWidgetItem, column: int) -> None:
         # Get initial response
-        hero = item.parent().data(0, Qt.UserRole)
+        hero = Hero(self.hero_select_combo.currentIndex() + 1)
         trigger = item.data(0, Qt.UserRole)
         response = item.data(1, Qt.UserRole)
-        if hero is None or trigger is None or response is None:
+        if trigger is None or response is None:
             return
         # Open response edit dialog
         dialog = ResponseDialog(self, hero, trigger, response)
@@ -511,9 +497,6 @@ class MainWindow(QMainWindow):
         self.settings.setValue("teammate_enable", teammate_enable)
         teammate_hero = self.teammate_combo.currentText()
         self.settings.setValue("teammate_hero", teammate_hero)
-        # Only update the controller if it is running
-        if self.controller_thread is None:
-            return
         # Get hero and auto-detect
         # if index <= 0:
         #     hero_auto_detect = True
@@ -523,35 +506,37 @@ class MainWindow(QMainWindow):
         #     hero = Hero2(index)
         hero_auto_detect = False
         hero = Hero(hero_select_index + 1)
-        # Get trigger config
-        responses = defaultdict(list)
-        for index in range(self.trigger_tree.topLevelItemCount()):
-            item = self.trigger_tree.topLevelItem(index)
-            hero_ = item.data(0, Qt.UserRole)
-            for index_ in range(item.childCount()):
-                child = item.child(index_)
-                if child.checkState(1) != Qt.Unchecked:
-                    trigger = child.data(0, Qt.UserRole)
-                    response = child.data(1, Qt.UserRole)
-                    responses[hero_].append((trigger, response))
+        # Update trigger tree
+        responses: list[tuple[Trigger, Response]] = []
+        self.trigger_tree.clear()
+        for trigger in TRIGGERS_HERO_DICT[hero]:
+            response = self.get_settings_response(hero, trigger)
+            enabled = self.get_settings_enabled(hero, trigger)
+            if enabled:
+                responses.append((trigger, response))
+            item = QTreeWidgetItem([trigger.name])
+            item.setData(0, Qt.UserRole, trigger)
+            item.setData(1, Qt.UserRole, response)
+            item.setCheckState(1, Qt.Checked if enabled else Qt.Unchecked)
+            self.trigger_tree.addTopLevelItem(item)
+        self.update_trigger_table()
         # Update controller
-        self.controller_thread.controller.update_user_settings(
-            hero_auto_detect=hero_auto_detect,
-            hero=hero,
-            responses=responses,
-            teammate_enable=teammate_enable,
-            teammate_hero=teammate_hero)
+        if self.controller_thread is not None:
+            self.controller_thread.controller.update_user_settings(
+                hero_auto_detect=hero_auto_detect,
+                hero=hero,
+                responses=responses,
+                teammate_enable=teammate_enable,
+                teammate_hero=teammate_hero)
 
     def update_controller_info(self, controller_info: ControllerInfo | None = None) -> None:
         # Get status texts
         if controller_info is not None:
             program_status = "Started"
-            hero_changed = controller_info.current_hero is not self.current_hero
             self.current_hero = controller_info.current_hero
         else:
             controller_info = ControllerInfo()
             program_status = "Not started"
-            hero_changed = False
             self.current_hero = None
         # Update status bar
         self.modifier_bar.setValue(round(controller_info.modifier * 1000))
@@ -563,43 +548,28 @@ class MainWindow(QMainWindow):
         # Update trigger tree
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
-            hero = item.data(0, Qt.UserRole)
-            # Update active hero
-            if hero is self.current_hero:
+            trigger = item.data(0, Qt.UserRole)
+            trigger_info = controller_info.trigger_infos.get(trigger.name, TriggerInfo())
+            # Active intensities
+            if trigger_info.intensities:
                 item.setForeground(0, self.color_highlight)
-                if hero_changed:
-                    self.trigger_tree.expandItem(item)
-                    self.trigger_tree.scrollToItem(item, QAbstractItemView.PositionAtTop)
+                item.setForeground(3, self.color_highlight)
+                if -1.0 in trigger_info.intensities:
+                    intensities_str = "Silence"
+                elif len(trigger_info.intensities) == 1:
+                    intensities_str = f"{sum(trigger_info.intensities) * 100:+.0f}%"
+                else:
+                    intensities_str = (f"{sum(trigger_info.intensities) * 100:+.0f}% "
+                                       f"({len(trigger_info.intensities)}x)")
             else:
                 item.setForeground(0, self.color_default)
-            # Update live trigger infos
-            for index_ in range(item.childCount()):
-                child = item.child(index_)
-                if hero is self.current_hero:
-                    trigger = child.data(0, Qt.UserRole)
-                    trigger_info = controller_info.trigger_infos.get(trigger.name, TriggerInfo())
-                else:
-                    trigger_info = TriggerInfo()
-                # Active intensities
-                if trigger_info.intensities:
-                    child.setForeground(0, self.color_highlight)
-                    child.setForeground(3, self.color_highlight)
-                    if -1.0 in trigger_info.intensities:
-                        intensities_str = "Silence"
-                    elif len(trigger_info.intensities) == 1:
-                        intensities_str = f"{sum(trigger_info.intensities) * 100:+.0f}%"
-                    else:
-                        intensities_str = (f"{sum(trigger_info.intensities) * 100:+.0f}% "
-                                           f"({len(trigger_info.intensities)}x)")
-                else:
-                    child.setForeground(0, self.color_default)
-                    child.setForeground(3, self.color_default)
-                    intensities_str = ""
-                child.setText(3, intensities_str)
-                # Debug information
-                if self.config.show_debug_info:
-                    child.setText(4, str(trigger_info.triggers))
-                    child.setForeground(4, self.color_highlight if trigger_info.triggers else self.color_default)
+                item.setForeground(3, self.color_default)
+                intensities_str = ""
+            item.setText(3, intensities_str)
+            # Debug information
+            if self.config.show_debug_info:
+                item.setText(4, str(trigger_info.triggers))
+                item.setForeground(4, self.color_highlight if trigger_info.triggers else self.color_default)
         # Update template tree
         if self.config.show_debug_info:
             for index in range(self.template_tree.topLevelItemCount()):
@@ -623,12 +593,10 @@ class MainWindow(QMainWindow):
         self.trigger_tree.blockSignals(True)
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
-            for index_ in range(item.childCount()):
-                child = item.child(index_)
-                trigger = child.data(0, Qt.UserRole)
-                response = child.data(1, Qt.UserRole)
-                child.setText(1, response.vibe_str)
-                child.setText(2, "" if trigger.conditional else response.duration_str)
+            trigger = item.data(0, Qt.UserRole)
+            response = item.data(1, Qt.UserRole)
+            item.setText(1, response.vibe_str)
+            item.setText(2, "" if trigger.conditional else response.duration_str)
         self.trigger_tree.blockSignals(False)
 
     def slot_about_dialog(self) -> None:
