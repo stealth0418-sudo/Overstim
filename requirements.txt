@@ -1,5 +1,5 @@
 buttplug-py==0.2.0
-dxcam_cpp==0.2.5
+dxcam==0.3.0
 markdown-it-py==4.0.0
 numpy==2.4.4
 opencv-python==4.13.0.92

@@ -5,6 +5,13 @@
 
 ## Release notes
 
+### Unreleased
+
+#### Bug fixes
+
+- Reduced keyboard lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
+  replacing the library DXCam-CPP with DXcam.
+
 ### 2.7.2 - 2026-02-21
 
 #### Improvements
