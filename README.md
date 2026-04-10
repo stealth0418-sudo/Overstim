@@ -35,7 +35,7 @@ This project is possible thanks to the following awesome open-source software:
 - [Buttplug](https://buttplug.io/) - sex toy control project
 - [Intiface Central](https://intiface.com/central/) - hub for intimate hardware access
 - [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) - client of the Buttplug sex toy control protocol
-- [DXCam-CPP](https://github.com/Fidelxyz/DXCam-CPP) - high performance screen capturing library
+- [DXcam](https://github.com/ra1nty/DXcam) - high performance screen capturing library
 - [OpenCV](https://opencv.org/) - open computer vision library
 - [Qt](https://www.qt.io/qt-for-python) - application framework for graphical user interfaces
 - [numpy](https://numpy.org/) - fundamental package for scientific computing

@@ -28,7 +28,7 @@ from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
 from .data import TRIGGER_START
-from .model import Trigger, Response, Hero, TriggerInfo, ControllerInfo
+from .model import Trigger, Response, TriggerInfo, ControllerInfo
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
 
@@ -50,8 +50,8 @@ class Controller:
         # Program state
         self.fps_calculator = FPSCalculator()
         self.state_device_count = 0
-        self.hero = Hero.OTHER
-        self.detected_hero = Hero.OTHER
+        self.hero = ""
+        self.detected_hero = ""
         self.detected_hero_time = 0.0
         self.last_hero_detection_attempt_time = 0.0
         self.hero_auto_detect = True
@@ -126,7 +126,7 @@ class Controller:
                 for template in trigger.templates:
                     if template == "saved_teammate" and not self.teammate_enable:
                         continue
-                    if template == "mercy_beams_teammate" and (not self.teammate_enable or self.hero is not Hero.MERCY):
+                    if template == "mercy_beams_teammate" and (not self.teammate_enable or self.hero != "mercy"):
                         continue
                     template_info = self.computer_vision.detect(template, self.teammate_hero, current_time)
                     detection_count = min(detection_count, template_info.detections)
@@ -168,7 +168,7 @@ class Controller:
                     triggers=trigger_count,
                     intensities=self.vibe_manager.all_intensities[trigger.name])
 
-            if self.hero_auto_detect and self.detected_hero is not self.hero:
+            if self.hero_auto_detect and self.detected_hero != self.hero:
                 logging.info(f"Hero switch detected: {self.detected_hero}")
                 self.switch_hero(self.hero_auto_detect, self.detected_hero)
 
@@ -204,17 +204,15 @@ class Controller:
     def update_user_settings(
             self,
             hero_auto_detect: bool,
-            hero: Hero,
+            hero: str,
             responses: Sequence[tuple[Trigger, Response]],
-            teammate_enable: bool,
             teammate_hero: str,
     ) -> None:
         self.switch_hero(hero_auto_detect, hero)  # Also clears vibes for no longer included responses
         self.responses = responses
-        self.teammate_enable = teammate_enable
         self.teammate_hero = teammate_hero
 
-    def switch_hero(self, hero_auto_detect: bool, hero: Hero) -> None:
+    def switch_hero(self, hero_auto_detect: bool, hero: str) -> None:
         self.hero_auto_detect = hero_auto_detect
         if not hero_auto_detect:
             self.hero = hero

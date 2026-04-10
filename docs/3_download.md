@@ -7,6 +7,11 @@
 
 ### Unreleased
 
+#### Improvements
+
+- Added new heroes to teammate exclusive triggers
+- Small UI change to only display triggers for the selected hero
+
 #### Bug fixes
 
 - Reduced keyboard lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by

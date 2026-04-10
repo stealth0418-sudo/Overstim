@@ -34,8 +34,8 @@ from pynput import keyboard
 
 from .computer_vision import get_monitor_list, get_gpu_list
 from .controller import Controller
-from .data import TRIGGERS_HERO_DICT, HEROES, TEMPLATES
-from .model import Trigger, Response, ResponseType, Pattern, Hero, ControllerInfo, TriggerInfo
+from .data import TRIGGERS_HERO_DICT, HEROES, TEMPLATES, HEROES_INV, TRIGGERS
+from .model import Trigger, Response, ResponseType, Pattern, ControllerInfo, TriggerInfo
 from .utils import Config, format_enum, CONFIG_LISTS_OF_INT
 
 UPDATE_CHECK_VERSION_URL = "https://overstim.pharmercy.de/version.txt"
@@ -53,7 +53,7 @@ class MainWindow(QMainWindow):
         self.path_log = path_log
         self.color_default = self.palette().color(QPalette.WindowText)
         self.color_highlight = QColor("#FE0080")
-        self.current_hero: Hero | None = None
+        self.current_hero: str = ""
 
         # INITIALIZE SETTINGS ##########################################################################################
 
@@ -100,33 +100,31 @@ class MainWindow(QMainWindow):
         self.trigger_tree.itemDoubleClicked.connect(self.slot_trigger_double_click)
 
         # Hero selection
-        hero_select_enable: bool = self.settings.value("hero_select_enable", defaultValue=True, type=bool)
-        self.hero_select_checkbox = QCheckBox("Enable Special Triggers for Hero:")
-        self.hero_select_checkbox.setChecked(hero_select_enable)
+        self.hero_select_checkbox = QCheckBox("Special Triggers for Hero:")
+        self.hero_select_checkbox.setChecked(bool(self.settings.value("hero_select_enable", type=bool)))
         self.hero_select_checkbox.checkStateChanged.connect(self.update_controller)
-        hero_select_items = [format_enum(hero) for hero in Hero]
-        hero_select_index: int = self.settings.value("hero_select", defaultValue=0, type=int)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.hero_select_combo.addItems(hero_select_items)
-        self.hero_select_combo.setCurrentIndex(hero_select_index)
-        self.hero_select_combo.currentIndexChanged.connect(self.update_controller)
+        self.hero_select_combo.addItems(sorted(HEROES[hero] for hero in
+                                               {trigger.hero for trigger in TRIGGERS if trigger.hero}))
+        self.hero_select_combo.setCurrentText(HEROES.get(str(self.settings.value("hero_select", type=str)), ""))
+        self.hero_select_combo.currentTextChanged.connect(self.update_controller)
 
         # Teammate hero
-        teammate_enable: bool = self.settings.value("teammate_enable", defaultValue=False, type=bool)
         self.teammate_checkbox = QCheckBox("Triggers Exclusive for Teammate:")
         self.teammate_checkbox.setToolTip("Mercy:\n- Resurrect\n- Flash Heal\n- Healing Beam\n- Damage Beam\n- Assist\n"
                                           "All heroes:\n- Save")
-        self.teammate_checkbox.setChecked(teammate_enable)
+        self.teammate_checkbox.setChecked(bool(self.settings.value("teammate_enable", type=bool)))
         self.teammate_checkbox.checkStateChanged.connect(self.update_controller)
-        teammate_hero: str = self.settings.value("teammate_hero", defaultValue="Pharah", type=str)
         self.teammate_combo = QComboBox()
         self.teammate_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.teammate_combo.addItems(sorted(HEROES.keys()))
-        self.teammate_combo.setCurrentText(teammate_hero)
-        self.teammate_combo.currentIndexChanged.connect(self.update_controller)
+        self.teammate_combo.addItems(sorted(HEROES.values()))
+        self.teammate_combo.setCurrentText(HEROES.get(str(self.settings.value("teammate_hero", type=str)), ""))
+        self.teammate_combo.currentTextChanged.connect(self.update_controller)
+
+        # Top widgets
         hero_layout = QGridLayout()
-        hero_layout.addWidget(QLabel("Playing Hero:"), 0, 0)  # TODO: Checkbox hero_select_enable is hidden
+        hero_layout.addWidget(self.hero_select_checkbox, 0, 0)
         hero_layout.addWidget(self.hero_select_combo, 0, 1)
         hero_layout.addWidget(self.teammate_checkbox, 1, 0)
         hero_layout.addWidget(self.teammate_combo, 1, 1)
@@ -208,7 +206,6 @@ class MainWindow(QMainWindow):
         status_bar.addPermanentWidget(self.status_devices, 1)
         status_bar.addPermanentWidget(self.status_fps, 1)
         status_bar.addPermanentWidget(self.status_calculation_time, 1)
-        self.update_controller_info()
 
         # INITIALIZE WORKER THREAD #####################################################################################
 
@@ -255,7 +252,9 @@ class MainWindow(QMainWindow):
         self.pynput_listener_stop: keyboard.Listener | None = None
         self.pynput_listener_emergency: keyboard.Listener | None = None
 
-        # Apply initial settings
+        # INITIALIZE PROGRAM STATE #####################################################################################
+        self.update_controller()
+        self.update_controller_info()
         self.apply_settings()
 
     def pynput_on_activate_start(self) -> None:
@@ -359,11 +358,11 @@ class MainWindow(QMainWindow):
                         self.pynput_listener_emergency.canonical(k)))
                 self.pynput_listener_emergency.start()
 
-    def get_settings_response(self, hero: Hero, trigger: Trigger) -> Response:
-        key = f"{hero.name}/{trigger.setting}/response"
+    def get_settings_response(self, hero: str, trigger: Trigger) -> Response:
+        key = f"{hero}/{trigger.setting}/response"
         response = trigger.default_response
         try:
-            value = self.settings.value(key, type=str)
+            value = str(self.settings.value(key, type=str))
             if value:
                 logging.info(f"Setting load: {key}={value}")
                 response = Response.from_str(value, trigger.default_response)
@@ -371,11 +370,11 @@ class MainWindow(QMainWindow):
             logging.error("Failed to load setting; using default.", exc_info=e)
         return response
 
-    def get_settings_enabled(self, hero: Hero, trigger: Trigger) -> bool:
-        key = f"{hero.name}/{trigger.setting}/enabled"
+    def get_settings_enabled(self, hero: str, trigger: Trigger) -> bool:
+        key = f"{hero}/{trigger.setting}/enabled"
         enabled = trigger.default_enabled
         try:
-            value = self.settings.value(key, defaultValue=enabled, type=bool)
+            value = bool(self.settings.value(key, defaultValue=enabled, type=bool))
             logging.info(f"Setting load: {key}={value}")
             enabled = bool(value)
         except Exception as e:
@@ -394,15 +393,15 @@ class MainWindow(QMainWindow):
             new_values[name] = value
         return Config(**new_values)
 
-    def set_settings_response(self, hero: Hero, trigger: Trigger, response: Response) -> None:
-        key = f"{hero.name}/{trigger.setting}/response"
+    def set_settings_response(self, hero: str, trigger: Trigger, response: Response) -> None:
+        key = f"{hero}/{trigger.setting}/response"
         # TODO: Save each parameter as its own setting
         value = str(response)
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
-    def set_settings_enabled(self, hero: Hero, trigger: Trigger, value: bool) -> None:
-        key = f"{hero.name}/{trigger.setting}/enabled"
+    def set_settings_enabled(self, hero: str, trigger: Trigger, value: bool) -> None:
+        key = f"{hero}/{trigger.setting}/enabled"
         logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
@@ -412,11 +411,23 @@ class MainWindow(QMainWindow):
             logging.info(f"Setting update: {key}={value}")
             self.settings.setValue(key, value)
 
+    @property
+    def hero_select(self) -> str:
+        if self.hero_select_checkbox.isChecked():
+            return HEROES_INV[self.hero_select_combo.currentText()]
+        return ""
+
+    @property
+    def teammate_hero(self) -> str:
+        if self.teammate_checkbox.isChecked():
+            return HEROES_INV[self.teammate_combo.currentText()]
+        return ""
+
     def slot_trigger_changed(self, item: QTreeWidgetItem, column: int) -> None:
         if column != 1:
             return
         # Save response in settings
-        hero = Hero(self.hero_select_combo.currentIndex() + 1)
+        hero = self.hero_select
         trigger = item.data(0, Qt.UserRole)
         response = item.data(1, Qt.UserRole)
         if trigger is None or response is None:
@@ -430,7 +441,7 @@ class MainWindow(QMainWindow):
 
     def slot_trigger_double_click(self, item: QTreeWidgetItem, column: int) -> None:
         # Get initial response
-        hero = Hero(self.hero_select_combo.currentIndex() + 1)
+        hero = self.hero_select
         trigger = item.data(0, Qt.UserRole)
         response = item.data(1, Qt.UserRole)
         if trigger is None or response is None:
@@ -491,27 +502,25 @@ class MainWindow(QMainWindow):
         # Remember current choice
         hero_select_enable = self.hero_select_checkbox.isChecked()
         self.settings.setValue("hero_select_enable", hero_select_enable)
-        hero_select_index = self.hero_select_combo.currentIndex()
-        self.settings.setValue("hero_select", hero_select_index)
+        hero_select = HEROES_INV[self.hero_select_combo.currentText()]
+        self.settings.setValue("hero_select", hero_select)
         teammate_enable = self.teammate_checkbox.isChecked()
         self.settings.setValue("teammate_enable", teammate_enable)
-        teammate_hero = self.teammate_combo.currentText()
+        teammate_hero = HEROES_INV[self.teammate_combo.currentText()]
         self.settings.setValue("teammate_hero", teammate_hero)
-        # Get hero and auto-detect
-        # if index <= 0:
-        #     hero_auto_detect = True
-        #     hero = Hero2.OTHER
-        # else:
-        #     hero_auto_detect = False
-        #     hero = Hero2(index)
-        hero_auto_detect = False
-        hero = Hero(hero_select_index + 1)
-        # Update trigger tree
+        # Enable or disable menus
+        self.hero_select_combo.setEnabled(hero_select_enable)
+        self.teammate_combo.setEnabled(teammate_enable)
+        # Set combined hero values
+        hero_select = self.hero_select
+        teammate_hero = self.teammate_hero
+        # Load triggers and get responses
         responses: list[tuple[Trigger, Response]] = []
+        self.trigger_tree.blockSignals(True)
         self.trigger_tree.clear()
-        for trigger in TRIGGERS_HERO_DICT[hero]:
-            response = self.get_settings_response(hero, trigger)
-            enabled = self.get_settings_enabled(hero, trigger)
+        for trigger in TRIGGERS_HERO_DICT[hero_select]:
+            response = self.get_settings_response(hero_select, trigger)
+            enabled = self.get_settings_enabled(hero_select, trigger)
             if enabled:
                 responses.append((trigger, response))
             item = QTreeWidgetItem([trigger.name])
@@ -519,14 +528,15 @@ class MainWindow(QMainWindow):
             item.setData(1, Qt.UserRole, response)
             item.setCheckState(1, Qt.Checked if enabled else Qt.Unchecked)
             self.trigger_tree.addTopLevelItem(item)
+        self.trigger_tree.blockSignals(False)
+        # Update trigger tree
         self.update_trigger_table()
         # Update controller
         if self.controller_thread is not None:
             self.controller_thread.controller.update_user_settings(
-                hero_auto_detect=hero_auto_detect,
-                hero=hero,
+                hero_auto_detect=False,
+                hero=hero_select,
                 responses=responses,
-                teammate_enable=teammate_enable,
                 teammate_hero=teammate_hero)
 
     def update_controller_info(self, controller_info: ControllerInfo | None = None) -> None:
@@ -537,7 +547,7 @@ class MainWindow(QMainWindow):
         else:
             controller_info = ControllerInfo()
             program_status = "Not started"
-            self.current_hero = None
+            self.current_hero = ""
         # Update status bar
         self.modifier_bar.setValue(round(controller_info.modifier * 1000))
         self.vibe_intensity_bar.setValue(round(controller_info.vibe_intensity * 1000))
@@ -593,8 +603,10 @@ class MainWindow(QMainWindow):
         self.trigger_tree.blockSignals(True)
         for index in range(self.trigger_tree.topLevelItemCount()):
             item = self.trigger_tree.topLevelItem(index)
-            trigger = item.data(0, Qt.UserRole)
-            response = item.data(1, Qt.UserRole)
+            if item is None:
+                continue
+            trigger: Trigger = item.data(0, Qt.UserRole)
+            response: Response = item.data(1, Qt.UserRole)
             item.setText(1, response.vibe_str)
             item.setText(2, "" if trigger.conditional else response.duration_str)
         self.trigger_tree.blockSignals(False)
@@ -719,10 +731,10 @@ class Worker(QObject):
 
 
 class ResponseDialog(QDialog):
-    def __init__(self, parent: QWidget, hero: Hero, trigger: Trigger, response: Response) -> None:
+    def __init__(self, parent: QWidget, hero: str, trigger: Trigger, response: Response) -> None:
         super().__init__(parent)
         self.trigger = trigger
-        self.setWindowTitle(f"{format_enum(hero)} / {trigger.name}")
+        self.setWindowTitle(f"{HEROES[hero]} / {trigger.name}")
 
         # Create widgets
         self.type_combo = QComboBox()
@@ -796,7 +808,9 @@ class ResponseDialog(QDialog):
             self.disconnect_buffer_spin,
             self.trigger.conditional)
         self.adjustSize()
-        self.adjustPosition(self.parentWidget())
+        parent_widget = self.parentWidget()
+        if parent_widget is not None:
+            self.adjustPosition(parent_widget)
 
     def get_response(self) -> Response:
         response = Response(

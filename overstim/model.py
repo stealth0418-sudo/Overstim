@@ -223,21 +223,10 @@ class Response(NamedTuple):
 
 # TRIGGER ##############################################################################################################
 
-class Hero(enum.Enum):
-    MERCY = 1
-    KIRIKO = 2
-    JUNO = 3
-    LUCIO = 4
-    ZENYATTA = 5
-    BRIGITTE = 6
-    BAPTISTE = 7
-    OTHER = 8
-
-
 class Trigger(NamedTuple):
     name: str
     setting: str
-    hero: Hero | None
+    hero: str
     templates: tuple[str, ...]
     conditional: bool
     expiry_secs: float
@@ -256,7 +245,7 @@ class TriggerInfo(NamedTuple):
 class ControllerInfo(NamedTuple):
     modifier: float = 0.0
     vibe_intensity: float = 0.0
-    current_hero: Hero = Hero.OTHER
+    current_hero: str = ""
     devices_connected: int = 0
     fps: int = 0
     calculation_time: float = 0.0

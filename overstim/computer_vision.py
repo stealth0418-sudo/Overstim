@@ -47,7 +47,7 @@ class ComputerVision:
         self.mask_images: dict[str, numpy.ndarray | None] = {}
         for template in TEMPLATES:
             if template.teammate:
-                image_names = [template.name[:-8] + hero_normalized for hero_normalized in HEROES.values()]
+                image_names = [template.name[:-8] + hero for hero in HEROES.keys()]
             else:
                 image_names = [template.name]
             for image_name in image_names:
@@ -87,7 +87,6 @@ class ComputerVision:
     def wait_for_frame(self, current_time: float) -> None:
         self.frame = self.camera.get_latest_frame()
         # Workaround for DXCamera returning too large image for some resolutions
-        # https://github.com/Fidelxyz/DXCam-CPP/issues/10
         if self.frame.shape[1] != self.camera.width or self.frame.shape[0] != self.camera.height:
             self.frame = self.frame[:self.camera.height, :self.camera.width]
         # Make sure the frame has the correct size

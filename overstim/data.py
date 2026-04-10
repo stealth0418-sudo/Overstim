@@ -17,56 +17,62 @@
 #
 #  SPDX-License-Identifier: AGPL-3.0-or-later
 
-from .model import ReferenceX, ReferenceY, Point, Template, ResponseType, Vibration, Pattern, Response, Hero, Trigger
-
+from .model import ReferenceX, ReferenceY, Point, Template, ResponseType, Vibration, Pattern, Response, Trigger
 
 HEROES: dict[str, str] = {
-    "Ana": "ana",
-    "Ashe": "ashe",
-    "Babtiste": "babtiste",
-    "Bastion": "bastion",
-    "Brigitte": "brigitte",
-    "Cassidy": "cassidy",
-    "Doomfist": "doomfist",
-    "D.Va": "dva",
-    "Echo": "echo",
-    "Freja": "freja",
-    "Genji": "genji",
-    "Hanzo": "hanzo",
-    "Hazard": "hazard",
-    "Illari": "illari",
-    "Junker Queen": "junker_queen",
-    "Junkrat": "junkrat",
-    "Juno": "juno",
-    "Kiriko": "kiriko",
-    "Lifeweaver": "lifeweaver",
-    "Lúcio": "lucio",
-    "Mauga": "mauga",
-    "Mei": "mei",
-    "Mercy": "mercy",
-    "Moira": "moira",
-    "Orisa": "orisa",
-    "Pharah": "pharah",
-    "Ramattra": "ramattra",
-    "Reaper": "reaper",
-    "Reinhardt": "reinhardt",
-    "Roadhog": "roadhog",
-    "Sigma": "sigma",
-    "Sojourn": "sojourn",
-    "Soldier: 76": "soldier_76",
-    "Sombra": "sombra",
-    "Symmetra": "symmetra",
-    "Torbjörn": "torbjorn",
-    "Tracer": "tracer",
-    "Venture": "venture",
-    "Widowmaker": "widowmaker",
-    "Winston": "winston",
-    "Wrecking Ball": "wrecking_ball",
-    "Wuyang": "wuyang",
-    "Zarya": "zarya",
-    "Zenyatta": "zenyatta",
+    "ana": "Ana",
+    "anran": "Anran",
+    "ashe": "Ashe",
+    "babtiste": "Babtiste",
+    "bastion": "Bastion",
+    "brigitte": "Brigitte",
+    "cassidy": "Cassidy",
+    "domina": "Domina",
+    "doomfist": "Doomfist",
+    "dva": "D.Va",
+    "echo": "Echo",
+    "emre": "Emre",
+    "freja": "Freja",
+    "genji": "Genji",
+    "hanzo": "Hanzo",
+    "hazard": "Hazard",
+    "illari": "Illari",
+    "jetpack_cat": "Jetpack Cat",
+    "junker_queen": "Junker Queen",
+    "junkrat": "Junkrat",
+    "juno": "Juno",
+    "kiriko": "Kiriko",
+    "lifeweaver": "Lifeweaver",
+    "lucio": "Lúcio",
+    "mauga": "Mauga",
+    "mei": "Mei",
+    "mercy": "Mercy",
+    "mizuki": "Mizuki",
+    "moira": "Moira",
+    "orisa": "Orisa",
+    "pharah": "Pharah",
+    "ramattra": "Ramattra",
+    "reaper": "Reaper",
+    "reinhardt": "Reinhardt",
+    "roadhog": "Roadhog",
+    "sigma": "Sigma",
+    "sojourn": "Sojourn",
+    "soldier_76": "Soldier: 76",
+    "sombra": "Sombra",
+    "symmetra": "Symmetra",
+    "torbjorn": "Torbjörn",
+    "tracer": "Tracer",
+    "vendetta": "Vendetta",
+    "venture": "Venture",
+    "widowmaker": "Widowmaker",
+    "winston": "Winston",
+    "wrecking_ball": "Wrecking Ball",
+    "wuyang": "Wuyang",
+    "zarya": "Zarya",
+    "zenyatta": "Zenyatta",
 }
 
+HEROES_INV = {v: k for k, v in HEROES.items()}
 
 TEMPLATES: list[Template] = [
     Template(
@@ -237,12 +243,13 @@ TEMPLATES: list[Template] = [
         points=(Point(1722, 963, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
 ]
 
+TEMPLATES_DICT: dict[str, Template] = {template.name: template for template in TEMPLATES}
 
 TRIGGERS: list[Trigger] = [
     Trigger(
         name="Resurrect Casting",
-        setting="RESURRECT_CASTING",
-        hero=Hero.MERCY,
+        setting="resurrect_casting",
+        hero="mercy",
         templates=("mercy_resurrect_casting",),
         conditional=True,
         expiry_secs=0.0,
@@ -253,8 +260,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.2)),
     Trigger(
         name="Resurrect",
-        setting="RESURRECT",
-        hero=Hero.MERCY,
+        setting="resurrect",
+        hero="mercy",
         templates=("save",
                    "saved_teammate",
                    "mercy_resurrect_cd"),
@@ -267,8 +274,8 @@ TRIGGERS: list[Trigger] = [
             duration=8.0)),
     Trigger(
         name="Flash Heal",
-        setting="FLASH_HEAL",
-        hero=Hero.MERCY,
+        setting="flash_heal",
+        hero="mercy",
         templates=("mercy_beams_teammate",
                    "mercy_flash_heal",),
         conditional=False,
@@ -280,8 +287,8 @@ TRIGGERS: list[Trigger] = [
             duration=0.5)),
     Trigger(
         name="Healing Beam",
-        setting="HEAL_BEAM",
-        hero=Hero.MERCY,
+        setting="heal_beam",
+        hero="mercy",
         templates=("mercy_beams_teammate",
                    "mercy_heal_beam",),
         conditional=True,
@@ -293,8 +300,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.3)),
     Trigger(
         name="Damage Beam",
-        setting="DAMAGE_BEAM",
-        hero=Hero.MERCY,
+        setting="damage_beam",
+        hero="mercy",
         templates=("mercy_beams_teammate",
                    "mercy_damage_beam",),
         conditional=True,
@@ -306,8 +313,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.3)),
     Trigger(
         name="Protection Suzu",
-        setting="PROTECTION_SUZU",
-        hero=Hero.KIRIKO,
+        setting="protection_suzu",
+        hero="kiriko",
         templates=("kiriko_suzu",),
         conditional=False,
         expiry_secs=5.0,
@@ -318,8 +325,8 @@ TRIGGERS: list[Trigger] = [
             duration=4.0)),
     Trigger(
         name="Swift Step",
-        setting="SWIFT_STEP",
-        hero=Hero.KIRIKO,
+        setting="swift_step",
+        hero="kiriko",
         templates=("kiriko_swift_step",),
         conditional=False,
         expiry_secs=5.0,
@@ -330,8 +337,8 @@ TRIGGERS: list[Trigger] = [
             duration=0.5)),
     Trigger(
         name="Glide Boost",
-        setting="GLIDE_BOOST",
-        hero=Hero.JUNO,
+        setting="glide_boost",
+        hero="juno",
         templates=("juno_glide_boost",),
         conditional=True,
         expiry_secs=0.0,
@@ -344,8 +351,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.3)),
     Trigger(
         name="Pulsar Torpedoes Lock",
-        setting="PULSAR_TORPEDOES_LOCK",
-        hero=Hero.JUNO,
+        setting="pulsar_torpedoes_lock",
+        hero="juno",
         templates=("juno_pulsar_torpedoes",),
         conditional=True,
         expiry_secs=0.0,
@@ -358,8 +365,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.3)),
     Trigger(
         name="Pulsar Torpedoes Fire",
-        setting="PULSAR_TORPEDOES_FIRE",
-        hero=Hero.JUNO,
+        setting="pulsar_torpedoes_fire",
+        hero="juno",
         templates=("juno_pulsar_torpedoes_fire",),
         conditional=False,
         expiry_secs=5.0,
@@ -370,8 +377,8 @@ TRIGGERS: list[Trigger] = [
             duration=1.3)),
     Trigger(
         name="Healing Boost",
-        setting="HEALING_SONG",
-        hero=Hero.LUCIO,
+        setting="healing_song",
+        hero="lucio",
         templates=("lucio_heal",),
         conditional=True,
         expiry_secs=0.0,
@@ -382,8 +389,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.2)),
     Trigger(
         name="Speed Boost",
-        setting="SPEED_SONG",
-        hero=Hero.LUCIO,
+        setting="speed_song",
+        hero="lucio",
         templates=("lucio_speed",),
         conditional=True,
         expiry_secs=0.0,
@@ -394,8 +401,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.2)),
     Trigger(
         name="Orb of Harmony",
-        setting="HARMONY_ORB",
-        hero=Hero.ZENYATTA,
+        setting="harmony_orb",
+        hero="zenyatta",
         templates=("zenyatta_harmony",),
         conditional=True,
         expiry_secs=0.0,
@@ -406,8 +413,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.9)),
     Trigger(
         name="Orb of Discord",
-        setting="DISCORD_ORB",
-        hero=Hero.ZENYATTA,
+        setting="discord_orb",
+        hero="zenyatta",
         templates=("zenyatta_discord",),
         conditional=True,
         expiry_secs=0.0,
@@ -418,8 +425,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.9)),
     Trigger(
         name="Elimination",
-        setting="ELIMINATION",
-        hero=None,
+        setting="elimination",
+        hero="",
         templates=("elimination",),
         conditional=False,
         expiry_secs=2.8,
@@ -430,8 +437,8 @@ TRIGGERS: list[Trigger] = [
             duration=6.0)),
     Trigger(
         name="Assist",
-        setting="ASSIST",
-        hero=None,
+        setting="assist",
+        hero="",
         templates=("mercy_beams_teammate",
                    "assist",),
         conditional=False,
@@ -443,8 +450,8 @@ TRIGGERS: list[Trigger] = [
             duration=3.0)),
     Trigger(
         name="Save",
-        setting="SAVE",
-        hero=None,
+        setting="save",
+        hero="",
         templates=("save",
                    "saved_teammate"),
         conditional=False,
@@ -456,8 +463,8 @@ TRIGGERS: list[Trigger] = [
             duration=6.0)),
     Trigger(
         name="Hacked by Sombra",
-        setting="HACKED_BY_SOMBRA",
-        hero=None,
+        setting="hacked_by_sombra",
+        hero="",
         templates=("hacked",),
         conditional=True,
         expiry_secs=0.0,
@@ -470,8 +477,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.5)),
     Trigger(
         name="Beamed by Mercy",
-        setting="BEAMED_BY_MERCY",
-        hero=None,
+        setting="beamed_by_mercy",
+        hero="",
         templates=("being_beamed",),
         conditional=True,
         expiry_secs=0.0,
@@ -481,8 +488,8 @@ TRIGGERS: list[Trigger] = [
             intensity=0.3)),
     Trigger(
         name="Orbed by Zenyatta",
-        setting="ORBED_BY_ZENYATTA",
-        hero=None,
+        setting="orbed_by_zenyatta",
+        hero="",
         templates=("being_orbed",),
         conditional=True,
         expiry_secs=0.0,
@@ -492,8 +499,8 @@ TRIGGERS: list[Trigger] = [
             intensity=0.3)),
     # Trigger(
     #     name="Ultimate",
-    #     setting="ULTIMATE",
-    #     hero=None,
+    #     setting="ultimate",
+    #     hero="",
     #     templates=("ultimate",),
     #     conditional=True,
     #     expiry_secs=0.0,
@@ -503,8 +510,8 @@ TRIGGERS: list[Trigger] = [
     #         disconnect_buffer_secs=0.5)),
     Trigger(
         name="Overtime",
-        setting="OVERTIME",
-        hero=None,
+        setting="overtime",
+        hero="",
         templates=("overtime",),
         conditional=True,
         expiry_secs=0.0,
@@ -515,8 +522,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=2.0)),
     Trigger(
         name="Endorsement Received",
-        setting="ENDORSEMENT_RECEIVED",
-        hero=None,
+        setting="endorsement_received",
+        hero="",
         templates=("endorsement",),
         conditional=False,
         expiry_secs=4.83,
@@ -527,8 +534,8 @@ TRIGGERS: list[Trigger] = [
                              Vibration(1.0, 3.5)]))),
     Trigger(
         name="Kill Cam",
-        setting="KILLCAM",
-        hero=None,
+        setting="killcam",
+        hero="",
         templates=("killcam",),
         conditional=True,
         expiry_secs=0.0,
@@ -538,8 +545,8 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.5)),
     Trigger(
         name="Spectating",
-        setting="SPECTATING",
-        hero=None,
+        setting="spectating",
+        hero="",
         templates=("death_spec",),
         conditional=True,
         expiry_secs=0.0,
@@ -549,11 +556,15 @@ TRIGGERS: list[Trigger] = [
             disconnect_buffer_secs=0.5)),
 ]
 
+TRIGGERS_HERO_DICT: dict[str, list[Trigger]] = {
+    hero: [trigger for trigger in TRIGGERS
+           if not trigger.hero or trigger.hero == hero]
+    for hero in list(HEROES.keys()) + [""]}
 
 TRIGGER_START = Trigger(
     name="Start",
     setting="START",
-    hero=None,
+    hero="",
     templates=(),
     conditional=False,
     expiry_secs=0.0,
@@ -561,12 +572,3 @@ TRIGGER_START = Trigger(
     default_response=Response(
         type=ResponseType.PATTERN,
         pattern=Pattern([Vibration(0.5, 0.1), Vibration(0.0, 0.15), Vibration(0.5, 0.1)])))
-
-
-TEMPLATES_DICT: dict[str, Template] = {
-    template.name: template for template in TEMPLATES}
-TRIGGERS_DICT: dict[str, Trigger] = {
-    trigger.name: trigger for trigger in TRIGGERS}
-TRIGGERS_HERO_DICT: dict[Hero, list[Trigger]] = {
-    hero: [trigger for trigger in TRIGGERS if trigger.hero is None or trigger.hero is hero]
-    for hero in Hero}
