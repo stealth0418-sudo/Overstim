@@ -1,4 +1,4 @@
-#  OverStim - Controls sex toys based on the game Overwatch 2
+#  OverStim - Controls sex toys based on the game Overwatch
 #  Copyright (C) 2023-2025 cryo-es
 #  Copyright (C) 2024-2026 Pharmercy69 <pharmercy69@protonmail.ch>
 #
@@ -1117,10 +1117,10 @@ class ConfigDialog(QDialog):
 class AboutDialog(QDialog):
     PROGRAM_TEXT = """
         <p><b>OverStim {}</b><br>
-        Controls sex toys based on the game Overwatch 2</p>
+        Controls sex toys based on the game Overwatch</p>
 
         <p>Copyright © 2023-2025 <a href="https://github.com/cryo-es/OverStim">cryo-es</a><br>
-        Copyright © 2024-2025 <a href="mailto:pharmercy69@protonmail.ch">Pharmercy69</a></p>
+        Copyright © 2024-2026 <a href="mailto:pharmercy69@protonmail.ch">Pharmercy69</a></p>
 
         <p>Homepage:<br>
         <a href="https://overstim.pharmercy.de/">https://overstim.pharmercy.de/</a></p>

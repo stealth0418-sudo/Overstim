@@ -1,4 +1,4 @@
-#  OverStim - Controls sex toys based on the game Overwatch 2
+#  OverStim - Controls sex toys based on the game Overwatch
 #  Copyright (C) 2023-2025 cryo-es
 #  Copyright (C) 2024-2026 Pharmercy69 <pharmercy69@protonmail.ch>
 #
