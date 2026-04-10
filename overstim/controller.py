@@ -55,7 +55,6 @@ class Controller:
         self.detected_hero_time = 0.0
         self.last_hero_detection_attempt_time = 0.0
         self.hero_auto_detect = True
-        self.teammate_enable = False
         self.teammate_hero = ""
         self.last_log_time = 0.0
         self.devices: list[Device] = []
@@ -124,9 +123,9 @@ class Controller:
                 # Make a new detection
                 detection_count = 1000000
                 for template in trigger.templates:
-                    if template == "saved_teammate" and not self.teammate_enable:
+                    if template == "saved_teammate" and not self.teammate_hero:
                         continue
-                    if template == "mercy_beams_teammate" and (not self.teammate_enable or self.hero != "mercy"):
+                    if template == "mercy_beams_teammate" and (not self.teammate_hero or self.hero != "mercy"):
                         continue
                     template_info = self.computer_vision.detect(template, self.teammate_hero, current_time)
                     detection_count = min(detection_count, template_info.detections)

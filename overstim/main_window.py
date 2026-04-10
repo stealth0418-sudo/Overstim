@@ -716,7 +716,7 @@ class ResponseDialog(QDialog):
     def __init__(self, parent: QWidget, hero: str, trigger: Trigger, response: Response) -> None:
         super().__init__(parent)
         self.trigger = trigger
-        self.setWindowTitle(f"{HEROES[hero]} / {trigger.name}")
+        self.setWindowTitle(f"{HEROES.get(hero, "Other")} / {trigger.name}")
 
         # Create widgets
         self.type_combo = QComboBox()
