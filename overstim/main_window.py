@@ -364,22 +364,10 @@ class MainWindow(QMainWindow):
         try:
             value = str(self.settings.value(key, type=str))
             if value:
-                logging.info(f"Setting load: {key}={value}")
                 response = Response.from_str(value, trigger.default_response)
         except Exception as e:
             logging.error("Failed to load setting; using default.", exc_info=e)
         return response
-
-    def get_settings_enabled(self, hero: str, trigger: Trigger) -> bool:
-        key = f"{hero}/{trigger.setting}/enabled"
-        enabled = trigger.default_enabled
-        try:
-            value = bool(self.settings.value(key, defaultValue=enabled, type=bool))
-            logging.info(f"Setting load: {key}={value}")
-            enabled = bool(value)
-        except Exception as e:
-            logging.error("Failed to load setting; using default.", exc_info=e)
-        return enabled
 
     def get_settings_config(self) -> Config:
         default_config = Config()
@@ -397,18 +385,11 @@ class MainWindow(QMainWindow):
         key = f"{hero}/{trigger.setting}/response"
         # TODO: Save each parameter as its own setting
         value = str(response)
-        logging.info(f"Setting update: {key}={value}")
-        self.settings.setValue(key, value)
-
-    def set_settings_enabled(self, hero: str, trigger: Trigger, value: bool) -> None:
-        key = f"{hero}/{trigger.setting}/enabled"
-        logging.info(f"Setting update: {key}={value}")
         self.settings.setValue(key, value)
 
     def set_settings_config(self, config: Config) -> None:
         for name, value in config._asdict().items():
             key = f"config/{name}"
-            logging.info(f"Setting update: {key}={value}")
             self.settings.setValue(key, value)
 
     @property
@@ -435,7 +416,7 @@ class MainWindow(QMainWindow):
         self.set_settings_response(hero, trigger, response)
         # Save enabled in settings
         enabled = item.checkState(1) != Qt.Unchecked
-        self.set_settings_enabled(hero, trigger, enabled)
+        self.settings.setValue(f"{hero}/{trigger.setting}/enabled", enabled)
         # Update controller
         self.update_controller()
 
@@ -520,7 +501,8 @@ class MainWindow(QMainWindow):
         self.trigger_tree.clear()
         for trigger in TRIGGERS_HERO_DICT[hero_select]:
             response = self.get_settings_response(hero_select, trigger)
-            enabled = self.get_settings_enabled(hero_select, trigger)
+            enabled = bool(self.settings.value(f"{hero_select}/{trigger.setting}/enabled",
+                                               defaultValue=trigger.default_enabled, type=bool))
             if enabled:
                 responses.append((trigger, response))
             item = QTreeWidgetItem([trigger.name])

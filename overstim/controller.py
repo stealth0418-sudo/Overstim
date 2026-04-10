@@ -208,6 +208,7 @@ class Controller:
             responses: Sequence[tuple[Trigger, Response]],
             teammate_hero: str,
     ) -> None:
+        logging.info(f"Updating controller settings: {hero_auto_detect=}, {hero=}, {responses=}, {teammate_hero=}")
         self.switch_hero(hero_auto_detect, hero)  # Also clears vibes for no longer included responses
         self.responses = responses
         self.teammate_hero = teammate_hero
