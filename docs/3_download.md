@@ -9,13 +9,14 @@
 
 #### Improvements
 
-- Added new heroes to teammate exclusive triggers
-- Changed UI to only display triggers for the selected hero
+- Added all six new heroes to the "Triggers Exclusive for Teammate" feature.
+- Changed UI to only display triggers for the selected hero.
 
 #### Bug fixes
 
-- Reduced keyboard lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
+- Reduced keyboard input lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
   replacing the library DXCam-CPP with DXcam.
+- Fixed a bug where triggers are detected while silenced and vibrations reactivate after silence ended.
 
 ### 2.7.2 - 2026-02-21
 

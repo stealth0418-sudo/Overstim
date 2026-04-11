@@ -28,7 +28,7 @@ from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
 from .data import TRIGGER_START
-from .model import Trigger, Response, TriggerInfo, ControllerInfo
+from .model import Trigger, Response, TriggerInfo, ControllerInfo, ResponseType
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
 
@@ -120,20 +120,25 @@ class Controller:
             trigger_infos = {}
             for trigger, response in self.responses:
 
-                # Make a new detection
-                detection_count = 1000000
-                for template in trigger.templates:
-                    if template == "saved_teammate" and not self.teammate_hero:
-                        continue
-                    if template == "mercy_beams_teammate" and (not self.teammate_hero or self.hero != "mercy"):
-                        continue
-                    template_info = self.computer_vision.detect(template, self.teammate_hero, current_time)
-                    detection_count = min(detection_count, template_info.detections)
-                    if detection_count <= 0:
-                        break
-                if detection_count == 1000000:
-                    logging.warning(f"Trigger {trigger.name} has no templates")
+                # Skip non-silence triggers if silenced
+                if response.type is not ResponseType.SILENCE and self.vibe_manager.is_silenced():
                     detection_count = 0
+
+                # Make a new detection
+                else:
+                    detection_count = 1000000
+                    for template in trigger.templates:
+                        if template == "saved_teammate" and not self.teammate_hero:
+                            continue
+                        if template == "mercy_beams_teammate" and (not self.teammate_hero or self.hero != "mercy"):
+                            continue
+                        template_info = self.computer_vision.detect(template, self.teammate_hero, current_time)
+                        detection_count = min(detection_count, template_info.detections)
+                        if detection_count <= 0:
+                            break
+                    if detection_count == 1000000:
+                        logging.warning(f"Trigger {trigger.name} has no templates")
+                        detection_count = 0
 
                 # Toggle conditional triggers
                 if trigger.conditional:
@@ -208,8 +213,13 @@ class Controller:
             teammate_hero: str,
     ) -> None:
         logging.info(f"Updating controller settings: {hero_auto_detect=}, {hero=}, {responses=}, {teammate_hero=}")
-        self.switch_hero(hero_auto_detect, hero)  # Also clears vibes for no longer included responses
-        self.responses = responses
+
+        # Also clears vibes for no longer included responses
+        self.switch_hero(hero_auto_detect, hero)
+
+        # Put silence responses first, so other triggers can be skipped
+        self.responses = sorted(responses, key=lambda x: x[1].type is not ResponseType.SILENCE)
+
         self.teammate_hero = teammate_hero
 
     def switch_hero(self, hero_auto_detect: bool, hero: str) -> None:

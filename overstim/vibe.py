@@ -24,7 +24,7 @@ from typing import NamedTuple
 
 import buttplug
 
-from .model import Trigger, Response
+from .model import Trigger, Response, ResponseType
 from .utils import clamp_value, round_value_to_nearest_step, Config
 
 
@@ -56,6 +56,8 @@ class VibeManager:
         self.all_intensities: dict[str, list[float]] = defaultdict(list)
 
     def add_vibe(self, trigger: Trigger, response: Response) -> None:
+        if response.type is ResponseType.SILENCE:
+            self.clear_non_silent_vibes()
         vibe = Vibe(trigger, response, self.current_time)
         self.vibes[trigger.name].append(vibe)
 
@@ -63,6 +65,8 @@ class VibeManager:
         vibe_exists_for_trigger = self.vibe_exists_for_trigger(trigger.name)
         if condition:
             if not vibe_exists_for_trigger:
+                if response.type is ResponseType.SILENCE:
+                    self.clear_non_silent_vibes()
                 self.add_vibe(trigger, response)
             self.last[trigger.name] = self.current_time
         else:
@@ -75,6 +79,15 @@ class VibeManager:
             self.vibes.clear()
         else:
             self.vibes[trigger_name].clear()
+
+    def clear_non_silent_vibes(self) -> None:
+        for trigger_name in list(self.vibes.keys()):
+            try:
+                vibe = self.vibes[trigger_name][0]
+            except IndexError:
+                continue
+            if vibe.response.type is not ResponseType.SILENCE:
+                del self.vibes[trigger_name]
 
     async def stop_all_devices(self, devices: Sequence[buttplug.Device]) -> None:
         self.clear_vibes()
@@ -109,6 +122,13 @@ class VibeManager:
         if response_type_silence:
             return 0.0
         return total_intensity
+
+    def is_silenced(self) -> bool:
+        for vibes in self.vibes.values():
+            for vibe in vibes:
+                if vibe.get_intensity(self.current_time) == -1.0:
+                    return True
+        return False
 
     async def _update_intensity_for_devices(self, devices: Sequence[buttplug.Device]) -> None:
         for device in devices:
