@@ -146,7 +146,7 @@ class ComputerVision:
         score = 0.0
         detections = 0
         if template.teammate:
-            image_name = template.name[:-8] + HEROES[teammate_hero]
+            image_name = template.name[:-8] + teammate_hero
         else:
             image_name = template.name
         template_image = self.template_images[image_name]
