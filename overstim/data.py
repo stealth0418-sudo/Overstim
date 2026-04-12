@@ -207,6 +207,10 @@ TEMPLATES: list[Template] = [
         name="lucio_speed",
         points=(Point(1093, 668, ReferenceX.CENTER, ReferenceY.CENTER),)),
     Template(
+        name="lucio_amp_it_up",
+        points=(Point(1538, 934, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        threshold=0.8),
+    Template(
         name="zenyatta_harmony",
         points=(Point(738, 954, ReferenceX.CENTER, ReferenceY.BOTTOM),),
         threshold=0.8),
@@ -399,6 +403,32 @@ TRIGGERS: list[Trigger] = [
             type=ResponseType.CONSTANT,
             intensity=0.3,
             disconnect_buffer_secs=0.2)),
+    Trigger(
+        name="Amp It Up (Healing)",
+        setting="amp_it_up_healilng",
+        hero="lucio",
+        templates=("lucio_amp_it_up",
+                   "lucio_heal",),
+        conditional=False,
+        expiry_secs=5.0,
+        default_enabled=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.35,
+            duration=3.0)),
+    Trigger(
+        name="Amp It Up (Speed)",
+        setting="amp_it_up_speed",
+        hero="lucio",
+        templates=("lucio_amp_it_up",
+                   "lucio_speed",),
+        conditional=False,
+        expiry_secs=5.0,
+        default_enabled=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.2,
+            duration=3.0)),
     Trigger(
         name="Orb of Harmony",
         setting="harmony_orb",

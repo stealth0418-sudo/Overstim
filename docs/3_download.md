@@ -7,16 +7,20 @@
 
 ### Unreleased
 
+#### New features
+
+- Added triggers for Lúcio: Amp It Up (Healing), Amp It Up (Speed)
+
 #### Improvements
 
 - Added all six new heroes to the "Triggers Exclusive for Teammate" feature.
-- Changed UI to only display triggers for the selected hero.
+- Changed the UI to only show triggers for the selected hero.
 
 #### Bug fixes
 
 - Reduced keyboard input lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
   replacing the library DXCam-CPP with DXcam.
-- Fixed a bug where triggers are detected while silenced and vibrations reactivate after silence ended.
+- Fixed a bug where triggers are detected while silenced, and it vibrates after silence ended.
 
 ### 2.7.2 - 2026-02-21
 
@@ -134,7 +138,7 @@ it is detecting Mercy's user interface for the beam target as well as the hero n
 - The **Disconnect buffer** setting has been moved from the settings menu to the individual trigger settings. The unit
   has been changed from frame count to seconds. It can be used to keep the vibration going for a short time after the
   trigger is over. This prevents pauses in vibration at the cost of reduced responsiveness. By default, it is enabled
-  when switching between Mercy's beams, Lucio's songs, or Zenyatta's orbs.
+  when switching between Mercy's beams, Lúcio's songs, or Zenyatta's orbs.
 - When using a controller, you must now enable the appropriate setting **Using Controller**. For some reason (only)
   Mercy's ability buttons are shifted with controller button prompts.
 - To improve performance, some low priority triggers (like Kill Cam or Hacked by Sombra) are detected at a reduced
@@ -271,7 +275,7 @@ it is detecting Mercy's user interface for the beam target as well as the hero n
 
 ### 0.8.0 - 2024-01-22
 
-- Added support for Lucio: 15% vibe when using healing song, 30% when using speed song. Can be replaced with a custom
+- Added support for Lúcio: 15% vibe when using healing song, 30% when using speed song. Can be replaced with a custom
   pattern via config, will likely be replaced with a preset pattern in future.
 - Consistency and performance improvements for automatic hero detection. It used to be unreliable, but now it's in a
   really good place.
@@ -292,7 +296,7 @@ it is detecting Mercy's user interface for the beam target as well as the hero n
 ### 0.7.0 - 2023-02-23
 
 - Added a configurable emergency stop key combination (CTRL-SHIFT-WINDOWS by default).
-- Added automatic hero detection for Baptiste, Brigitte, Kiriko, and Lucio.
+- Added automatic hero detection for Baptiste, Brigitte, Kiriko, and Lúcio.
 - Added support for patterns (a major reason that this release took so long. This allows cool stuff in the future).
 - Changed Sombra's hack mode 2 to use a set pattern (for now).
 - Fixed an issue causing OverStim to only control one vibrator per device.
