@@ -228,6 +228,10 @@ TEMPLATES: list[Template] = [
         points=(Point(1157, 954, ReferenceX.CENTER, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
+        name="ana_biotic_grenade",
+        points=(Point(1546, 933, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        threshold=0.8),
+    Template(
         name="mercy_staff",
         points=(Point(1768, 958, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
@@ -474,6 +478,18 @@ TRIGGERS: list[Trigger] = [
             type=ResponseType.CONSTANT,
             intensity=1.0,
             duration=8.0)),
+    Trigger(
+        name="Biotic Grenade",
+        setting="biotic_grenade",
+        hero="ana",
+        templates=("ana_biotic_grenade",),
+        conditional=False,
+        expiry_secs=5.0,
+        default_enabled=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=0.5,
+            duration=3.0)),
     Trigger(
         name="Elimination",
         setting="elimination",
