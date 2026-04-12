@@ -68,6 +68,7 @@ class ComputerVision:
                 else:
                     mask_image = None
                 self.mask_images[image_name] = mask_image
+                # logging.debug(f"Loaded template: {image_name}, mask: {mask_image is not None}")
 
         # Temporary data, resets for each frame
         self.frame: numpy.ndarray = numpy.empty(shape=(0, 0), dtype=numpy.uint8)
