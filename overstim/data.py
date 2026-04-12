@@ -198,7 +198,7 @@ TEMPLATES: list[Template] = [
         points=(Point(1576, 940, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="juno_pulsar_torpedoes_fire",
-        points=(Point(1574, 936, ReferenceX.LEFT, ReferenceY.BOTTOM),),
+        points=(Point(1574, 936, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="lucio_heal",

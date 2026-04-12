@@ -21,6 +21,7 @@
 - Reduced keyboard input lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
   replacing the library DXCam-CPP with DXcam.
 - Fixed a bug where triggers are detected while silenced, and it vibrates after silence ended.
+- Fixed Juno Pulsar Torpedoes Fire trigger not working on aspect ratios other than 16:9.
 
 ### 2.7.2 - 2026-02-21
 
