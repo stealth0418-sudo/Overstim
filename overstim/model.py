@@ -28,7 +28,7 @@ from .utils import format_enum, format_float
 
 BASE_WIDTH_PX = 1920
 BASE_HEIGHT_PX = 1080
-CONTROLLER_OFFSET = (-18, -1)
+CONTROLLER_OFFSET = (-22, -1)
 
 
 class ReferenceX(enum.Enum):
