@@ -9,6 +9,7 @@
 
 #### New features
 
+- Added trigger for Ana: Sleep Dart Hit
 - Added triggers for Lúcio: Amp It Up (Healing), Amp It Up (Speed)
 
 #### Improvements

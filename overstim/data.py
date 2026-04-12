@@ -113,6 +113,15 @@ TEMPLATES: list[Template] = [
         friendly_ui_color_inverted=True,
         teammate=True),
     Template(
+        name="ana_sleep_dart_hit",
+        points=(Point(730, 751, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(730, 786, ReferenceX.CENTER, ReferenceY.TOP),
+                Point(730, 821, ReferenceX.CENTER, ReferenceY.TOP)),
+        add_size_px=(170, 0),
+        detect_multiple=True,
+        threshold=0.8,
+        friendly_ui_color_inverted=True),
+    Template(
         name="hacked",
         points=(Point(171, 862, ReferenceX.LEFT, ReferenceY.BOTTOM),),
         low_priority=True),
@@ -453,6 +462,18 @@ TRIGGERS: list[Trigger] = [
             type=ResponseType.CONSTANT,
             intensity=0.2,
             disconnect_buffer_secs=0.9)),
+    Trigger(
+        name="Sleep Dart Hit",
+        setting="sleep_dart_hit",
+        hero="ana",
+        templates=("ana_sleep_dart_hit",),
+        conditional=False,
+        expiry_secs=5.0,
+        default_enabled=True,
+        default_response=Response(
+            type=ResponseType.CONSTANT,
+            intensity=1.0,
+            duration=8.0)),
     Trigger(
         name="Elimination",
         setting="elimination",
