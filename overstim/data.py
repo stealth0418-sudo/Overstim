@@ -162,20 +162,19 @@ TEMPLATES: list[Template] = [
         low_priority=True),
     Template(
         name="mercy_resurrect_cd",
-        points=(Point(1573, 931, ReferenceX.RIGHT, ReferenceY.BOTTOM),
-                Point(1495, 928, ReferenceX.RIGHT, ReferenceY.BOTTOM),),  # Moved by Flash Heal
+        points=(Point(1495, 928, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         controller_offset=True,
         threshold=0.79),
     Template(
         name="mercy_resurrect_casting",
-        points=(Point(1581, 935, ReferenceX.RIGHT, ReferenceY.BOTTOM),
-                Point(1503, 932, ReferenceX.RIGHT, ReferenceY.BOTTOM)),  # Moved by Flash Heal
+        points=(Point(1503, 932, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         controller_offset=True,
         threshold=0.75),
     Template(
         name="mercy_flash_heal",
-        points=(Point(1573, 934, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
-        controller_offset=True),
+        points=(Point(1581, 941, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        controller_offset=True,
+        threshold=0.8),
     Template(
         name="mercy_heal_beam",
         points=(Point(807, 672, ReferenceX.CENTER, ReferenceY.CENTER),),

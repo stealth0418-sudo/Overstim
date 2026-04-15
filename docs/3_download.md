@@ -21,7 +21,7 @@
 
 - Reduced keyboard input lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
   replacing the library DXCam-CPP with DXcam.
-- Fixed Mercy Resurrect and Flash Heal not working with controller (the UI changed in a recent game update).
+- Fixed the detection of Mercy Resurrect and Flash Heal (the UI changed in a recent game update).
 - Fixed Juno Pulsar Torpedoes Fire trigger not working on aspect ratios other than 16:9.
 - Fixed a bug where triggers are detected while silenced, and it vibrates after silence ended.
 
