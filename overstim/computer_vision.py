@@ -86,7 +86,11 @@ class ComputerVision:
             cv2.destroyAllWindows()
 
     def wait_for_frame(self, current_time: float) -> None:
-        self.frame = self.camera.get_latest_frame()
+        # Get latest frame
+        frame_or_none = self.camera.get_latest_frame()
+        assert frame_or_none is not None, "Failed to get frame (None)"
+        assert isinstance(frame_or_none, numpy.ndarray), f"Failed to get frame ({type(frame_or_none).__name__})"
+        self.frame = frame_or_none
         # Workaround for DXCamera returning too large image for some resolutions
         if self.frame.shape[1] != self.camera.width or self.frame.shape[0] != self.camera.height:
             self.frame = self.frame[:self.camera.height, :self.camera.width]
