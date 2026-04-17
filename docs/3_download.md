@@ -22,8 +22,8 @@
 - Reduced keyboard input lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
   replacing the library DXCam-CPP with DXcam.
 - Fixed Juno Pulsar Torpedoes Fire trigger not working on aspect ratios other than 16:9.
-- Fixed a bug where triggers during a silence cause vibration after it ends.
-- Fixed detections for the newest gamer UI update: Flash Heal (keyboard/controller), Resurrect (controller), Protection
+- Fixed a bug where triggers during a silence cause vibration after the silence ends.
+- Fixed detections for the newest game UI update: Flash Heal (keyboard/controller), Resurrect (controller), Protection
   Suzu, Swift Step, Glide Boost, Pulsar Torpedoes, "Triggers Exclusive for Teammate" feature
 
 ### 2.7.2 - 2026-02-21
