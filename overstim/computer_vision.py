@@ -86,8 +86,16 @@ class ComputerVision:
             cv2.destroyAllWindows()
 
     def wait_for_frame(self, current_time: float) -> None:
-        # Get latest frame
-        frame_or_none = self.camera.get_latest_frame()
+        # Get the latest frame
+        # Try multiple times to work around a case where DXcam returns None and prints this warning:
+        # Desktop duplication access loss/system transition detected (HRESULT=0x887A0026). Triggering output-change recovery.
+        frame_or_none: numpy.ndarray | None = None
+        tries_num = 0
+        while frame_or_none is None and tries_num < 5:
+            frame_or_none = self.camera.get_latest_frame()
+            tries_num += 1
+        if tries_num > 1:
+            logging.warning(f"Retried {tries_num} times to get frame")
         assert frame_or_none is not None, "Failed to get frame (None)"
         assert isinstance(frame_or_none, numpy.ndarray), f"Failed to get frame ({type(frame_or_none).__name__})"
         self.frame = frame_or_none
