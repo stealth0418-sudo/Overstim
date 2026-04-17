@@ -14,16 +14,19 @@
 
 #### Improvements
 
-- Added all six new heroes to the "Triggers Exclusive for Teammate" feature.
 - Changed the UI to only show triggers for the selected hero.
+- Added all six new heroes to the "Triggers Exclusive for Teammate" feature.
 
 #### Bug fixes
 
 - Reduced keyboard input lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
   replacing the library DXCam-CPP with DXcam.
-- Fixed the detection of Mercy Resurrect and Flash Heal (the UI changed in a recent game update).
 - Fixed Juno Pulsar Torpedoes Fire trigger not working on aspect ratios other than 16:9.
 - Fixed a bug where triggers are detected while silenced, and it vibrates after silence ended.
+- Fixed detections, because of UI changes in a recent game update.
+    - Mercy Flash Heal
+    - Mercy Resurrect and Flash Heal with controller
+    - "Triggers Exclusive for Teammate" feature
 
 ### 2.7.2 - 2026-02-21
 

@@ -100,7 +100,7 @@ TEMPLATES: list[Template] = [
                 Point(729, 821, ReferenceX.CENTER, ReferenceY.TOP)),
         add_size_px=(130, 0),
         detect_multiple=True,
-        threshold=0.8,
+        threshold=0.79,
         friendly_ui_color_inverted=True),
     Template(
         name="saved_teammate",
