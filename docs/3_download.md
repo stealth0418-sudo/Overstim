@@ -5,7 +5,7 @@
 
 ## Release notes
 
-### Unreleased
+### 2.8.0 - 2026-04-17
 
 #### New features
 
@@ -22,11 +22,9 @@
 - Reduced keyboard input lag while running OverStim, especially with a low Max Refresh Rate setting. This was done by
   replacing the library DXCam-CPP with DXcam.
 - Fixed Juno Pulsar Torpedoes Fire trigger not working on aspect ratios other than 16:9.
-- Fixed a bug where triggers are detected while silenced, and it vibrates after silence ended.
-- Fixed detections, because of UI changes in a recent game update.
-    - Mercy Flash Heal
-    - Mercy Resurrect and Flash Heal with controller
-    - "Triggers Exclusive for Teammate" feature
+- Fixed a bug where triggers during a silence cause vibration after it ends.
+- Fixed detections for the newest gamer UI update: Flash Heal (keyboard/controller), Resurrect (controller), Protection
+  Suzu, Swift Step, Glide Boost, Pulsar Torpedoes, "Triggers Exclusive for Teammate" feature
 
 ### 2.7.2 - 2026-02-21
 
