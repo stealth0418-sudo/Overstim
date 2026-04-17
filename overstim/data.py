@@ -191,22 +191,22 @@ TEMPLATES: list[Template] = [
         teammate=True),
     Template(
         name="kiriko_suzu",
-        points=(Point(1367, 926, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1371, 926, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="kiriko_swift_step",
-        points=(Point(1297, 922, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1301, 922, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="juno_glide_boost",
-        points=(Point(1420, 929, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1422, 929, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.85),
     Template(
         name="juno_pulsar_torpedoes",
-        points=(Point(1576, 940, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
+        points=(Point(1578, 940, ReferenceX.RIGHT, ReferenceY.BOTTOM),)),
     Template(
         name="juno_pulsar_torpedoes_fire",
-        points=(Point(1574, 936, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1576, 936, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="lucio_heal",
@@ -216,7 +216,7 @@ TEMPLATES: list[Template] = [
         points=(Point(1093, 668, ReferenceX.CENTER, ReferenceY.CENTER),)),
     Template(
         name="lucio_amp_it_up",
-        points=(Point(1538, 934, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1540, 934, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="zenyatta_harmony",
@@ -228,7 +228,7 @@ TEMPLATES: list[Template] = [
         threshold=0.8),
     Template(
         name="ana_biotic_grenade",
-        points=(Point(1546, 933, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
+        points=(Point(1549, 933, ReferenceX.RIGHT, ReferenceY.BOTTOM),),
         threshold=0.8),
     Template(
         name="mercy_staff",
@@ -439,7 +439,7 @@ TRIGGERS: list[Trigger] = [
         default_enabled=True,
         default_response=Response(
             type=ResponseType.CONSTANT,
-            intensity=0.2,
+            intensity=0.35,
             duration=3.0)),
     Trigger(
         name="Orb of Harmony",
