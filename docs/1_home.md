@@ -23,8 +23,8 @@ silence that disables all vibration. Each trigger can be customized or disabled 
 available to specific heroes while the generic triggers work with all heroes.
 
 * Mercy
-  * Resurrect Casting
   * Resurrect
+  * Resurrect Casting
   * Flash Heal
   * Heal Beam
   * Damage Beam
@@ -35,9 +35,14 @@ available to specific heroes while the generic triggers work with all heroes.
   * Glide Boost
   * Pulsar Torpedoes Lock
   * Pulsar Torpedoes Fire
+* Ana
+  * Sleep Dart Hit
+  * Biotic Grenade
 * Lucio
   * Healing Boost
   * Speed Boost
+  * Amp It Up (Healing)
+  * Amp It Up (Speed)
 * Zenyatta
   * Orb of Harmony
   * Orb of Discord
