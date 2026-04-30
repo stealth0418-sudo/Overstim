@@ -50,10 +50,10 @@ available to specific heroes while the generic triggers work with all heroes.
   * Elimination
   * Assist
   * Save
+  * Endorsement Received
   * Hacked by Sombra
   * Beamed by Mercy
   * Orbed by Zenyatta
   * Overtime
-  * Endorsement Received
   * Kill Cam
   * Spectating

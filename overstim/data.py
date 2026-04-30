@@ -528,6 +528,18 @@ TRIGGERS: list[Trigger] = [
             intensity=0.8,
             duration=6.0)),
     Trigger(
+        name="Endorsement Received",
+        setting="endorsement_received",
+        hero="",
+        templates=("endorsement",),
+        conditional=False,
+        expiry_secs=4.83,
+        default_enabled=True,
+        default_response=Response(
+            type=ResponseType.PATTERN,
+            pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
+                             Vibration(1.0, 3.5)]))),
+    Trigger(
         name="Hacked by Sombra",
         setting="hacked_by_sombra",
         hero="",
@@ -586,18 +598,6 @@ TRIGGERS: list[Trigger] = [
             type=ResponseType.PATTERN,
             pattern=Pattern([Vibration(0.4, 0.1), Vibration(0.2, 0.4)]),
             disconnect_buffer_secs=2.0)),
-    Trigger(
-        name="Endorsement Received",
-        setting="endorsement_received",
-        hero="",
-        templates=("endorsement",),
-        conditional=False,
-        expiry_secs=4.83,
-        default_enabled=True,
-        default_response=Response(
-            type=ResponseType.PATTERN,
-            pattern=Pattern([Vibration(1.0, 0.1), Vibration(0.0, 0.1), Vibration(1.0, 0.1), Vibration(0.0, 0.1),
-                             Vibration(1.0, 3.5)]))),
     Trigger(
         name="Kill Cam",
         setting="killcam",
