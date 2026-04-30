@@ -4,15 +4,14 @@
 > Download and guides → [overstim.pharmercy.de](https://overstim.pharmercy.de/)
 
 OverStim is a software tool that syncs your sex toy with gameplay events from the game Overwatch, using
-screen recording and computer vision. Currently, only vibrators are supported; strokers or rotating toys may be
-supported in the future. The hardware is controlled via
+screen recording and computer vision. Only vibrators are supported at the moment. The hardware is controlled via
 [Intiface® Central](https://intiface.com/central/) from the [Buttplug](https://buttplug.io/) project and the
 [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) library.
 
-This is a hobby project that is released completely free of charge under the open source and copyleft
+This is a hobby project released completely free of charge under the open source and copyleft
 [AGPL](https://www.gnu.org/licenses/licenses.html) license. It was originally created and maintained by
 [cryo-es](https://github.com/cryo-es/OverStim). As of May 2025, the development and maintenance have been taken over by
-me, Pharmercy69.
+Pharmercy69.
 
 The OverStim software and website are not affiliated with, endorsed by, or in any way officially connected with Blizzard
 or Overwatch. Intiface is a registered trademark of Nonpolynomial Labs, LLC.
