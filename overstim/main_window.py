@@ -1122,13 +1122,11 @@ class AboutDialog(QDialog):
         <p>Copyright © 2023-2025 <a href="https://github.com/cryo-es/OverStim">cryo-es</a><br>
         Copyright © 2024-2026 <a href="mailto:pharmercy69@protonmail.ch">Pharmercy69</a></p>
 
-        <p>Homepage:<br>
-        <a href="https://overstim.pharmercy.de/">https://overstim.pharmercy.de/</a></p>
+        <p>Homepage: <a href="https://overstim.pharmercy.de/">https://overstim.pharmercy.de/</a><br>
+        Repository: <a href="https://codeberg.org/pharmercy/OverStim">https://codeberg.org/pharmercy/OverStim</a></p>
 
-        <p>Repository:<br>
-        <a href="https://codeberg.org/pharmercy/OverStim">https://codeberg.org/pharmercy/OverStim</a></p>
-
-        <p>Have fun &hearts;</p>
+        <p>The OverStim software and website are not affiliated with, endorsed by, or in any way officially connected with Blizzard
+or Overwatch. Intiface is a registered trademark of Nonpolynomial Labs, LLC.</p>
         """
     LICENSE_TEXT = """
         <p>This program is free software: you can redistribute it and/or modify
