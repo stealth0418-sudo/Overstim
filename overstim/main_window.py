@@ -745,13 +745,33 @@ class ResponseDialog(QDialog):
         self.disconnect_buffer_spin.setSuffix("s")
 
         # Form layout
-        self.form_layout = QFormLayout()
-        self.form_layout.addRow(QLabel("Type:"), self.type_combo)
-        self.form_layout.addRow(QLabel("Intensity:"), self.intensity_spin)
-        self.form_layout.addRow(QLabel("Duration:"), self.duration_spin)
-        self.form_layout.addRow(QLabel("Pattern:"), self.pattern_edit)
-        self.form_layout.addRow(QLabel("Loop count:"), self.pattern_loop_spin)
-        self.form_layout.addRow(QLabel("Disconnect buffer:"), self.disconnect_buffer_spin)
+        self.form_layout = DescriptionFormLayout()
+        self.form_layout.add_description_row(
+            "Type:",
+            "Select how this trigger controls vibration.",
+            self.type_combo)
+        self.form_layout.add_description_row(
+            "Intensity:",
+            "Vibration intensity used for constant responses.",
+            self.intensity_spin)
+        self.form_layout.add_description_row(
+            "Duration:",
+            "How long the response stays active for non-conditional triggers.",
+            self.duration_spin)
+        self.form_layout.add_description_row(
+            "Pattern:",
+            "List of intensity and duration pairs.\n"
+            "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
+            "Equivalent: 20 2.5, 65 1, 5 4",
+            self.pattern_edit)
+        self.form_layout.add_description_row(
+            "Loop count:",
+            "How often the pattern is repeated.",
+            self.pattern_loop_spin)
+        self.form_layout.add_description_row(
+            "Disconnect buffer:",
+            "How long vibration continues after a conditional trigger is no longer detected.",
+            self.disconnect_buffer_spin)
 
         # Set current response
         self.set_response(response)
@@ -820,7 +840,7 @@ class ConfigDialog(QDialog):
         self.setWindowTitle("Settings")
 
         # Create a form layout for the settings
-        layout_1 = QFormLayout()
+        layout_1 = DescriptionFormLayout()
         box_1 = QGroupBox("Vibration")
         box_1.setLayout(layout_1)
 
@@ -829,85 +849,95 @@ class ConfigDialog(QDialog):
         self.max_vibe_intensity.setRange(0, 100)
         self.max_vibe_intensity.setSingleStep(5)
         self.max_vibe_intensity.setSuffix("%")
-        self.max_vibe_intensity.setToolTip(
-            "Allows you to limit the maximum vibration intensity. Cannot be less than 0 or greater than 1.")
-        layout_1.addRow(QLabel("Max Vibe Intensity:"), self.max_vibe_intensity)
+        layout_1.add_description_row(
+            "Max Vibe Intensity:",
+            "Allows you to limit the maximum vibration intensity. Cannot be less than 0 or greater than 1.",
+            self.max_vibe_intensity)
 
         # Scale All Intensities
         self.scale_all_intensities = QSpinBox()
         self.scale_all_intensities.setRange(0, 1000)
         self.scale_all_intensities.setSingleStep(5)
         self.scale_all_intensities.setSuffix("%")
-        self.scale_all_intensities.setToolTip(
-            "Multiplies all intensities by this value e.g. for 0.5 all vibration triggers will be half as intense.")
-        layout_1.addRow(QLabel("Scale All Intensities:"), self.scale_all_intensities)
+        layout_1.add_description_row(
+            "Scale All Intensities:",
+            "Multiplies all intensities by this value e.g. for 0.5 all vibration triggers will be half as intense.",
+            self.scale_all_intensities)
 
         # Stack Intensities
         self.stack_intensities = QCheckBox()
-        self.stack_intensities.setToolTip(
+        layout_1.add_description_row(
+            "Stack Intensities:",
             "This controls how intensity values from different triggers are handled. Intensity values from the same "
             "trigger are always stacked. If enabled, different triggers will be summed. If disabled, the maximum "
-            "intensity out of all triggers will be used.")
-        layout_1.addRow(QLabel("Stack Intensities:"), self.stack_intensities)
+            "intensity out of all triggers will be used.",
+            self.stack_intensities)
 
         # Create a form layout for the settings
-        layout_2 = QFormLayout()
+        layout_2 = DescriptionFormLayout()
         box_2 = QGroupBox("General")
         box_2.setLayout(layout_2)
 
         # Start Keyboard Shortcut
         self.start_keyboard_shortcut = QLineEdit()
-        self.start_keyboard_shortcut.setToolTip(
+        layout_2.add_description_row(
+            "Start Keyboard Shortcut:",
             "Global keyboard shortcut to start OverStim, even if the window is in the background.\n"
             "The default is \"<ctrl>+<shift>+<a>\". Leave empty to disable. Must not contain spaces.\n"
-            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
-        layout_2.addRow(QLabel("Start Keyboard Shortcut:"), self.start_keyboard_shortcut)
+            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key",
+            self.start_keyboard_shortcut)
 
         # Stop Keyboard Shortcut
         self.stop_keyboard_shortcut = QLineEdit()
-        self.stop_keyboard_shortcut.setToolTip(
+        layout_2.add_description_row(
+            "Stop Keyboard Shortcut:",
             "Global keyboard shortcut to stop OverStim, even if the window is in the background.\n"
             "The default is \"<ctrl>+<shift>+<s>\". Leave empty to disable. Must not contain spaces.\n"
-            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
-        layout_2.addRow(QLabel("Stop Keyboard Shortcut:"), self.stop_keyboard_shortcut)
+            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key",
+            self.stop_keyboard_shortcut)
 
         # EMERGENCY_STOP_KEY_COMBO
         self.emergency_keyboard_shortcut = QLineEdit()
-        self.emergency_keyboard_shortcut.setToolTip(
+        layout_2.add_description_row(
+            "Stop And Close Keyboard Shortcut:",
             "Global keyboard shortcut to stop and close OverStim, even if the window is in the background.\n"
             "The default is \"<ctrl>+<shift>+<cmd>\". Leave empty to disable. Must not contain spaces.\n"
-            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key")
-        layout_2.addRow(QLabel("Stop And Close Keyboard Shortcut:"), self.emergency_keyboard_shortcut)
+            "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key",
+            self.emergency_keyboard_shortcut)
 
         # Using controller
         self.using_controller = QCheckBox()
-        self.using_controller.setToolTip(
+        layout_2.add_description_row(
+            "Using Controller:",
             "Enable this if you're using a controller instead of mouse and keyboard. This makes sure the ability "
-            "buttons in the bottom right corner of the interface get detected correctly.")
-        layout_2.addRow(QLabel("Using Controller:"), self.using_controller)
+            "buttons in the bottom right corner of the interface get detected correctly.",
+            self.using_controller)
 
         # Enemy UI Color Inverted
         self.enemy_ui_color_inverted = QCheckBox()
-        self.enemy_ui_color_inverted.setToolTip(
+        layout_2.add_description_row(
+            "Enemy UI Color Inverted:",
             "Enable this if you have selected Yellow, Lime Green, or Neon Blue as the Enemy UI Color in the Color "
-            "Blindness settings. This will enable the detection of the inverted Elimination and Assist icons.")
-        layout_2.addRow(QLabel("Enemy UI Color Inverted:"), self.enemy_ui_color_inverted)
+            "Blindness settings. This will enable the detection of the inverted Elimination and Assist icons.",
+            self.enemy_ui_color_inverted)
 
         # Friendly UI Color Inverted
         self.friendly_ui_color_inverted = QCheckBox()
-        self.friendly_ui_color_inverted.setToolTip(
+        layout_2.add_description_row(
+            "Friendly UI Color Inverted:",
             "Enable this if you have selected Yellow, Lime Green, or Neon Blue as the Friendly UI Color in the Color "
-            "Blindness settings. This will enable the detection of the inverted Save icon.")
-        layout_2.addRow(QLabel("Friendly UI Color Inverted:"), self.friendly_ui_color_inverted)
+            "Blindness settings. This will enable the detection of the inverted Save icon.",
+            self.friendly_ui_color_inverted)
 
         # Update Check At Startup
         self.update_check_at_startup = QCheckBox()
-        self.update_check_at_startup.setToolTip(
-            f"OverStim will check for an update once a week by connect to <{UPDATE_CHECK_VERSION_URL}>.")
-        layout_2.addRow(QLabel("Update Check At Startup:"), self.update_check_at_startup)
+        layout_2.add_description_row(
+            "Update Check At Startup:",
+            f"OverStim will check for an update once a week by connecting to <{UPDATE_CHECK_VERSION_URL}>.",
+            self.update_check_at_startup)
 
         # Create a form layout for the settings
-        layout_3 = QFormLayout()
+        layout_3 = DescriptionFormLayout()
         box_3 = QGroupBox("Detection")
         box_3.setLayout(layout_3)
 
@@ -915,96 +945,109 @@ class ConfigDialog(QDialog):
         gpu_list = get_gpu_list()
         self.gpu_id = QComboBox()
         self.gpu_id.addItems(gpu_list)
-        self.gpu_id.setToolTip("Select the GPU that Overwatch is running on, starting count at 0.")
         self.gpu_id.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.gpu_id.setMinimumContentsLength(20)
-        layout_3.addRow(QLabel("GPU ID:"), self.gpu_id)
+        layout_3.add_description_row(
+            "GPU ID:",
+            "Select the GPU that Overwatch is running on, starting count at 0.",
+            self.gpu_id)
 
         # MONITOR_ID
         monitor_list = get_monitor_list()
         self.monitor_id = QComboBox()
         self.monitor_id.addItems(monitor_list)
-        self.monitor_id.setToolTip("Select the Monitor that Overwatch is running on, starting count at 0.")
         self.monitor_id.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.monitor_id.setMinimumContentsLength(20)
-        layout_3.addRow(QLabel("Monitor ID:"), self.monitor_id)
+        layout_3.add_description_row(
+            "Monitor ID:",
+            "Select the Monitor that Overwatch is running on, starting count at 0.",
+            self.monitor_id)
 
         # MAX_REFRESH_RATE
         self.max_refresh_rate = QSpinBox()
         self.max_refresh_rate.setRange(1, 160)
-        self.max_refresh_rate.setToolTip(
-            "How many times per second OverStim should check the screen.")
-        layout_3.addRow(QLabel("Max Refresh Rate:"), self.max_refresh_rate)
+        layout_3.add_description_row(
+            "Max Refresh Rate:",
+            "How many times per second OverStim should check the screen.",
+            self.max_refresh_rate)
 
         # Low priority refresh rate
         self.low_priority_refresh_rate = QSpinBox()
         self.low_priority_refresh_rate.setRange(1, 160)
-        self.low_priority_refresh_rate.setToolTip(
+        layout_3.add_description_row(
+            "Low Priority Refresh Rate:",
             "How many times per second OverStim should check the screen for some low priority triggers, like Kill Cam "
-            "or Overtime.")
-        layout_3.addRow(QLabel("Low Priority Refresh Rate:"), self.low_priority_refresh_rate)
+            "or Overtime.",
+            self.low_priority_refresh_rate)
 
         # Screen region
         self.screen_region = QLineEdit()
-        self.screen_region.setToolTip(
+        layout_3.add_description_row(
+            "Screen Region:",
             "Run OverStim only on the selected screen region to detect the game in a window.\n"
             "Enter the coordinates left, top, right, bottom (comma separated, y-axis from top to bottom).\n"
             "Alternatively enter two coordinates for horizontal and vertical black bar widths.\n"
-            "Leave empty to use the full screen.")
-        layout_3.addRow(QLabel("Screen Region:"), self.screen_region)
+            "Leave empty to use the full screen.",
+            self.screen_region)
 
         # Show detection scores
         self.show_debug_info = QCheckBox()
-        self.show_debug_info.setToolTip(
-            "This shows some debug information about triggers and templates.")
-        layout_3.addRow(QLabel("Show Debug Information:"), self.show_debug_info)
+        layout_3.add_description_row(
+            "Show Debug Information:",
+            "This shows some debug information about triggers and templates.",
+            self.show_debug_info)
 
         # Preview window
         self.preview_window = QCheckBox()
-        self.preview_window.setToolTip(
+        layout_3.add_description_row(
+            "Preview Window:",
             "Show a preview window of the screen visible to OverStim at 1/4 of the size. This is only for testing "
-            "purposes and might increase the CPU load a little.")
-        layout_3.addRow(QLabel("Preview Window:"), self.preview_window)
+            "purposes and might increase the CPU load a little.",
+            self.preview_window)
 
         # Create a form layout for the settings
-        layout_4 = QFormLayout()
+        layout_4 = DescriptionFormLayout()
         box_4 = QGroupBox("Intiface")
         box_4.setLayout(layout_4)
 
         # WEBSOCKET_ADDRESS
         self.websocket_address = QLineEdit()
-        self.websocket_address.setToolTip("Must match whatever is set in Intiface.")
-        layout_4.addRow(QLabel("WebSocket Address:"), self.websocket_address)
+        layout_4.add_description_row(
+            "WebSocket Address:",
+            "Must match whatever is set in Intiface.",
+            self.websocket_address)
 
         # EXCLUDED_DEVICE_NAMES
         self.excluded_device_names = QLineEdit()
-        self.excluded_device_names.setToolTip(
-            "Exclude devices from having their vibration controlled. Separate entries with a semicolon (;).")
-        layout_4.addRow(QLabel("Excluded Device Names:"), self.excluded_device_names)
+        layout_4.add_description_row(
+            "Excluded Device Names:",
+            "Exclude devices from having their vibration controlled. Separate entries with a semicolon (;).",
+            self.excluded_device_names)
 
         # Actuator Index Filter
         self.actuator_index_filter = QLineEdit()
-        self.actuator_index_filter.setToolTip(
+        layout_4.add_description_row(
+            "Actuator Index Filter:",
             "Include actuator indices in the vibration control. Separate entries with a semicolon (;). Leave empty to "
-            "disable the filter.")
-        layout_4.addRow(QLabel("Actuator Index Filter:"), self.actuator_index_filter)
+            "disable the filter.",
+            self.actuator_index_filter)
 
         # CONTINUOUS_SCANNING
         self.continuous_scanning = QCheckBox()
-        self.continuous_scanning.setToolTip("Keep scanning for new devices until program closes.")
-        layout_4.addRow(QLabel("Continuous Scanning:"), self.continuous_scanning)
+        layout_4.add_description_row(
+            "Continuous Scanning:",
+            "Keep scanning for new devices until program closes.",
+            self.continuous_scanning)
 
         # USING_INTIFACE
         self.using_intiface = QCheckBox()
-        self.using_intiface.setToolTip("Disable if you want to test without Intiface.")
-        layout_4.addRow(QLabel("Using Intiface:"), self.using_intiface)
+        layout_4.add_description_row(
+            "Using Intiface:",
+            "Disable if you want to test without Intiface.",
+            self.using_intiface)
 
         # Set current config
         self.set_config(config)
-
-        # Tool tip notice
-        notice = QLabel("For additional information check each item's tool tip by hovering your mouse over it.")
-        notice.setAlignment(Qt.AlignCenter)
 
         # Add OK and Cancel buttons
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel | QDialogButtonBox.Reset)
@@ -1018,8 +1061,7 @@ class ConfigDialog(QDialog):
         layout.addWidget(box_2, 0, 1)
         layout.addWidget(box_3, 1, 0)
         layout.addWidget(box_4, 1, 1)
-        layout.addWidget(notice, 2, 0, 1, 2)
-        layout.addWidget(button_box, 3, 0, 1, 2)
+        layout.addWidget(button_box, 2, 0, 1, 2)
         layout.setColumnStretch(0, 1)
         layout.setColumnStretch(1, 1)
         self.setLayout(layout)
@@ -1186,3 +1228,36 @@ or Overwatch. Intiface is a registered trademark of Nonpolynomial Labs, LLC.</p>
         # Dialog setup
         self.setFixedSize(self.sizeHint())
         self.setWindowTitle("About OverStim")
+
+
+class DescriptionFormLayout(QFormLayout):
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._description_rows: dict[QWidget, tuple[QWidget, ...]] = {}
+
+    def add_description_row(
+            self,
+            text: str,
+            description: str,
+            field: QWidget,
+    ) -> None:
+        # Main label and widget
+        text_label = QLabel(text)
+        self.addRow(text_label, field)
+        # Detailed description
+        description_label = QLabel(description)
+        description_label.setWordWrap(True)
+        description_label.setForegroundRole(QPalette.PlaceholderText)
+        self.addRow(description_label)
+        # Additional space for improved layout
+        spacer_widget = QWidget()
+        spacer_widget.setFixedHeight(10)
+        self.addRow(spacer_widget)
+        # Save description rows for visibility control
+        self._description_rows[field] = (description_label, spacer_widget)
+
+    def setRowVisible(self, field: QWidget, visible: bool) -> None:
+        super().setRowVisible(field, visible)
+        if field in self._description_rows:
+            for widget in self._description_rows[field]:
+                super().setRowVisible(widget, visible)
