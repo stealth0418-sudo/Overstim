@@ -5,6 +5,13 @@
 
 ## Release notes
 
+### 2.9.0-dev - Unreleased
+
+#### Improvements
+
+- All UI colors are now supported by default. The settings for inverted UI color were removed.
+- Added and updated permanently visible descriptions to the settings and trigger dialogs.
+
 ### 2.8.1 - 2026-04-17
 
 #### New features
