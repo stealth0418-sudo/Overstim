@@ -731,12 +731,8 @@ class ResponseDialog(QDialog):
         self.duration_spin.setSingleStep(1.0)
         self.duration_spin.setSuffix("s")
         self.pattern_edit = QLineEdit()
-        self.pattern_edit.setToolTip("List of intensity and duration pairs.\n"
-                                     "Example: 20% 2.5s, 65% 1s, 5% 4s\n"
-                                     "Equivalent: 20 2.5, 65 1, 5 4")
         self.pattern_loop_spin = QSpinBox()
         self.pattern_loop_spin.setRange(1, 1000)
-        self.pattern_loop_spin.setToolTip("How often the pattern is repeated.")
         self.disconnect_buffer_spin = QDoubleSpinBox()
         self.disconnect_buffer_spin.setRange(0.0, 5.0)
         self.disconnect_buffer_spin.setDecimals(2)
@@ -751,11 +747,11 @@ class ResponseDialog(QDialog):
             self.type_combo)
         self.form_layout.add_description_row(
             "Intensity:",
-            "Vibration intensity used for constant responses.",
+            "The intensity of the vibration.",
             self.intensity_spin)
         self.form_layout.add_description_row(
             "Duration:",
-            "How long the response stays active for non-conditional triggers.",
+            "How long the vibration stays active.",
             self.duration_spin)
         self.form_layout.add_description_row(
             "Pattern:",
@@ -769,7 +765,7 @@ class ResponseDialog(QDialog):
             self.pattern_loop_spin)
         self.form_layout.add_description_row(
             "Disconnect buffer:",
-            "How long vibration continues after a conditional trigger is no longer detected.",
+            "How long the vibration continues after the trigger is no longer detected.",
             self.disconnect_buffer_spin)
 
         # Set current response
