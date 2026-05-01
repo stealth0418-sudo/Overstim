@@ -29,7 +29,7 @@ from PySide6.QtGui import QCloseEvent, QPixmap, QIcon, QAction, QColor, QPalette
 from PySide6.QtWidgets import (
     QMainWindow, QVBoxLayout, QWidget, QGridLayout, QComboBox, QLabel, QDialog, QMessageBox, QProgressBar, QTreeWidget,
     QTreeWidgetItem, QLineEdit, QSpinBox, QDoubleSpinBox, QHeaderView, QFormLayout, QCheckBox,
-    QDialogButtonBox, QSizePolicy, QGroupBox, QSplitter)
+    QDialogButtonBox, QSizePolicy, QTabWidget, QSplitter)
 from pynput import keyboard
 
 from .computer_vision import get_monitor_list, get_gpu_list
@@ -841,8 +841,8 @@ class ConfigDialog(QDialog):
 
         # Create a form layout for the settings
         layout_1 = DescriptionFormLayout()
-        box_1 = QGroupBox("Vibration")
-        box_1.setLayout(layout_1)
+        tab_1 = QWidget()
+        tab_1.setLayout(layout_1)
 
         # MAX_VIBE_INTENSITY
         self.max_vibe_intensity = QSpinBox()
@@ -875,8 +875,8 @@ class ConfigDialog(QDialog):
 
         # Create a form layout for the settings
         layout_2 = DescriptionFormLayout()
-        box_2 = QGroupBox("General")
-        box_2.setLayout(layout_2)
+        tab_2 = QWidget()
+        tab_2.setLayout(layout_2)
 
         # Start Keyboard Shortcut
         self.start_keyboard_shortcut = QLineEdit()
@@ -938,8 +938,8 @@ class ConfigDialog(QDialog):
 
         # Create a form layout for the settings
         layout_3 = DescriptionFormLayout()
-        box_3 = QGroupBox("Detection")
-        box_3.setLayout(layout_3)
+        tab_3 = QWidget()
+        tab_3.setLayout(layout_3)
 
         # GPU_ID
         gpu_list = get_gpu_list()
@@ -1007,8 +1007,8 @@ class ConfigDialog(QDialog):
 
         # Create a form layout for the settings
         layout_4 = DescriptionFormLayout()
-        box_4 = QGroupBox("Intiface")
-        box_4.setLayout(layout_4)
+        tab_4 = QWidget()
+        tab_4.setLayout(layout_4)
 
         # WEBSOCKET_ADDRESS
         self.websocket_address = QLineEdit()
@@ -1056,14 +1056,15 @@ class ConfigDialog(QDialog):
         button_box.button(QDialogButtonBox.Reset).clicked.connect(functools.partial(self.set_config, Config()))
 
         # Set the main layout
-        layout = QGridLayout()
-        layout.addWidget(box_1, 0, 0)
-        layout.addWidget(box_2, 0, 1)
-        layout.addWidget(box_3, 1, 0)
-        layout.addWidget(box_4, 1, 1)
-        layout.addWidget(button_box, 2, 0, 1, 2)
-        layout.setColumnStretch(0, 1)
-        layout.setColumnStretch(1, 1)
+        tab_widget = QTabWidget()
+        tab_widget.addTab(tab_1, "Vibration")
+        tab_widget.addTab(tab_2, "General")
+        tab_widget.addTab(tab_3, "Detection")
+        tab_widget.addTab(tab_4, "Intiface")
+
+        layout = QVBoxLayout()
+        layout.addWidget(tab_widget)
+        layout.addWidget(button_box)
         self.setLayout(layout)
 
     def get_config(self) -> Config:
