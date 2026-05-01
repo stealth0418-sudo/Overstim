@@ -913,22 +913,6 @@ class ConfigDialog(QDialog):
             "buttons in the bottom right corner of the interface get detected correctly.",
             self.using_controller)
 
-        # Enemy UI Color Inverted
-        self.enemy_ui_color_inverted = QCheckBox()
-        layout_2.add_description_row(
-            "Enemy UI Color Inverted:",
-            "Enable this if you have selected Yellow, Lime Green, or Neon Blue as the Enemy UI Color in the Color "
-            "Blindness settings. This will enable the detection of the inverted Elimination and Assist icons.",
-            self.enemy_ui_color_inverted)
-
-        # Friendly UI Color Inverted
-        self.friendly_ui_color_inverted = QCheckBox()
-        layout_2.add_description_row(
-            "Friendly UI Color Inverted:",
-            "Enable this if you have selected Yellow, Lime Green, or Neon Blue as the Friendly UI Color in the Color "
-            "Blindness settings. This will enable the detection of the inverted Save icon.",
-            self.friendly_ui_color_inverted)
-
         # Update Check At Startup
         self.update_check_at_startup = QCheckBox()
         layout_2.add_description_row(
@@ -1114,8 +1098,6 @@ class ConfigDialog(QDialog):
             stop_keyboard_shortcut=stop_keyboard_shortcut,
             emergency_keyboard_shortcut=emergency_keyboard_shortcut,
             using_controller=self.using_controller.isChecked(),
-            enemy_ui_color_inverted=self.enemy_ui_color_inverted.isChecked(),
-            friendly_ui_color_inverted=self.friendly_ui_color_inverted.isChecked(),
             update_check_at_startup=self.update_check_at_startup.isChecked(),
             gpu_id=self.gpu_id.currentIndex(),
             monitor_id=self.monitor_id.currentIndex(),
@@ -1140,8 +1122,6 @@ class ConfigDialog(QDialog):
         self.stop_keyboard_shortcut.setText(config.stop_keyboard_shortcut)
         self.emergency_keyboard_shortcut.setText(config.emergency_keyboard_shortcut)
         self.using_controller.setChecked(config.using_controller)
-        self.enemy_ui_color_inverted.setChecked(config.enemy_ui_color_inverted)
-        self.friendly_ui_color_inverted.setChecked(config.friendly_ui_color_inverted)
         self.update_check_at_startup.setChecked(config.update_check_at_startup)
         self.gpu_id.setCurrentIndex(config.gpu_id)
         self.monitor_id.setCurrentIndex(config.monitor_id)

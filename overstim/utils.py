@@ -36,8 +36,6 @@ class Config(NamedTuple):
     start_keyboard_shortcut: str = "<ctrl>+<shift>+a"
     stop_keyboard_shortcut: str = "<ctrl>+<shift>+s"
     emergency_keyboard_shortcut: str = "<ctrl>+<shift>+<cmd>"
-    enemy_ui_color_inverted: bool = False
-    friendly_ui_color_inverted: bool = False
     continuous_scanning: bool = True
     excluded_device_names: list[str] = ["XBox (XInput) Compatible Gamepad"]
     actuator_index_filter: list[int] = []

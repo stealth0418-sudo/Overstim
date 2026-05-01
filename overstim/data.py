@@ -83,7 +83,7 @@ TEMPLATES: list[Template] = [
         add_size_px=(100, 0),
         detect_multiple=True,
         threshold=0.87,
-        enemy_ui_color_inverted=True),
+        match_inverted=True),
     Template(
         name="assist",
         points=(Point(833, 751, ReferenceX.CENTER, ReferenceY.TOP),
@@ -92,7 +92,7 @@ TEMPLATES: list[Template] = [
         add_size_px=(100, 0),
         detect_multiple=True,
         threshold=0.87,
-        enemy_ui_color_inverted=True),
+        match_inverted=True),
     Template(
         name="save",
         points=(Point(729, 751, ReferenceX.CENTER, ReferenceY.TOP),
@@ -101,7 +101,7 @@ TEMPLATES: list[Template] = [
         add_size_px=(130, 0),
         detect_multiple=True,
         threshold=0.79,
-        friendly_ui_color_inverted=True),
+        match_inverted=True),
     Template(
         name="saved_teammate",
         points=(Point(729, 758, ReferenceX.CENTER, ReferenceY.TOP),
@@ -110,7 +110,7 @@ TEMPLATES: list[Template] = [
         add_size_px=(230, 0),
         detect_multiple=True,
         threshold=0.8,
-        friendly_ui_color_inverted=True,
+        match_inverted=True,
         teammate=True),
     Template(
         name="ana_sleep_dart_hit",
@@ -120,7 +120,7 @@ TEMPLATES: list[Template] = [
         add_size_px=(170, 0),
         detect_multiple=True,
         threshold=0.8,
-        friendly_ui_color_inverted=True),
+        match_inverted=True),
     Template(
         name="hacked",
         points=(Point(171, 862, ReferenceX.LEFT, ReferenceY.BOTTOM),),

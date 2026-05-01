@@ -56,9 +56,6 @@ class ComputerVision:
                 assert os.path.isfile(template_filename), f"File not found: {template_filename}"
                 template_image = cv2.imread(template_filename, cv2.IMREAD_GRAYSCALE)
                 assert template_image is not None, f"Failed to read template: {template_filename}"
-                if template.enemy_ui_color_inverted and self.config.enemy_ui_color_inverted or \
-                        template.friendly_ui_color_inverted and self.config.friendly_ui_color_inverted:
-                    template_image = cv2.bitwise_not(template_image)
                 self.template_images[image_name] = template_image
                 # Mask
                 mask_filename = os.path.join(template_path, f"{image_name}_mask.png")
@@ -176,6 +173,9 @@ class ComputerVision:
             if numpy.isnan(result).any():
                 continue
             score_ = float(numpy.nanmax(result))
+            if template.match_inverted:
+                score_inverted = -float(numpy.nanmin(result))
+                score_ = max(score_, score_inverted)
             score = max(score_, score)
             if score_ > template.threshold:
                 detections += 1

@@ -88,8 +88,7 @@ class Template(NamedTuple):
     detect_multiple: bool = False
     threshold: float = 0.9
     low_priority: bool = False
-    enemy_ui_color_inverted: bool = False
-    friendly_ui_color_inverted: bool = False
+    match_inverted: bool = False
     teammate: bool = False
 
 
