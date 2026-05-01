@@ -693,7 +693,6 @@ class Worker(QObject):
         if is_newer:
             self.signal_update_check.emit(remote_version_str)
 
-
     @staticmethod
     def _parse_version(version: str) -> tuple[int, int, int]:
         """
@@ -851,7 +850,7 @@ class ConfigDialog(QDialog):
         self.max_vibe_intensity.setSuffix("%")
         layout_1.add_description_row(
             "Max Vibe Intensity:",
-            "Allows you to limit the maximum vibration intensity. Cannot be less than 0 or greater than 1.",
+            "Allows you to limit the maximum vibration intensity.",
             self.max_vibe_intensity)
 
         # Scale All Intensities
@@ -861,7 +860,7 @@ class ConfigDialog(QDialog):
         self.scale_all_intensities.setSuffix("%")
         layout_1.add_description_row(
             "Scale All Intensities:",
-            "Multiplies all intensities by this value e.g. for 0.5 all vibration triggers will be half as intense.",
+            "Multiplies all intensities by this value. For example with 0.5 all vibration triggers will be half as intense.",
             self.scale_all_intensities)
 
         # Stack Intensities
@@ -882,8 +881,8 @@ class ConfigDialog(QDialog):
         self.start_keyboard_shortcut = QLineEdit()
         layout_2.add_description_row(
             "Start Keyboard Shortcut:",
-            "Global keyboard shortcut to start OverStim, even if the window is in the background.\n"
-            "The default is \"<ctrl>+<shift>+<a>\". Leave empty to disable. Must not contain spaces.\n"
+            "Global keyboard shortcut to start OverStim, even if the window is in the background. "
+            "The default is \"<ctrl>+<shift>+a\". Leave empty to disable. Must not contain spaces. "
             "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key",
             self.start_keyboard_shortcut)
 
@@ -891,8 +890,8 @@ class ConfigDialog(QDialog):
         self.stop_keyboard_shortcut = QLineEdit()
         layout_2.add_description_row(
             "Stop Keyboard Shortcut:",
-            "Global keyboard shortcut to stop OverStim, even if the window is in the background.\n"
-            "The default is \"<ctrl>+<shift>+<s>\". Leave empty to disable. Must not contain spaces.\n"
+            "Global keyboard shortcut to stop OverStim, even if the window is in the background. "
+            "The default is \"<ctrl>+<shift>+s\". Leave empty to disable. Must not contain spaces. "
             "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key",
             self.stop_keyboard_shortcut)
 
@@ -900,8 +899,8 @@ class ConfigDialog(QDialog):
         self.emergency_keyboard_shortcut = QLineEdit()
         layout_2.add_description_row(
             "Stop And Close Keyboard Shortcut:",
-            "Global keyboard shortcut to stop and close OverStim, even if the window is in the background.\n"
-            "The default is \"<ctrl>+<shift>+<cmd>\". Leave empty to disable. Must not contain spaces.\n"
+            "Global keyboard shortcut to stop and close OverStim, even if the window is in the background. "
+            "The default is \"<ctrl>+<shift>+<cmd>\". Leave empty to disable. Must not contain spaces. "
             "Key names: https://pynput.readthedocs.io/en/latest/keyboard.html#pynput.keyboard.Key",
             self.emergency_keyboard_shortcut)
 
@@ -909,7 +908,7 @@ class ConfigDialog(QDialog):
         self.using_controller = QCheckBox()
         layout_2.add_description_row(
             "Using Controller:",
-            "Enable this if you're using a controller instead of mouse and keyboard. This makes sure the ability "
+            "Enable this if you're using a controller instead of mouse and keyboard. This makes sure Mercy's ability "
             "buttons in the bottom right corner of the interface get detected correctly.",
             self.using_controller)
 
@@ -917,7 +916,7 @@ class ConfigDialog(QDialog):
         self.update_check_at_startup = QCheckBox()
         layout_2.add_description_row(
             "Update Check At Startup:",
-            f"OverStim will check for an update once a week by connecting to <{UPDATE_CHECK_VERSION_URL}>.",
+            f"OverStim will check for an update once a week by connecting to {UPDATE_CHECK_VERSION_URL}",
             self.update_check_at_startup)
 
         # Create a form layout for the settings
@@ -933,7 +932,7 @@ class ConfigDialog(QDialog):
         self.gpu_id.setMinimumContentsLength(20)
         layout_3.add_description_row(
             "GPU ID:",
-            "Select the GPU that Overwatch is running on, starting count at 0.",
+            "Select the graphics card that Overwatch is running on.",
             self.gpu_id)
 
         # MONITOR_ID
@@ -944,7 +943,7 @@ class ConfigDialog(QDialog):
         self.monitor_id.setMinimumContentsLength(20)
         layout_3.add_description_row(
             "Monitor ID:",
-            "Select the Monitor that Overwatch is running on, starting count at 0.",
+            "Select the monitor that Overwatch is running on.",
             self.monitor_id)
 
         # MAX_REFRESH_RATE
@@ -968,9 +967,9 @@ class ConfigDialog(QDialog):
         self.screen_region = QLineEdit()
         layout_3.add_description_row(
             "Screen Region:",
-            "Run OverStim only on the selected screen region to detect the game in a window.\n"
-            "Enter the coordinates left, top, right, bottom (comma separated, y-axis from top to bottom).\n"
-            "Alternatively enter two coordinates for horizontal and vertical black bar widths.\n"
+            "Run OverStim only on the selected screen region to detect the game in a window. "
+            "Enter the coordinates left, top, right, bottom (comma separated, y-axis from top to bottom). "
+            "Alternatively enter two coordinates for horizontal and vertical black bar widths. "
             "Leave empty to use the full screen.",
             self.screen_region)
 
@@ -997,8 +996,8 @@ class ConfigDialog(QDialog):
         # WEBSOCKET_ADDRESS
         self.websocket_address = QLineEdit()
         layout_4.add_description_row(
-            "WebSocket Address:",
-            "Must match whatever is set in Intiface.",
+            "Server Address:",
+            "Enter the Server Address of Intiface Central.",
             self.websocket_address)
 
         # EXCLUDED_DEVICE_NAMES
@@ -1020,14 +1019,14 @@ class ConfigDialog(QDialog):
         self.continuous_scanning = QCheckBox()
         layout_4.add_description_row(
             "Continuous Scanning:",
-            "Keep scanning for new devices until program closes.",
+            "Keep scanning for new devices while OverStim is running.",
             self.continuous_scanning)
 
         # USING_INTIFACE
         self.using_intiface = QCheckBox()
         layout_4.add_description_row(
             "Using Intiface:",
-            "Disable if you want to test without Intiface.",
+            "Disable this if you want to test the detection without connecting to Intiface Central.",
             self.using_intiface)
 
         # Set current config
