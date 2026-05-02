@@ -1,13 +1,32 @@
 # OverStim - Getting started
 
-1. Download and install [Intiface Central](https://intiface.com/central/).
-2. Download and install [OverStim](3_download.md).
-3. Read the notes below before starting anything.
-4. Open Intiface Central.
-5. In Intiface Central, click the big play button in the top left (Start Server).
-6. Launch OverStim from your Windows start menu.
-7. In OverStim, click "Start".
-8. In OverStim, select the hero you're playing.
+## Setup
+
+1. Download and install [Intiface Central](https://intiface.com/) on your computer or on your smartphone, depending on
+   how you want to connect your toy.
+    - If you are using your computer, it needs a bluetooth connection.
+    - If you are using a smartphone, it needs to be connected to the same network as your computer.
+2. Connect your toy to Intiface Central and make sure it can be controlled with the sliders.
+    - See the [Intiface Central Quickstart Guide](https://intiface.com/docs/intiface-central/quickstart/) for more
+      information.
+    - See
+      [iostindex.com](https://iostindex.com/?filter0Availability=Available,DIY&filter1Connection=Digital&filter2Features=OutputsVibrators&filter3ButtplugSupport=4)
+      for a list of compatible toys (with vibration and Buttplug.io support).
+    - For help with Bluetooth on PC, read the Intiface docs on
+      [Bluetooth Devices](https://intiface.com/docs/intiface-central/hardware/bluetooth).
+    - For help with a specific toy, read the Intiface docs on
+      [Specific Toy Brands](https://intiface.com/docs/intiface-central/brands/intro).
+3. Download and install [OverStim](3_download.md).
+    - Read the notes below before starting anything.
+    - If you are using Intiface Central on your smartphone, you need to enter the displayed Server Address into OverStim
+      settings (Intiface / Server Address).
+
+## Start playing
+
+1. Open Intiface Central and reconnect your toy.
+2. In Intiface Central, click the big play button in the top left (Start Server).
+3. Launch OverStim from your Windows start menu.
+4. In OverStim, click "Start" and select the hero you're playing.
 
 ## Known issues
 
@@ -24,23 +43,14 @@ Check these known issues, to be sure you are aware of them before using the prog
   Equivalent Exchange and Kiriko's Two-Zu).
 - The Spectating trigger will not work when using a controller.
 - Triggers will not work while the scoreboard or menu is open.
-- It is normal to have some input lag when you are on the Windows desktop while OverStim is running. It should not
-  affect performance in-game.
 
 If some abilities are still not detected, please [report the problem](4_community.md).
 
-## Intiface central
-
-Every time you use OverStim, you must also launch Intiface Central and start the Intiface server by clicking the big
-blue play button. This must be done before clicking the Start button in OverStim.
-
-Have a look at the [Intiface Central website](https://intiface.com/central/) if you need help with it.
-
 ## Emergency keyboard shortcut
 
-The emergency stop key combo is Ctrl-Shift-Windows. For most people, these are the three bottom-left keys on their
-keyboard. If you panic, just smack that corner of your keyboard. **Please test the emergency stop to make sure it works
-on your computer before relying on it.**
+The keyboard shortcut to instantly close OverStim is Ctrl-Shift-Windows. For most people, these are the three
+bottom-left keys on their keyboard. If you panic, just smack that corner of your keyboard. **Please test the emergency
+stop to make sure it works on your computer before relying on it.**
 
 ## Customizing the vibration
 

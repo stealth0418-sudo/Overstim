@@ -2,7 +2,7 @@
 
 OverStim is a software tool that syncs your sex toy with events from the game Overwatch, using screen recording and
 computer vision. Only vibrators are supported at the moment. The hardware is controlled via
-[Intiface® Central](https://intiface.com/central/) from the [Buttplug](https://buttplug.io/) project and the
+[Intiface® Central](https://intiface.com/) from the [Buttplug](https://buttplug.io/) project and the
 [buttplug-py](https://github.com/Siege-Wizard/buttplug-py) library.
 
 This is a hobby project released completely free of charge under the open source and copyleft
