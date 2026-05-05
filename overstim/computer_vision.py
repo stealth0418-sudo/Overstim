@@ -24,7 +24,7 @@ import cv2
 import dxcam
 import numpy
 
-from .data import TEMPLATES_DICT, TEMPLATES, HEROES
+from . import data
 from .model import Template, BASE_HEIGHT_PX, CONTROLLER_OFFSET, TemplateInfo, BASE_WIDTH_PX
 from .utils import Config
 
@@ -42,12 +42,16 @@ class ComputerVision:
         logging.info(f"Detected monitor resolution {self.camera.width}x{self.camera.height} "
                      f"and aspect ratio {self.camera.width / self.camera.height:.3f}:1")
 
+        # Get current game data
+        templates = data.TEMPLATES
+        heroes = data.HEROES
+
         # Prepare the template images
         self.template_images: dict[str, numpy.ndarray] = {}
         self.mask_images: dict[str, numpy.ndarray | None] = {}
-        for template in TEMPLATES:
+        for template in templates:
             if template.teammate:
-                image_names = [template.name[:-8] + hero for hero in HEROES.keys()]
+                image_names = [template.name[:-8] + hero for hero in heroes.keys()]
             else:
                 image_names = [template.name]
             for image_name in image_names:

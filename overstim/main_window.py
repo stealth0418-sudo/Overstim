@@ -34,7 +34,8 @@ from pynput import keyboard
 
 from .computer_vision import get_monitor_list, get_gpu_list
 from .controller import Controller
-from .data import TRIGGERS_HERO_DICT, HEROES, TEMPLATES, HEROES_INV, TRIGGERS
+from . import data
+from .data import get_available_games, set_current_game
 from .model import Trigger, Response, ResponseType, Pattern, ControllerInfo, TriggerInfo
 from .utils import Config, format_enum, CONFIG_LISTS_OF_INT
 
@@ -79,17 +80,33 @@ class MainWindow(QMainWindow):
         for field in self.config._fields:
             logging.debug(f"Config load: {field} = {getattr(self.config, field)!r}")
 
+        # Load saved game setting, default to Overwatch
+        current_game = self.settings.value("current_game", defaultValue=data.DEFAULT_GAME, type=str)
+        if current_game in get_available_games():
+            set_current_game(current_game)
+        else:
+            set_current_game(data.DEFAULT_GAME)
+
         # INITIALIZE USER INTERFACE ####################################################################################
+
+        # Game selection
+        self.game_select_label = QLabel("Game:")
+        self.game_select_combo = QComboBox()
+        self.game_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.game_select_combo.addItems(sorted(get_available_games().keys()))
+        self.game_select_combo.setCurrentText(data.get_current_game_name())
+        self.game_select_combo.currentTextChanged.connect(self.slot_game_changed)
+
+        game_layout = QGridLayout()
+        game_layout.addWidget(self.game_select_label, 0, 0)
+        game_layout.addWidget(self.game_select_combo, 0, 1)
 
         # Template box
         self.template_tree = QTreeWidget()
         self.template_tree.setHeaderLabels(["Template", "Score", "Detections", "Age"])
         self.template_tree.setRootIsDecorated(False)
-        for template in TEMPLATES:
-            item = QTreeWidgetItem([template.name])
-            item.setData(0, Qt.UserRole, template)
-            self.template_tree.addTopLevelItem(item)
         self.template_tree.header().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self._populate_template_tree()
 
         # Trigger and pattern box
         self.trigger_tree = QTreeWidget()
@@ -98,6 +115,7 @@ class MainWindow(QMainWindow):
         self.trigger_tree.header().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.trigger_tree.itemChanged.connect(self.slot_trigger_changed)
         self.trigger_tree.itemDoubleClicked.connect(self.slot_trigger_double_click)
+        self._populate_trigger_tree()
 
         # Hero selection
         self.hero_select_checkbox = QCheckBox("Special Triggers for Hero:")
@@ -105,10 +123,8 @@ class MainWindow(QMainWindow):
         self.hero_select_checkbox.checkStateChanged.connect(self.update_controller)
         self.hero_select_combo = QComboBox()
         self.hero_select_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.hero_select_combo.addItems(sorted(HEROES[hero] for hero in
-                                               {trigger.hero for trigger in TRIGGERS if trigger.hero}))
-        self.hero_select_combo.setCurrentText(HEROES.get(str(self.settings.value("hero_select", type=str)), ""))
         self.hero_select_combo.currentTextChanged.connect(self.update_controller)
+        self._populate_hero_combo()
 
         # Teammate hero
         self.teammate_checkbox = QCheckBox("Triggers Exclusive for Teammate:")
@@ -118,9 +134,8 @@ class MainWindow(QMainWindow):
         self.teammate_checkbox.checkStateChanged.connect(self.update_controller)
         self.teammate_combo = QComboBox()
         self.teammate_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.teammate_combo.addItems(sorted(HEROES.values()))
-        self.teammate_combo.setCurrentText(HEROES.get(str(self.settings.value("teammate_hero", type=str)), ""))
         self.teammate_combo.currentTextChanged.connect(self.update_controller)
+        self._populate_teammate_combo()
 
         # Top widgets
         hero_layout = QGridLayout()
@@ -147,6 +162,7 @@ class MainWindow(QMainWindow):
         # Widget layout
         self.left_pane = QWidget()
         left_layout = QVBoxLayout(self.left_pane)
+        left_layout.addLayout(game_layout)
         left_layout.addLayout(hero_layout)
         left_layout.addWidget(self.trigger_tree)
         left_layout.addLayout(vibe_intensity)
@@ -392,16 +408,73 @@ class MainWindow(QMainWindow):
             key = f"config/{name}"
             self.settings.setValue(key, value)
 
+    def _populate_template_tree(self) -> None:
+        """Populate the template tree with current game templates."""
+        self.template_tree.clear()
+        templates = data.TEMPLATES
+        for template in templates:
+            item = QTreeWidgetItem([template.name])
+            item.setData(0, Qt.UserRole, template)
+            self.template_tree.addTopLevelItem(item)
+
+    def _populate_trigger_tree(self) -> None:
+        """Populate the trigger tree with current game triggers."""
+        self.trigger_tree.clear()
+        triggers = data.TRIGGERS
+        for trigger in triggers:
+            item = QTreeWidgetItem([trigger.name, "", "", "", ""])
+            item.setData(0, Qt.UserRole, trigger)
+            item.setCheckState(4, Qt.Checked if trigger.default_enabled else Qt.Unchecked)
+            self.trigger_tree.addTopLevelItem(item)
+
+    def _populate_hero_combo(self) -> None:
+        """Populate the hero selection combo with current game heroes."""
+        self.hero_select_combo.clear()
+        heroes = data.HEROES
+        triggers = data.TRIGGERS
+        self.hero_select_combo.addItems(sorted(heroes[hero] for hero in
+                                               {trigger.hero for trigger in triggers if trigger.hero}))
+        hero_key = str(self.settings.value("hero_select", type=str))
+        if hero_key in heroes:
+            self.hero_select_combo.setCurrentText(heroes[hero_key])
+
+    def _populate_teammate_combo(self) -> None:
+        """Populate the teammate selection combo with current game heroes."""
+        self.teammate_combo.clear()
+        heroes = data.HEROES
+        self.teammate_combo.addItems(sorted(heroes.values()))
+        hero_key = str(self.settings.value("teammate_hero", type=str))
+        if hero_key in heroes:
+            self.teammate_combo.setCurrentText(heroes[hero_key])
+
+    def slot_game_changed(self, game_name: str) -> None:
+        """Handle game selection change."""
+        set_current_game(game_name)
+        self.settings.setValue("current_game", game_name)
+        
+        # Reload UI elements
+        self._populate_template_tree()
+        self._populate_trigger_tree()
+        self._populate_hero_combo()
+        self._populate_teammate_combo()
+        
+        # Update controller if running
+        self.update_controller()
+
     @property
     def hero_select(self) -> str:
+        heroes = data.HEROES
+        heroes_inv = {v: k for k, v in heroes.items()}
         if self.hero_select_checkbox.isChecked():
-            return HEROES_INV[self.hero_select_combo.currentText()]
+            return heroes_inv.get(self.hero_select_combo.currentText(), "")
         return ""
 
     @property
     def teammate_hero(self) -> str:
+        heroes = data.HEROES
+        heroes_inv = {v: k for k, v in heroes.items()}
         if self.teammate_checkbox.isChecked():
-            return HEROES_INV[self.teammate_combo.currentText()]
+            return heroes_inv.get(self.teammate_combo.currentText(), "")
         return ""
 
     def slot_trigger_changed(self, item: QTreeWidgetItem, column: int) -> None:
@@ -480,14 +553,20 @@ class MainWindow(QMainWindow):
         self.controller_thread.stop()
 
     def update_controller(self) -> None:
+        # Guard against early calls during initialization
+        if not hasattr(self, 'teammate_checkbox') or not hasattr(self, 'controller_thread'):
+            return
+        
         # Remember current choice
         hero_select_enable = self.hero_select_checkbox.isChecked()
         self.settings.setValue("hero_select_enable", hero_select_enable)
-        hero_select = HEROES_INV[self.hero_select_combo.currentText()]
+        heroes = data.HEROES
+        heroes_inv = {v: k for k, v in heroes.items()}
+        hero_select = heroes_inv.get(self.hero_select_combo.currentText(), "")
         self.settings.setValue("hero_select", hero_select)
         teammate_enable = self.teammate_checkbox.isChecked()
         self.settings.setValue("teammate_enable", teammate_enable)
-        teammate_hero = HEROES_INV[self.teammate_combo.currentText()]
+        teammate_hero = heroes_inv.get(self.teammate_combo.currentText(), "")
         self.settings.setValue("teammate_hero", teammate_hero)
         # Enable or disable menus
         self.hero_select_combo.setEnabled(hero_select_enable)
@@ -499,7 +578,8 @@ class MainWindow(QMainWindow):
         responses: list[tuple[Trigger, Response]] = []
         self.trigger_tree.blockSignals(True)
         self.trigger_tree.clear()
-        for trigger in TRIGGERS_HERO_DICT[hero_select]:
+        triggers_hero_dict = data.TRIGGERS_HERO_DICT
+        for trigger in triggers_hero_dict[hero_select]:
             response = self.get_settings_response(hero_select, trigger)
             enabled = bool(self.settings.value(f"{hero_select}/{trigger.setting}/enabled",
                                                defaultValue=trigger.default_enabled, type=bool))

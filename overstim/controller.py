@@ -27,7 +27,7 @@ from collections.abc import Callable, Sequence
 from buttplug import Client, WebsocketConnector, ProtocolSpec, Device
 
 from .computer_vision import ComputerVision
-from .data import TRIGGER_START
+from . import data
 from .model import Trigger, Response, TriggerInfo, ControllerInfo, ResponseType
 from .utils import Config, FPSCalculator
 from .vibe import VibeManager
@@ -97,7 +97,8 @@ class Controller:
         self._update_devices()
         current_time = time.time()
         await self.vibe_manager.update(self.devices, current_time)
-        self.vibe_manager.add_vibe(TRIGGER_START, TRIGGER_START.default_response)
+        trigger_start = data.TRIGGER_START
+        self.vibe_manager.add_vibe(trigger_start, trigger_start.default_response)
 
         # Initialize variables
         trigger_starting_times: dict[str, list[float]] = defaultdict(list)
